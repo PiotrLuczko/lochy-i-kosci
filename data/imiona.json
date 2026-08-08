@@ -1,0 +1,27 @@
+{
+  "_opis": "Generator imienia bohatera i nazwy własnego lochu. Rzuć dwa k6: pierwszy wybiera pierwszą kolumnę, drugi drugą.",
+
+  "imie_przedrostek": ["Bral", "Ored", "Wik", "Thal", "Mor", "Sig"],
+  "imie_przyrostek": ["-dor", "-win", "-ka", "-mir", "-ith", "-ław"],
+
+  "przydomek": [
+    "z Popielnej Grani",
+    "Bezimienny",
+    "Łamikość",
+    "spod Krzywej Sosny",
+    "Trzykroć Poległy",
+    "Kość Do Gry"
+  ],
+
+  "loch_przymiotnik": ["Zapomniany", "Zatopiony", "Krwawy", "Milczący", "Spalony", "Wykuty"],
+  "loch_rzeczownik":  ["Kurhan", "Szyb", "Klasztor", "Labirynt", "Bastion", "Krypta"],
+
+  "powod_wyprawy": [
+    "Zaginął twój brat — ostatni raz widziano go u wrót.",
+    "Wioska zapłaci 100 złota za głowę bestii.",
+    "Chcesz odzyskać rodowy miecz, skradziony trzy zimy temu.",
+    "Mapa z karczmy obiecuje skarbiec dawnych królów.",
+    "Zakon przysłał cię, byś zniszczył ołtarz w głębi lochu.",
+    "Uciekasz przed pościgiem i to jedyna droga."
+  ]
+}

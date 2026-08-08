@@ -1,0 +1,134 @@
+/* ============================================================
+   Zine kieszonkowy: 1 arkusz A4 poziomo -> 8 stron A7 (74 x 105 mm)
+   Układ paneli na arkuszu (górny rząd DO GÓRY NOGAMI):
+       [ 5 ][ 4 ][ 3 ][ 2 ]
+       [ 6 ][ 7 ][ 8 ][ 1 ]
+   Składanie: 3 zgięcia + 1 nacięcie wzdłuż poziomej osi przez dwa środkowe panele.
+   ============================================================ */
+
+@page { size: A4 landscape; margin: 0; }
+
+.zine {
+  width: 297mm;
+  height: 210mm;
+  display: grid;
+  grid-template-columns: repeat(4, 74.25mm);
+  grid-template-rows: repeat(2, 105mm);
+  position: relative;
+  page-break-after: always;
+  break-after: page;
+}
+
+.zine-panel {
+  /* 6 mm od krawędzi arkusza — poniżej tego wiele drukarek domowych ucina treść */
+  padding: 6mm 5.5mm 7mm;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: 6.6pt;
+  line-height: 1.3;
+}
+
+/* fizyczne rozmieszczenie stron na arkuszu */
+.zine-panel[data-str="5"] { grid-area: 1 / 1; }
+.zine-panel[data-str="4"] { grid-area: 1 / 2; }
+.zine-panel[data-str="3"] { grid-area: 1 / 3; }
+.zine-panel[data-str="2"] { grid-area: 1 / 4; }
+.zine-panel[data-str="6"] { grid-area: 2 / 1; }
+.zine-panel[data-str="7"] { grid-area: 2 / 2; }
+.zine-panel[data-str="8"] { grid-area: 2 / 3; }
+.zine-panel[data-str="1"] { grid-area: 2 / 4; }
+
+/* górny rząd drukuje się odwrócony — po złożeniu staje na nogi */
+.zine-panel[data-str="5"],
+.zine-panel[data-str="4"],
+.zine-panel[data-str="3"],
+.zine-panel[data-str="2"] { transform: rotate(180deg); }
+
+/* ---------- linie pomocnicze ---------- */
+.zine-linie { position: absolute; inset: 0; pointer-events: none; }
+.zine-linie .zgiecie {
+  position: absolute;
+  border-left: 0.5pt dashed rgba(0, 0, 0, .30);
+  top: 0; bottom: 0;
+}
+.zine-linie .zgiecie-poziom {
+  position: absolute;
+  border-top: 0.5pt dashed rgba(0, 0, 0, .30);
+  left: 0; right: 0; top: 105mm;
+}
+/* nacięcie: dwa środkowe panele, wzdłuż osi poziomej */
+.zine-linie .naciecie {
+  position: absolute;
+  left: 74.25mm; width: 148.5mm; top: 105mm;
+  border-top: 1.2pt solid var(--ink);
+}
+.zine-linie .naciecie::before {
+  content: "✂ tu naciąć";
+  position: absolute; left: 50%; top: -3.6mm; transform: translateX(-50%);
+  font-family: var(--f-body); font-size: 6pt; letter-spacing: .08em;
+  background: #fff; padding: 0 1.5mm; color: var(--ink);
+}
+
+/* ---------- typografia panelu ---------- */
+.zine-panel h2 {
+  font-family: var(--f-title);
+  font-size: 9.5pt;
+  margin: 0 0 1.5mm;
+  padding-bottom: 0.8mm;
+  border-bottom: 1.2pt solid var(--line);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.zine-panel h3 {
+  font-size: 6.8pt; margin: 1.6mm 0 0.8mm;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft);
+}
+.zine-panel p  { margin: 0 0 1.2mm; }
+.zine-panel ul, .zine-panel ol { margin: 0 0 1.2mm; padding-left: 3.2mm; }
+.zine-panel li { margin-bottom: 0.6mm; }
+.zine-panel table.roll { font-size: 5.8pt; }
+.zine-panel table.roll th { font-size: 5.6pt; padding: 0.7mm 1mm; }
+.zine-panel table.roll td { padding: 0.55mm 1mm; }
+.zine-panel table.roll td.d { width: 5mm; }
+.zine-legenda { display: flex; flex-direction: column; gap: 1.1mm; }
+.zine-legenda .poz { display: flex; align-items: center; gap: 1.6mm; font-size: 6.2pt; line-height: 1.2; }
+.zine-legenda .poz > svg { width: 5mm; height: 5mm; flex: 0 0 auto; fill: currentColor; }
+.zine-legenda .poz > span { color: var(--ink); }
+
+.zine-panel .nr {
+  position: absolute; bottom: 2mm; left: 0; right: 0;
+  text-align: center; font-size: 5.5pt; color: var(--ink-faint);
+}
+
+/* okładka */
+.zine-panel.okladka {
+  align-items: center; justify-content: center; text-align: center;
+  border: none;
+}
+.zine-panel.okladka .ramka {
+  border: 2pt solid var(--line); border-radius: 2mm;
+  padding: 5mm 3mm; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm;
+}
+.zine-panel.okladka h1 {
+  font-family: var(--f-title); font-size: 15pt; line-height: 1.05; margin: 0;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.zine-panel.okladka .podtytul {
+  font-size: 6.5pt; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft);
+}
+.zine-panel.okladka svg { width: 22mm; height: 22mm; fill: var(--line); }
+
+/* strona ze schematem składania */
+.instrukcja { width: 297mm; height: 210mm; padding: 14mm; display: flex; flex-direction: column; gap: 5mm; }
+.instrukcja h1 { font-family: var(--f-title); font-size: 18pt; margin: 0; text-transform: uppercase; }
+.kroki { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6mm; flex: 1 1 auto; }
+.krok { border: 1.4pt solid var(--line); border-radius: 2mm; padding: 4mm; display: flex; flex-direction: column; gap: 2.5mm; }
+.krok .numer {
+  width: 7mm; height: 7mm; border-radius: 50%; background: var(--line); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 9pt;
+}
+.krok p { margin: 0; font-size: 8pt; line-height: 1.35; }
+.krok svg { width: 100%; height: 30mm; }

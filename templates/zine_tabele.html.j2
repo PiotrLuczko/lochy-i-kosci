@@ -1,0 +1,92 @@
+{% extends "base.html.j2" %}
+{% import "_zine.html.j2" as z %}
+{% set css_extra = css_zine %}
+
+{% macro potwory_tab(lista) %}
+<table class="roll">
+  <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th></tr></thead>
+  <tbody>
+    {% for p in lista %}
+    <tr><td class="d">{{ p.suma }}</td><td>{{ p.nazwa }}</td>
+        <td class="d">{{ p.zycie }}</td><td class="d">+{{ p.atak }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% block content %}
+{% call z.arkusz() %}
+
+  {{ z.okladka(1, "Tabele", "Wszystkie rzuty w kieszeni", "zwoj") }}
+
+  {% call z.strona(2, "★ Potwory słabe") %}
+    {{ potwory_tab(potwory.poziom1) }}
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Ż = życie potwora, A = jego bonus do rzutu. Zdolności specjalne — pełny arkusz A4.</p>
+  {% endcall %}
+
+  {% call z.strona(3, "★★ Potwory groźne") %}
+    {{ potwory_tab(potwory.poziom2) }}
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Środek tabeli (6-8) wypada najczęściej. 2 i 12 to rzadkie spotkania.</p>
+  {% endcall %}
+
+  {% call z.strona(4, "★★★ Potwory śmiertelne") %}
+    {{ potwory_tab(potwory.poziom3) }}
+  {% endcall %}
+
+  {% call z.strona(5, "Skrzynia — 2k6") %}
+    <table class="roll"><tbody>
+      {% for s in skarby.skrzynia %}
+      <tr><td class="d">{{ s.suma }}</td><td><b>{{ s.nazwa }}</b><br>
+          <span style="color:var(--ink-soft)">{{ s.efekt }}</span></td></tr>
+      {% endfor %}
+    </tbody></table>
+  {% endcall %}
+
+  {% call z.strona(6, "Pułapki — 2k6") %}
+    <table class="roll"><tbody>
+      {% for p in wydarzenia.pulapki %}
+      <tr><td class="d">{{ p.suma }}</td><td><b>{{ p.nazwa }}</b> <span style="color:var(--ink-soft)">({{ p.test }})</span><br>
+          <span style="color:var(--ink-soft)">{{ p.kara }}</span></td></tr>
+      {% endfor %}
+    </tbody></table>
+    <p style="margin-top:1mm;font-size:5.6pt">W Szybkim Lochu bez atrybutów: rzuć k6, <b>4+</b> unikasz.</p>
+  {% endcall %}
+
+  {% call z.strona(7, "Złoto · klejnot · mikstura") %}
+    <h3>Sakwa złota — k6</h3>
+    <table class="roll"><tbody>
+      {% for s in skarby.zloto %}<tr><td class="d">{{ s.d }}</td><td>{{ s.wartosc }}</td></tr>{% endfor %}
+    </tbody></table>
+    <h3>Klejnot — k6</h3>
+    <table class="roll"><tbody>
+      {% for s in skarby.klejnot %}<tr><td class="d">{{ s.d }}</td><td>{{ s.nazwa }} — {{ s.wartosc }}</td></tr>{% endfor %}
+    </tbody></table>
+    <h3>Mikstura — k6</h3>
+    <table class="roll"><tbody>
+      {% for s in skarby.mikstura %}<tr><td class="d">{{ s.d }}</td><td>{{ s.efekt }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% endcall %}
+
+  {% call z.strona(8, "Ognisko · ołtarz · kupiec") %}
+    <h3>Ognisko — k6</h3>
+    <table class="roll"><tbody>
+      {% for o in wydarzenia.ognisko %}
+      {% if o.d is defined %}<tr><td class="d">{{ o.d }}</td><td>{{ o.tresc }}</td></tr>{% endif %}
+      {% endfor %}
+    </tbody></table>
+    <h3>Ołtarz — k6</h3>
+    <table class="roll"><tbody>
+      {% for o in skarby.oltarz %}<tr><td class="d">{{ o.d }}</td><td>{{ o.efekt }}</td></tr>{% endfor %}
+    </tbody></table>
+    <h3>Kupiec — k6</h3>
+    <table class="roll"><tbody>
+      {% for k in skarby.kupiec %}<tr><td class="d">{{ k.d }}</td><td>{{ k.nazwa }} — {{ k.cena }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% endcall %}
+
+{% endcall %}
+
+{{ z.instrukcja("Tabele losowe") }}
+{% endblock %}

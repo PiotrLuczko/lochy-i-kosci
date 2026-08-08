@@ -1,0 +1,266 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.kolumny { display: grid; gap: 4mm; flex: 1 1 auto; align-content: start; }
+.kol3 { grid-template-columns: repeat(3, 1fr); }
+.kol2 { grid-template-columns: repeat(2, 1fr); }
+table.roll td.nazwa { font-weight: bold; width: 30%; }
+table.roll.szeroka td.d { width: 7mm; }
+table.roll.szeroka { font-size: 7.3pt; }
+table.roll.szeroka td { padding: 0.7mm 1.2mm; }
+.podpowiedz {
+  border-left: 2.5pt solid var(--line); padding-left: 2.5mm; font-size: 7.5pt;
+  line-height: 1.35; margin-bottom: 2mm;
+}
+{% endset %}
+
+{% macro tab_potwory(tytul, lista, klasa) %}
+<div class="panel {{ klasa }}">
+  <h2>{{ tytul }}</h2>
+  <table class="roll szeroka">
+    <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th><th>Zdolność</th></tr></thead>
+    <tbody>
+      {% for p in lista %}
+      <tr>
+        <td class="d">{{ p.suma }}</td>
+        <td class="nazwa">{{ p.nazwa }}</td>
+        <td class="d">{{ p.zycie }}</td>
+        <td class="d">+{{ p.atak }}</td>
+        <td>{{ p.zd }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro tab_k6(tytul, lista, pole_nazwa, pole_opis, klasa="") %}
+<div class="panel {{ klasa }}">
+  <h2>{{ tytul }}</h2>
+  <table class="roll">
+    <tbody>
+      {% for w in lista %}
+      {% if w.d is defined %}
+      <tr>
+        <td class="d">{{ w.d }}</td>
+        <td><b>{{ w[pole_nazwa] }}</b>{% if pole_opis and w[pole_opis] %} — {{ w[pole_opis] }}{% endif %}</td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% block content %}
+
+{# ---------------------------------------------- STRONA 1: POTWORY #}
+<div class="page">
+  {{ m.head("Tabele potworów", "Rzuć 2k6 i zsumuj · poziom bierzesz z ikony w komnacie") }}
+
+  <div class="podpowiedz">
+    <b>Ż</b> = życie potwora, <b>A</b> = jego bonus do rzutu.
+    Środek tabeli (6-8) wypada najczęściej — to zwykli przeciwnicy. Wyniki <b>2</b> i <b>12</b> to rzadkie spotkania.
+    Jeśli w komnacie jest ikona <b>★</b>, rzucasz na pierwszą tabelę, <b>★★</b> na drugą, <b>★★★</b> na trzecią.
+  </div>
+
+  <div class="kolumny" style="grid-template-columns:1fr">
+    {{ tab_potwory("★ Potwory słabe", potwory.poziom1, "accent-potwor") }}
+    {{ tab_potwory("★★ Potwory groźne", potwory.poziom2, "accent-potwor") }}
+    {{ tab_potwory("★★★ Potwory śmiertelne", potwory.poziom3, "accent-potwor") }}
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · potwory") }}
+</div>
+
+{# ---------------------------------------------- STRONA 2: TABELE NA 2k6 #}
+<div class="page">
+  {{ m.head("Skrzynie i pułapki", "Wszystkie tabele na 2k6 — rzuć dwiema kostkami i zsumuj") }}
+
+  <div class="kolumny kol2">
+
+    <div class="panel accent-skarb">
+      <h2>Skrzynia ze skarbem — 2k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for s in skarby.skrzynia %}
+          <tr><td class="d">{{ s.suma }}</td><td><b>{{ s.nazwa }}</b> — {{ s.efekt }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel accent-potwor">
+      <h2>Pułapki — 2k6</h2>
+      <table class="roll">
+        <thead><tr><th>2k6</th><th>Pułapka</th><th>Test</th><th>Jeśli nie zdasz</th></tr></thead>
+        <tbody>
+          {% for p in wydarzenia.pulapki %}
+          <tr><td class="d">{{ p.suma }}</td><td class="nazwa">{{ p.nazwa }}</td>
+              <td style="white-space:nowrap">{{ p.test }}</td><td>{{ p.kara }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">
+        W <b>Szybkim Lochu</b> nie masz atrybutów — zamiast testu rzuć k6:
+        <b>4+</b> unikasz pułapki, <b>1-3</b> obrywasz.
+      </p>
+    </div>
+
+    <div class="panel accent-magia" style="grid-column: span 2">
+      <h2>Zagadki i dziwne komnaty — 2k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for z in wydarzenia.zagadki %}
+          <tr><td class="d">{{ z.suma }}</td><td>{{ z.tresc }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · skrzynie, pułapki, zagadki") }}
+</div>
+
+{# ---------------------------------------------- STRONA 3: DROBNE TABELE #}
+<div class="page">
+  {{ m.head("Łupy i komnaty", "Wszystkie tabele na jeden k6") }}
+
+  <div class="kolumny kol2">
+
+    {{ tab_k6("Sakwa złota — k6", skarby.zloto, "nazwa", "wartosc", "accent-skarb") }}
+    {{ tab_k6("Klejnot — k6", skarby.klejnot, "nazwa", "wartosc", "accent-skarb") }}
+    {{ tab_k6("Mikstura — k6", skarby.mikstura, "nazwa", "efekt", "accent-leczenie") }}
+    {{ tab_k6("Ołtarz — k6", skarby.oltarz, "nazwa", "efekt", "accent-magia") }}
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · łupy") }}
+</div>
+
+{# ---------------------------------------------- STRONA 4: KOMNATY #}
+<div class="page">
+  {{ m.head("Komnaty", "Co zastajesz w komnacie, która nie jest walką") }}
+
+  <div class="kolumny kol2">
+
+    <div class="panel accent-skarb">
+      <h2>Kupiec — k6 (co ma dziś na sprzedaż)</h2>
+      <table class="roll">
+        <tbody>
+          {% for k in skarby.kupiec %}
+          <tr><td class="d">{{ k.d }}</td><td><b>{{ k.nazwa }}</b> ({{ k.cena }}) — {{ k.efekt }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">Kupiec skupuje twoje łupy za <b>połowę</b> wartości (zaokrąglij w górę).</p>
+    </div>
+
+    <div class="panel accent-leczenie">
+      <h2>Ognisko — k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for o in wydarzenia.ognisko %}
+          {% if o.d is defined %}<tr><td class="d">{{ o.d }}</td><td>{{ o.tresc }}</td></tr>{% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">{{ wydarzenia.ognisko[-1]._zasada }}</p>
+    </div>
+
+    {{ tab_k6("Kości i szczątki — k6", wydarzenia.czaszka, "tresc", none) }}
+    {{ tab_k6("Pajęczyna — k6", wydarzenia.pajeczyna, "tresc", none) }}
+    {{ tab_k6("Woda — k6", wydarzenia.woda, "tresc", none, "accent-leczenie") }}
+    {{ tab_k6("Wejście do lochu — k6 na start", wydarzenia.wejscie_lochu, "tresc", none) }}
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · łupy i komnaty") }}
+</div>
+
+{# ---------------------------------------------- STRONA 3: TYLKO RPG #}
+{% if system == "rpg" %}
+<div class="page">
+  {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do Pełnej Wyprawy") }}
+
+  <div class="kolumny kol2">
+
+    <div class="panel">
+      <h2>Imię bohatera — dwa k6</h2>
+      <table class="roll">
+        <thead><tr><th>k6</th><th>Początek</th><th>Koniec</th></tr></thead>
+        <tbody>
+          {% for i in range(6) %}
+          <tr><td class="d">{{ i + 1 }}</td>
+              <td><b>{{ imiona.imie_przedrostek[i] }}</b></td>
+              <td><b>{{ imiona.imie_przyrostek[i] }}</b></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">Przykład: 3 i 5 → <b>Wik-ith</b>. Przydomek — jeszcze jeden k6 poniżej.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Przydomek — k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for i in range(6) %}
+          <tr><td class="d">{{ i + 1 }}</td><td><b>{{ imiona.przydomek[i] }}</b></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">Np. <i>Bral-mir Łamikość</i>. Możesz też po prostu wymyślić własne.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Po co tam idziesz — k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for i in range(6) %}
+          <tr><td class="d">{{ i + 1 }}</td><td>{{ imiona.powod_wyprawy[i] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel accent-magia">
+      <h2>Poziomy doświadczenia</h2>
+      <table class="roll">
+        <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>
+        <tbody>
+          {% for p in klasy.poziomy_rpg %}
+          <tr><td class="d">{{ p.poziom }}</td><td class="d">{{ p.pd }}</td><td>{{ p.nagroda }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">
+        PD zapisujesz po każdej wygranej walce — wartość jest wypisana przy ikonie potwora na mapie.
+      </p>
+    </div>
+
+    <div class="panel" style="grid-column: span 2">
+      <h2>Nazwa własnego lochu — dwa k6</h2>
+      <table class="roll">
+        <thead><tr><th>k6</th><th>Przymiotnik</th><th>Rzeczownik</th></tr></thead>
+        <tbody>
+          {% for i in range(6) %}
+          <tr><td class="d">{{ i + 1 }}</td>
+              <td><b>{{ imiona.loch_przymiotnik[i] }}</b></td>
+              <td><b>{{ imiona.loch_rzeczownik[i] }}</b></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:1.5mm 0 0">
+        Przydaje się przy arkuszu <b>„Rysuj własny loch"</b> — 2 i 4 dają np. <i>Zatopiony Labirynt</i>.
+      </p>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Tabele · bohater i wyprawa") }}
+</div>
+{% endif %}
+
+{% endblock %}

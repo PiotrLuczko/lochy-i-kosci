@@ -1,0 +1,55 @@
+{
+  "_opis": "Tabele do trybu „Rysuj własny loch\" — zamiast gotowej planszy rysujesz komnaty ołówkiem na kratkownicy w miarę eksploracji.",
+
+  "komnaty": [
+    { "suma": 2,  "tresc": "Sala <b>6×6</b> kratek, 4 wyjścia. Na środku coś ważnego — rzuć na zawartość dwa razy." },
+    { "suma": 3,  "tresc": "Komnata <b>3×5</b>, 2 wyjścia." },
+    { "suma": 4,  "tresc": "Komnata <b>4×4</b>, 2 wyjścia." },
+    { "suma": 5,  "tresc": "Korytarz <b>1×6</b> z zakrętem, 2 wyjścia." },
+    { "suma": 6,  "tresc": "Komnata <b>3×3</b>, 2 wyjścia." },
+    { "suma": 7,  "tresc": "Komnata <b>4×5</b>, 3 wyjścia." },
+    { "suma": 8,  "tresc": "Korytarz <b>1×8</b>, na końcu skrzyżowanie (3 wyjścia)." },
+    { "suma": 9,  "tresc": "Komnata <b>5×5</b>, 2 wyjścia." },
+    { "suma": 10, "tresc": "Komnata okrągła (<b>5×5</b> ze ściętymi rogami), 3 wyjścia." },
+    { "suma": 11, "tresc": "Dwie małe <b>3×3</b> połączone krótkim przejściem, razem 3 wyjścia." },
+    { "suma": 12, "tresc": "Wielka sala <b>8×6</b>, 4 wyjścia. <b>Tu mieszka boss</b> — jeśli już go pokonałeś, to skarbiec (2 skrzynie)." }
+  ],
+
+  "zawartosc": [
+    { "suma": 2,  "tresc": "<b>Boss</b> za zamkniętymi drzwiami. Jeśli nie masz jeszcze klucza — narysuj drzwi i wróć później." },
+    { "suma": 3,  "tresc": "Potwór <b>★★★</b> pilnujący skrzyni (rzuć 2k6 na potwory i na skrzynię)." },
+    { "suma": 4,  "tresc": "Potwór <b>★★★</b>." },
+    { "suma": 5,  "tresc": "Potwór <b>★★</b>." },
+    { "suma": 6,  "tresc": "Pułapka — rzuć 2k6 na tabelę pułapek." },
+    { "suma": 7,  "tresc": "Pusto. Odetchnij." },
+    { "suma": 8,  "tresc": "Potwór <b>★</b>." },
+    { "suma": 9,  "tresc": "Skarb — rzuć 2k6 na tabelę skrzyni." },
+    { "suma": 10, "tresc": "Ognisko — rzuć k6 na tabelę ognisk." },
+    { "suma": 11, "tresc": "Zagadka — rzuć 2k6 na tabelę zagadek." },
+    { "suma": 12, "tresc": "Kupiec albo ołtarz — rzuć k6: <b>1-3</b> kupiec, <b>4-6</b> ołtarz." }
+  ],
+
+  "wyjscia": [
+    { "d": "1", "tresc": "Ślepy zaułek — wracasz tą samą drogą." },
+    { "d": "2", "tresc": "Jedno wyjście, prosto." },
+    { "d": "3", "tresc": "Dwa wyjścia." },
+    { "d": "4", "tresc": "Dwa wyjścia, jedno to zamknięte drzwi (potrzebny klucz)." },
+    { "d": "5", "tresc": "Trzy wyjścia." },
+    { "d": "6", "tresc": "Cztery wyjścia — węzeł lochu." }
+  ],
+
+  "kierunek": [
+    { "d": "1", "tresc": "Prosto." },
+    { "d": "2", "tresc": "Prosto." },
+    { "d": "3", "tresc": "W lewo." },
+    { "d": "4", "tresc": "W prawo." },
+    { "d": "5", "tresc": "Pętla — połącz korytarzem z komnatą, którą już narysowałeś." },
+    { "d": "6", "tresc": "Schody w dół — zacznij nową kratkownicę, poziom niżej. Potwory o oczko silniejsze." }
+  ],
+
+  "klucz_i_koniec": [
+    "Klucz do zamkniętych drzwi znajdziesz przy pierwszym potworze <b>★★</b> lub silniejszym, którego pokonasz po narysowaniu drzwi.",
+    "Loch kończy się, gdy pokonasz bossa. Jeśli narysowałeś już <b>20 komnat</b>, a boss się nie pojawił — następna komnata to jego sala.",
+    "Zacznij od wejścia przy dolnej krawędzi kartki i rysuj w górę. Zostaw margines — loch lubi rosnąć na boki."
+  ]
+}

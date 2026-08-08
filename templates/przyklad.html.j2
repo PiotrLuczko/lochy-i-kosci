@@ -1,0 +1,244 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+{{ css_mapa }}
+.przyklad-gora { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 4mm; }
+.p-siatka { display: grid; grid-template-columns: repeat(6, 14mm); grid-auto-rows: 14mm;
+  outline: 2.5pt solid var(--line); background: var(--tlo); flex: 0 0 auto; }
+.p-siatka .komnata .glowna { width: 46%; height: 46%; }
+.p-siatka .komnata .ptak { display: none; }
+.p-siatka .komnata .moc { font-size: 5pt; }
+.postoj {
+  position: absolute; top: 0.8mm; left: 0.8mm;
+  min-width: 4.6mm; height: 4.6mm; padding: 0 0.6mm;
+  border-radius: 2.3mm; background: var(--line); color: #fff;
+  font-size: 6pt; font-weight: bold; font-family: var(--f-mono);
+  display: flex; align-items: center; justify-content: center;
+}
+.p-osie-gora { display: grid; grid-template-columns: repeat(6, 14mm); margin-left: 5mm; }
+.p-osie-gora span, .p-osie-bok span {
+  font-size: 6.5pt; color: var(--ink-soft); text-align: center; font-family: var(--f-mono);
+}
+.p-osie-bok { display: grid; grid-auto-rows: 14mm; width: 5mm; }
+.p-osie-bok span { display: flex; align-items: center; justify-content: center; }
+
+table.dziennik-p { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.2; }
+table.dziennik-p th { background: var(--line); color: #fff; font-size: 6pt; padding: 1mm;
+  text-align: left; letter-spacing: .08em; text-transform: uppercase; }
+table.dziennik-p td { padding: 0.8mm 1mm; border-bottom: 0.5pt solid var(--ink-faint);
+  vertical-align: top; }
+table.dziennik-p tr:nth-child(even) td { background: var(--parch); }
+table.dziennik-p td.nr { font-family: var(--f-mono); font-weight: bold; width: 5mm; text-align: right; }
+table.dziennik-p td.ruch { font-family: var(--f-mono); width: 15mm; white-space: nowrap; }
+table.dziennik-p td.zz { font-family: var(--f-mono); width: 11mm; white-space: nowrap; text-align: right; }
+table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
+.dwie-kolumny-log { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+{% endset %}
+
+{% set IKONY = {
+  "wejscie": "wejscie", "boss": "boss", "drzwi": "drzwi", "klucz": "klucz",
+  "skarb": "skarb", "zloto": "zloto", "klejnot": "klejnot", "mikstura": "mikstura",
+  "ognisko": "ognisko", "kupiec": "kupiec", "oltarz": "oltarz", "zagadka": "zagadka",
+  "woda": "woda", "pajeczyna": "pajeczyna", "czaszka": "czaszka", "pulapka": "pulapka",
+  "potwor1": "potwor1", "potwor2": "potwor2", "potwor3": "potwor3", "pusta": "pusta"
+} %}
+{% set KOL = "ABCDEF" %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Przykładowa rozgrywka", "Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają") }}
+
+  <div class="przyklad-gora">
+    <div class="loch" data-motyw="{{ przyklad.loch.motyw }}" style="flex:0 0 auto">
+      <div class="p-osie-gora">{% for c in KOL %}<span>{{ c }}</span>{% endfor %}</div>
+      <div style="display:flex">
+        <div class="p-osie-bok">{% for r in range(1, 9) %}<span>{{ r }}</span>{% endfor %}</div>
+        <div class="p-siatka">
+          {% for y in range(przyklad.loch.wys) %}
+            {% for x in range(przyklad.loch.szer) %}
+              {% set k = przyklad.loch.k(x, y) %}
+              <div class="komnata k-{{ k.tresc }}
+                   {%- if 'N' not in k.wyjscia %} sc-n{% endif %}
+                   {%- if 'E' not in k.wyjscia %} sc-e{% endif %}
+                   {%- if 'S' not in k.wyjscia %} sc-s{% endif %}
+                   {%- if 'W' not in k.wyjscia %} sc-w{% endif %}">
+                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.tresc] }}"/></svg></span>
+                {% set klucz_pola = x ~ "-" ~ y %}
+                {% if klucz_pola in przyklad.postoje %}
+                <span class="postoj">{{ przyklad.postoje[klucz_pola] | join(",") }}</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1 1 auto; display:flex; flex-direction:column; gap:3mm">
+      <div class="panel accent-leczenie">
+        <h2>Kto gra</h2>
+        <p class="lead" style="margin:0">
+          <b>{{ przyklad.bohater.nazwa }}</b>, {{ przyklad.bohater.klasa }} —
+          ŻYCIE {{ przyklad.bohater.zycie_max }} · ATAK +{{ przyklad.bohater.atak }} ·
+          OBRONA {{ przyklad.bohater.obrona }}. Mapa <b>„{{ przyklad.loch.nazwa }}"</b>
+          z książeczki kieszonkowej (6×8 komnat).
+        </p>
+        <p class="tiny" style="margin:1.5mm 0 0">
+          Czarne kółka na planszy to numery tur — pokazują, gdzie bohater się zatrzymał.
+          W dzienniku obok masz dokładnie te rzuty, które do tego doprowadziły.
+        </p>
+      </div>
+
+      <div class="panel">
+        <h2>Jak czytać walkę</h2>
+        <p class="tiny" style="margin:0 0 1.5mm">
+          Zapis <b>7:2</b> to jedna runda: twój wynik (k6 + ATAK) do wyniku potwora (k6 + jego ATAK).
+          Wyższy zabiera przeciwnikowi 1 życie, remis nic nie robi.
+        </p>
+        <p class="tiny" style="margin:0">
+          {% set o = przyklad.objasnienia %}
+          {% if o.stop %}<b>Tura {{ o.stop.nr }}:</b> rzut k6={{ o.stop.rzut }}, a bohater przeszedł
+          z {{ o.stop.skad }} tylko do {{ o.stop.dokad }} — wejście na ikonę kończy ruch niezależnie
+          od tego, ile wypadło.{% endif %}
+          {% if o.przejscie %} <b>Tura {{ o.przejscie.nr }}:</b> k6={{ o.przejscie.rzut }} i przejazd
+          {{ o.przejscie.skad }}→{{ o.przejscie.dokad }} przez puste oraz już rozpatrzone komnaty —
+          te ruchu nie zatrzymują.{% endif %}
+        </p>
+      </div>
+
+      <div class="panel accent-skarb">
+        <h2>Jak się skończyło</h2>
+        <p class="lead" style="margin:0">
+          {% if przyklad.koniec.wygrana %}
+          Boss <b>{{ przyklad.loch.boss_nazwa }}</b> pokonany w turze {{ przyklad.kroki | length }}.
+          Zostało <b>{{ przyklad.koniec.zycie }} życia</b> i <b>{{ przyklad.koniec.zloto }} złota</b>,
+          w plecaku {{ przyklad.koniec.mikstury }} {{ 'mikstura' if przyklad.koniec.mikstury == 1 else 'mikstur' }}.
+          {% else %}
+          Bohater padł w turze {{ przyklad.kroki | length }} — tak też bywa. Wracasz do ostatniego
+          ogniska z połową życia.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {% set polowa = (przyklad.kroki | length + 1) // 2 %}
+  <div class="dwie-kolumny-log" style="flex:1 1 auto">
+    {% for czesc in [przyklad.kroki[:polowa], przyklad.kroki[polowa:]] %}
+    <table class="dziennik-p">
+      <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
+      <tbody>
+        {% for k in czesc %}
+        <tr{% if k.tresc == "boss" %} class="finał"{% endif %}>
+          <td class="nr">{{ k.nr }}</td>
+          <td class="ruch">k6={{ k.rzut }}<br>{{ k.skad }}→{{ k.dokad }}</td>
+          <td>{{ k.opis | safe }}</td>
+          <td class="zz">{{ k.zycie }} / {{ k.zloto }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Przykładowa rozgrywka 1/2") }}
+</div>
+
+{# ---------------------------------------------- STRONA 2: SYTUACJE SPORNE #}
+<div class="page">
+  {{ m.head("Sytuacje sporne", "Wszystko, o co gracze pytają w trakcie pierwszej partii") }}
+
+  <div class="grid g2" style="flex:1 1 auto; align-content:start">
+
+    <div class="panel">
+      <h2>Ruch</h2>
+      <ul class="rule-list">
+        <li><b>Pusta komnata (sama kropka) NIE zatrzymuje ruchu.</b> Tak samo komnata już
+            rozpatrzona, z zamalowanym kółkiem. Zatrzymuje cię tylko ikona, której jeszcze
+            nie rozpatrzyłeś.</li>
+        <li>Rzut k6 to <b>maksimum</b>, nie obowiązek — możesz przejść mniej pól i zatrzymać się,
+            gdzie chcesz.</li>
+        <li>Nie musisz iść cały czas w tę samą stronę. W jednej turze możesz skręcać dowolnie.</li>
+        <li><b>Wariant „czysty los":</b> k6 daje kierunek i przechodzisz <b>jedno</b> pole.
+            Jeśli w tę stronę jest ściana, przesuwasz się o jedno pole w dowolnym otwartym kierunku.</li>
+        <li>Do komnaty startowej możesz wracać. Nic w niej nie ma.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-potwor">
+      <h2>Walka</h2>
+      <ul class="rule-list">
+        <li><b>Nie każdą walkę trzeba wygrać.</b> Ucieczka to normalny ruch — potwory ★★★
+            bywają silniejsze od świeżej postaci i to jest zamierzone.</li>
+        <li>Gdy uciekniesz, komnata zostaje <b>nierozpatrzona</b> (nie zamalowujesz kółka),
+            a potwór przy następnym wejściu ma <b>pełne życie</b> — ale rzucasz na niego od nowa,
+            więc może być inny.</li>
+        <li><b>Z bossem nie da się uciec.</b> Wchodzisz do niego świadomie.</li>
+        <li>OBRONA odnawia się <b>przed każdą walką</b>, nie raz na loch.</li>
+        <li>Jeśli potwór ma zdolność sprzeczną z twoją sytuacją (np. odporność na łuk,
+            którego nie masz) — po prostu ją pomiń.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-skarb">
+      <h2>Przedmioty i złoto</h2>
+      <ul class="rule-list">
+        <li><b>Klucz zostaje z tobą do końca lochu</b> — także po śmierci i powrocie do ogniska.
+            Nie zajmuje slotu.</li>
+        <li>Bonusy „na stałe" (+1 ATAK, +1 OBRONA) działają <b>do końca wyprawy</b>, nie tylko lochu.</li>
+        <li>Sprzedanie przedmiotu kupcowi <b>kasuje jego bonus</b> — nie da się mieć jednego i drugiego.</li>
+        <li>Masz komplet slotów i znalazłeś coś lepszego? Możesz wyrzucić dowolny przedmiot
+            i zostawić go w tej komnacie. Wraca się po niego kiedy chcesz.</li>
+        <li>Złoto i klejnoty <b>nie zajmują slotów</b>.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-magia">
+      <h2>Testy, zagadki, pułapki</h2>
+      <ul class="rule-list">
+        <li>Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8"</b> = rzuć k6 i dodaj atrybut,
+            potrzebujesz co najmniej 8.</li>
+        <li><b>W Szybkim Lochu i u dzieci nie ma atrybutów</b> — każdy taki test zamieniasz na
+            zwykły rzut k6: <b>4 lub więcej</b> to sukces. Dotyczy to zarówno pułapek, jak i zagadek.</li>
+        <li>Wyrzucona <b>6</b> to zawsze sukces, wyrzucona <b>1</b> zawsze porażka —
+            niezależnie od bonusów.</li>
+        <li>Tego samego testu nie powtarzasz. Porażka oznacza skutek z tabeli i idziesz dalej.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-leczenie">
+      <h2>Śmierć i ogniska</h2>
+      <ul class="rule-list">
+        <li>Każde ognisko działa <b>raz</b>. Po odpoczynku skreśl je na mapie.</li>
+        <li>Wracając do ogniska po śmierci <b>nie rozpalasz go ponownie</b> — to tylko miejsce,
+            w którym się budzisz.</li>
+        <li>Pokonane potwory <b>nie wracają</b>, nawet gdy zginiesz. Loch zostaje taki,
+            jaki go zostawiłeś.</li>
+        <li>Zebrane wcześniej złoto tracisz w połowie, ale <b>przedmioty zostają</b>.</li>
+        <li><b>Ognisko jest punktem kontrolnym.</b> Zanim odpoczniesz przy pierwszym, śmierć
+            kończy wyprawę. Później możesz wracać <b>dowolnie wiele razy</b> — przegrywasz
+            wtedy czas i złoto, nie postać.</li>
+        <li><b>Wariant z ryzykiem:</b> tylko <b>dwa powroty</b> na loch, trzecia śmierć kończy
+            wyprawę. Sprawdzone symulacją — obniża szansę przejścia z ok. 70 % do ok. 35 %,
+            więc bierz go dopiero, gdy podstawowa wersja przestanie stawiać opór.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Kilku graczy</h2>
+      <ul class="rule-list">
+        <li>Każdy ma własny pionek i kartę, ruszacie się po kolei.</li>
+        <li>Dwie postacie mogą stać na tym samym polu.</li>
+        <li>Walcząc razem: <b>rzuca ta z wyższym ATAKIEM</b>, każda dodatkowa daje +1 do rzutu.
+            Obrażenia przyjmuje <b>ta, która rzucała</b>.</li>
+        <li>Przedmioty można sobie przekazywać, gdy stoicie w tej samej komnacie.</li>
+        <li>Gdy jedna postać padnie, pozostałe grają dalej. Wraca przy najbliższym ognisku.</li>
+      </ul>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Przykładowa rozgrywka 2/2") }}
+</div>
+{% endblock %}

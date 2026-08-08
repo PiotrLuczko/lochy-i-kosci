@@ -1,0 +1,124 @@
+{% extends "base.html.j2" %}
+{% import "_zine.html.j2" as z %}
+
+{% set css_extra %}
+{{ css_zine }}
+.tab-los { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 5.4pt; }
+.tab-los td { text-align: center; padding: 0.15mm 0; letter-spacing: 0.04em; }
+.tab-los td.wnr { font-size: 4.4pt; color: var(--ink-faint); text-align: right; padding-right: 1mm; width: 4mm; }
+.tab-los tr.piata td { border-bottom: 0.4pt solid rgba(0,0,0,.18); }
+.tab-los tr:nth-child(10n) td { border-bottom: 0.7pt solid rgba(0,0,0,.35); }
+.blok-nag {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 5.6pt; color: var(--ink-soft); margin-bottom: 1mm;
+}
+.blok-nag b { font-family: var(--f-title); font-size: 11pt; color: var(--ink); }
+.sposob { border-left: 2pt solid var(--line); padding-left: 2mm; margin-bottom: 2mm; }
+.sposob h3 { margin: 0 0 0.6mm; color: var(--ink); }
+.olowek-rys { display: block; width: 100%; height: 13mm; margin: 1mm 0; }
+{% endset %}
+
+{% block content %}
+{% call z.arkusz() %}
+
+  {{ z.okladka(1, "Bez kostek", "Gdy nie masz czym rzucać", "zwoj") }}
+
+  {% call z.strona(2, "Trzy sposoby") %}
+    <div class="sposob">
+      <h3>1 · Ołówek jako kostka</h3>
+      <p>Zwykły ołówek jest <b>sześciokątny</b>. Napisz na sześciu ściankach cyfry 1-6
+         (blisko końcówki, żeby były widoczne) i turlaj po stole. Wypada ta, która jest na wierzchu.</p>
+      <svg class="olowek-rys" viewBox="0 0 120 30">
+        <path d="M8 10h86l18 5-18 5H8z" fill="none" stroke="#191512" stroke-width="1.6"
+              stroke-linejoin="round"/>
+        <path d="M94 10l18 5-18 5" fill="none" stroke="#191512" stroke-width="1.2"/>
+        <path d="M20 10v10M32 10v10M44 10v10M56 10v10M68 10v10" stroke="#191512" stroke-width=".7"/>
+        <text x="14" y="18" font-size="7" font-family="monospace">1</text>
+        <text x="26" y="18" font-size="7" font-family="monospace">2</text>
+        <text x="38" y="18" font-size="7" font-family="monospace">3</text>
+        <text x="50" y="18" font-size="7" font-family="monospace">4</text>
+        <text x="62" y="18" font-size="7" font-family="monospace">5</text>
+        <text x="74" y="18" font-size="7" font-family="monospace">6</text>
+      </svg>
+      <p style="font-size:5.8pt;color:var(--ink-soft)">Najlepszy sposób w podróży — ołówek i tak musisz mieć.</p>
+    </div>
+
+    <div class="sposob">
+      <h3>2 · Moneta</h3>
+      <p>Rzuć <b>trzy razy</b>. Orzeł = 1, reszka = 0. Czytaj jako liczbę:</p>
+      <p style="font-family:var(--f-mono);font-size:5.6pt;line-height:1.5">
+        000→1 &nbsp; 001→2 &nbsp; 010→3<br>
+        011→4 &nbsp; 100→5 &nbsp; 101→6<br>
+        110 i 111 → rzuć jeszcze raz
+      </p>
+    </div>
+
+    <div class="sposob" style="margin-bottom:0">
+      <h3>3 · Tabela z tej książeczki</h3>
+      <p>Strony 4-7 to <b>600 gotowych rzutów</b>. Nic nie musisz mieć przy sobie
+         poza ołówkiem. Jak jej używać — następna strona.</p>
+    </div>
+  {% endcall %}
+
+  {% call z.strona(3, "Jak czytać tabelę") %}
+    <p>Każde pole to <b>dwa rzuty</b> zapisane obok siebie, np. <b style="font-family:var(--f-mono)">35</b>:</p>
+    <ul>
+      <li>Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).</li>
+      <li>Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).</li>
+      <li>Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.</li>
+    </ul>
+    <h3>Kolejność</h3>
+    <p>Czytasz <b>wierszami, od lewej do prawej</b>, blok po bloku: A → B → C → D.
+       Po zużyciu bloku D wracasz do A.</p>
+    <h3>Gdzie skończyłeś</h3>
+    <p>Zaznaczaj ołówkiem <b>kropkę obok ostatniego użytego pola</b> albo wsuwaj tam
+       pasek papieru. Przy następnej partii ruszasz od następnego pola.</p>
+    <h3>Pierwsza partia</h3>
+    <p>Żeby nie zaczynać zawsze tak samo: wystartuj od wiersza o numerze
+       <b>dzisiejszego dnia miesiąca</b>. Kolejna sesja — kolejny blok.</p>
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Nie podglądaj do przodu — psuje to zabawę.</p>
+  {% endcall %}
+
+  {% for blok in bloki_losowe %}
+  {% call z.strona(4 + loop.index0) %}
+    <div class="blok-nag">
+      <span>BLOK <b>{{ blok.litera }}</b></span>
+      <span>pola {{ blok.od }}–{{ blok.od + 149 }}</span>
+    </div>
+    <table class="tab-los">
+      {% for wiersz in blok.wiersze %}
+      <tr{% if loop.index % 5 == 0 %} class="piata"{% endif %}>
+        <td class="wnr">{{ loop.index }}</td>
+        {% for a, b in wiersz %}<td>{{ a }}{{ b }}</td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+  {% endcall %}
+  {% endfor %}
+
+  {% call z.strona(8, "Kiedy czym rzucasz") %}
+    <table class="roll"><tbody>
+      <tr><td class="d">k6</td><td>Ruch — tyle komnat przechodzisz</td></tr>
+      <tr><td class="d">k6</td><td>Runda walki (twoja i przeciwnika — bierz obie cyfry z pola)</td></tr>
+      <tr><td class="d">2k6</td><td>Który potwór (tabela poziomu ★/★★/★★★)</td></tr>
+      <tr><td class="d">2k6</td><td>Skrzynia, pułapka, zagadka</td></tr>
+      <tr><td class="d">k6</td><td>Złoto, klejnot, mikstura, ołtarz, kupiec, ognisko</td></tr>
+      {% if system == "rpg" %}
+      <tr><td class="d">k6</td><td>Test atrybutu (k6 + atrybut ≥ próg)</td></tr>
+      {% endif %}
+    </tbody></table>
+    <h3>Walka bez kostek</h3>
+    <p>Jedno pole tabeli obsługuje <b>całą rundę</b>: pierwsza cyfra to twój rzut,
+       druga rzut przeciwnika. Dodajcie swoje ATAKI i porównajcie.</p>
+    <h3>Zapas</h3>
+    <p>600 pól to około <b>trzech pełnych map</b>. Gdy się skończą, zacznij od bloku A —
+       przy innym punkcie startu ciąg zachowa się inaczej niż poprzednio.</p>
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Lochy i Kości · {{ nazwy_systemow[system] }}</p>
+  {% endcall %}
+
+{% endcall %}
+
+{{ z.instrukcja("Bez kostek") }}
+{% endblock %}

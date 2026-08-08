@@ -1,0 +1,136 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+/* kratkownica rysowana jako tło — jedna linia CSS zamiast tysiąca elementów */
+.kratka-pole {
+  flex: 1 1 auto;
+  border: 1.6pt solid var(--line);
+  background-image:
+    linear-gradient(to right,  rgba(0,0,0,.22) 0.35pt, transparent 0.35pt),
+    linear-gradient(to bottom, rgba(0,0,0,.22) 0.35pt, transparent 0.35pt),
+    linear-gradient(to right,  rgba(0,0,0,.40) 0.5pt,  transparent 0.5pt),
+    linear-gradient(to bottom, rgba(0,0,0,.40) 0.5pt,  transparent 0.5pt);
+  background-size: 5mm 5mm, 5mm 5mm, 25mm 25mm, 25mm 25mm;
+  background-position: 0 0;
+}
+.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.pasek-boczny { display: flex; gap: 3mm; margin-bottom: 3mm; }
+.pasek-boczny .panel { flex: 1 1 0; }
+.mini-legenda { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm 2mm; }
+.mini-legenda .poz { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; }
+.mini-legenda .poz svg { width: 4mm; height: 4mm; fill: currentColor; }
+{% endset %}
+
+{% block content %}
+
+{# ------------------------------------------- STRONA 1: JAK RYSOWAĆ #}
+<div class="page">
+  {{ m.head("Rysuj własny loch", "Kratkownica + tabele · loch powstaje w trakcie gry") }}
+
+  <div class="panel accent-leczenie" style="margin-bottom:3mm">
+    <h2>Jak to działa</h2>
+    <ol class="rule-list" style="columns:2; column-gap:5mm">
+      <li>Zacznij od <b>wejścia przy dolnej krawędzi</b> kratkownicy — narysuj strzałkę w górę.</li>
+      <li>Rzuć <b>2k6</b> na <i>Kształt komnaty</i> i narysuj ją ołówkiem.</li>
+      <li>Rzuć <b>2k6</b> na <i>Zawartość</i> i rozpatrz — walka, skarb, pułapka.</li>
+      <li>Rzuć <b>k6</b> na <i>Wyjścia</i>, potem na <i>Kierunek</i> każdego z nich. Narysuj drzwi.</li>
+      <li>Wybierz jedno wyjście i idź dalej — wracasz do punktu 2.</li>
+      <li>Rozpatrzoną komnatę oznacz <b>×</b> w rogu, żeby nie liczyć jej dwa razy.</li>
+    </ol>
+  </div>
+
+  <div class="kolumny" style="flex:1 1 auto; align-content:start">
+
+    <div class="panel">
+      <h2>Kształt komnaty — 2k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for k in rysowanie.komnaty %}
+          <tr><td class="d">{{ k.suma }}</td><td>{{ k.tresc | safe }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel accent-potwor">
+      <h2>Zawartość komnaty — 2k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for z in rysowanie.zawartosc %}
+          <tr><td class="d">{{ z.suma }}</td><td>{{ z.tresc | safe }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Ile wyjść — k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for w in rysowanie.wyjscia %}
+          <tr><td class="d">{{ w.d }}</td><td>{{ w.tresc | safe }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Dokąd prowadzi — k6</h2>
+      <table class="roll">
+        <tbody>
+          {% for k in rysowanie.kierunek %}
+          <tr><td class="d">{{ k.d }}</td><td>{{ k.tresc | safe }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel accent-skarb" style="grid-column: span 2">
+      <h2>Klucz, boss i koniec lochu</h2>
+      <ul class="rule-list" style="margin-bottom:0">
+        {% for z in rysowanie.klucz_i_koniec %}<li>{{ z | safe }}</li>{% endfor %}
+      </ul>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Rysuj własny loch · instrukcja") }}
+</div>
+
+{# ------------------------------------------- STRONY 2-4: CZYSTA KRATKA #}
+{% for nr in range(1, 4) %}
+<div class="page">
+  {{ m.head("Kratkownica " ~ nr, "Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm") }}
+
+  <div class="pasek-boczny">
+    <div class="panel" style="flex:0 0 62mm">
+      <h2>Nazwa lochu</h2>
+      <div class="write-line"></div>
+      <div class="tiny" style="margin-top:1mm">Poziom: ☐1 ☐2 ☐3 &nbsp;·&nbsp; Komnat narysowanych: ______</div>
+    </div>
+    <div class="panel">
+      <h2>Oznaczaj tak</h2>
+      <div class="mini-legenda">
+        {% for ik, opis, kolor in [
+             ("potwor1","potwór ★","i-potwor"),   ("potwor2","★★","i-potwor"),
+             ("potwor3","★★★","i-potwor"),        ("boss","boss","i-boss"),
+             ("skarb","skarb","i-skarb"),         ("klucz","klucz","i-skarb"),
+             ("drzwi","drzwi","i-pulapka"),       ("pulapka","pułapka","i-pulapka"),
+             ("ognisko","ognisko","i-leczenie"),  ("oltarz","ołtarz","i-magia"),
+             ("kupiec","kupiec","i-skarb"),       ("zagadka","zagadka","i-magia")] %}
+        <div class="poz {{ kolor }}">
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ opis }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="kratka-pole"></div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Kratkownica " ~ nr ~ "/3") }}
+</div>
+{% endfor %}
+
+{% endblock %}

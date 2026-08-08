@@ -1,0 +1,66 @@
+{
+  "_opis": "Tabele łupów. Skrzynia i klejnot: 2k6. Sakwa złota, mikstura, ołtarz i kupiec: jeden k6.",
+
+  "skrzynia": [
+    { "suma": 2,  "nazwa": "Miecz Runiczny",       "efekt": "+2 ATAK na stałe. Zajmuje 1 slot." },
+    { "suma": 3,  "nazwa": "Płaszcz Cienia",       "efekt": "Raz na loch: pomijasz jedną walkę bez rzutu." },
+    { "suma": 4,  "nazwa": "Kolczuga Krasnoludów", "efekt": "+1 OBRONA na stałe. Zajmuje 1 slot." },
+    { "suma": 5,  "nazwa": "Sakwa 8 złota",        "efekt": "Nie zajmuje slotu." },
+    { "suma": 6,  "nazwa": "Mikstura Leczenia ×2", "efekt": "Każda przywraca 2 życia. Razem 1 slot." },
+    { "suma": 7,  "nazwa": "Sakwa 5 złota",        "efekt": "Nie zajmuje slotu." },
+    { "suma": 8,  "nazwa": "Wytrych Złodzieja",    "efekt": "Otwiera jedne zamknięte drzwi zamiast klucza." },
+    { "suma": 9,  "nazwa": "Pochodnia Wieczysta",  "efekt": "+1 do rzutów przeciw nieumarłym i trollom." },
+    { "suma": 10, "nazwa": "Zwój Ognistej Strzały","efekt": "Jednorazowo: zadaj 3 życia bez rzutu." },
+    { "suma": 11, "nazwa": "Amulet Szczęścia",     "efekt": "Trzy razy na loch przerzucasz dowolną kość." },
+    { "suma": 12, "nazwa": "Korona Dawnych Królów","efekt": "+1 do WSZYSTKICH rzutów. Warta 30 złota." }
+  ],
+
+  "klejnot": [
+    { "d": "1", "nazwa": "Kwarc mleczny",   "wartosc": "3 złota" },
+    { "d": "2", "nazwa": "Bursztyn",        "wartosc": "5 złota" },
+    { "d": "3", "nazwa": "Ametyst",         "wartosc": "7 złota" },
+    { "d": "4", "nazwa": "Szmaragd",        "wartosc": "10 złota" },
+    { "d": "5", "nazwa": "Rubin",           "wartosc": "14 złota" },
+    { "d": "6", "nazwa": "Diament",         "wartosc": "20 złota" }
+  ],
+
+  "zloto": [
+    { "d": "1", "nazwa": "Garść miedziaków", "wartosc": "1 złoto" },
+    { "d": "2", "nazwa": "Sakiewka",         "wartosc": "2 złota" },
+    { "d": "3", "nazwa": "Sakiewka",         "wartosc": "3 złota" },
+    { "d": "4", "nazwa": "Trzos",            "wartosc": "4 złota" },
+    { "d": "5", "nazwa": "Trzos kupiecki",   "wartosc": "6 złota" },
+    { "d": "6", "nazwa": "Skrytka",          "wartosc": "8 złota" }
+  ],
+
+  "mikstura": [
+    { "d": "1", "nazwa": "Napar Ziołowy",      "efekt": "Przywraca 1 życie." },
+    { "d": "2", "nazwa": "Mikstura Leczenia",  "efekt": "Przywraca 2 życia." },
+    { "d": "3", "nazwa": "Eliksir Siły",       "efekt": "+2 ATAK do końca następnej walki." },
+    { "d": "4", "nazwa": "Wywar Kociego Oka",  "efekt": "+1 do rzutów w tej komnacie i sąsiednich." },
+    { "d": "5", "nazwa": "Ogniste Wino",       "efekt": "Zadaj 2 życia dowolnemu potworowi bez rzutu." },
+    { "d": "6", "nazwa": "Eliksir Życia",      "efekt": "Uzupełnia życie do pełna." }
+  ],
+
+  "oltarz": [
+    { "d": "1", "nazwa": "Bóstwo milczy",       "efekt": "Nic się nie dzieje." },
+    { "d": "2", "nazwa": "Ofiara przyjęta",     "efekt": "Oddaj 3 złota → odzyskaj 2 życia." },
+    { "d": "3", "nazwa": "Błogosławieństwo",    "efekt": "+1 do następnych trzech rzutów." },
+    { "d": "4", "nazwa": "Kara za chciwość",    "efekt": "Tracisz 1 życie, chyba że oddasz klejnot." },
+    { "d": "5", "nazwa": "Dar Ostrza",          "efekt": "+1 ATAK do końca tego lochu." },
+    { "d": "6", "nazwa": "Cud",                 "efekt": "Pełne życie i losowa mikstura (rzuć k6)." }
+  ],
+
+  "kupiec": [
+    { "d": "1", "nazwa": "Racje żywnościowe ×2", "cena": "2 złota", "efekt": "Odpoczynek przy ognisku leczy o 1 więcej." },
+    { "d": "2", "nazwa": "Mikstura Leczenia",    "cena": "4 złota", "efekt": "Przywraca 2 życia." },
+    { "d": "3", "nazwa": "Ostrzałka",            "cena": "5 złota", "efekt": "+1 ATAK do końca lochu." },
+    { "d": "4", "nazwa": "Puklerz",              "cena": "6 złota", "efekt": "+1 OBRONA na stałe." },
+    { "d": "5", "nazwa": "Mapa Skrótu",          "cena": "5 złota", "efekt": "Raz: przejdź przez jedną ścianę." },
+    { "d": "6", "nazwa": "Zwój Powrotu",         "cena": "8 złota", "efekt": "Raz: wróć natychmiast do wejścia." }
+  ],
+
+  "ceny_sprzedazy": {
+    "_opis": "Kupiec skupuje łupy za połowę wartości. Zaokrąglaj w górę."
+  }
+}

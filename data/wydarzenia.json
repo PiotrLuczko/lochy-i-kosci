@@ -1,0 +1,250 @@
+{
+  "_opis": "Tabele dla komnat, które nie są walką. Pułapki i zagadki: 2k6. Reszta: jeden k6.",
+  "pulapki": [
+    {
+      "suma": 2,
+      "nazwa": "Zapadnia",
+      "test": "ZRĘCZNOŚĆ 9",
+      "kara": "Spadasz piętro niżej: wracasz do wejścia i tracisz 2 życia."
+    },
+    {
+      "suma": 3,
+      "nazwa": "Ruchome ostrza",
+      "test": "ZRĘCZNOŚĆ 8",
+      "kara": "Tracisz 2 życia."
+    },
+    {
+      "suma": 4,
+      "nazwa": "Zatrute igły",
+      "test": "ZRĘCZNOŚĆ 7",
+      "kara": "Tracisz 1 życie i −1 do rzutów w następnej walce."
+    },
+    {
+      "suma": 5,
+      "nazwa": "Spadający głaz",
+      "test": "ZRĘCZNOŚĆ 8",
+      "kara": "Tracisz 1 życie, przejście na wschód zasypane."
+    },
+    {
+      "suma": 6,
+      "nazwa": "Kolce w podłodze",
+      "test": "ZRĘCZNOŚĆ 7",
+      "kara": "Tracisz 1 życie."
+    },
+    {
+      "suma": 7,
+      "nazwa": "Sidła",
+      "test": "SIŁA 7",
+      "kara": "Tracisz kolejkę — potwory z sąsiedniej komnaty przychodzą."
+    },
+    {
+      "suma": 8,
+      "nazwa": "Trujące zarodniki",
+      "test": "SIŁA 8",
+      "kara": "Tracisz 2 życia."
+    },
+    {
+      "suma": 9,
+      "nazwa": "Fałszywa podłoga",
+      "test": "ZRĘCZNOŚĆ 8",
+      "kara": "Upuszczasz losowy przedmiot — zostaje w tej komnacie."
+    },
+    {
+      "suma": 10,
+      "nazwa": "Ognista pułapka",
+      "test": "ZRĘCZNOŚĆ 9",
+      "kara": "Tracisz 2 życia, spalone zwoje przepadają."
+    },
+    {
+      "suma": 11,
+      "nazwa": "Klatka strażnicza",
+      "test": "SIŁA 9",
+      "kara": "Uwięziony: tracisz 2 kolejki albo 5 złota za wykupienie."
+    },
+    {
+      "suma": 12,
+      "nazwa": "Runiczna klątwa",
+      "test": "UMYSŁ 9",
+      "kara": "−1 do wszystkich rzutów aż do najbliższego ogniska."
+    }
+  ],
+  "zagadki": [
+    {
+      "suma": 2,
+      "tresc": "Trzy dźwignie, jedna otwiera skrót. Rzuć k6: 1-2 nic, 3-4 skrót do sąsiedniej komnaty, 5-6 skrót + 3 złota."
+    },
+    {
+      "suma": 3,
+      "tresc": "Posąg pyta o imię zmarłego króla. UMYSŁ 8 → mikstura. Porażka → budzi się Szkielet Sługi."
+    },
+    {
+      "suma": 4,
+      "tresc": "Waga i dwa odważniki. Oddaj 1 przedmiot → otwiera się skrytka z klejnotem (rzuć k6)."
+    },
+    {
+      "suma": 5,
+      "tresc": "Mozaika ze zwierząt. UMYSŁ 7 → +1 do rzutów do końca lochu."
+    },
+    {
+      "suma": 6,
+      "tresc": "Napis: „Kto odda krew, dostanie stal”. Oddaj 1 życie → +1 ATAK na stałe."
+    },
+    {
+      "suma": 7,
+      "tresc": "Zamknięte drzwiczki. Klucz albo SIŁA 9 → sakwa złota (rzuć k6)."
+    },
+    {
+      "suma": 8,
+      "tresc": "Zwierciadło pokazuje twoją porażkę. UMYSŁ 8 → nic. Porażka → −1 do następnej walki."
+    },
+    {
+      "suma": 9,
+      "tresc": "Fontanna z dwiema rurami. Rzuć k6: parzyste → 2 życia, nieparzyste → 1 życie mniej."
+    },
+    {
+      "suma": 10,
+      "tresc": "Szachownica na podłodze. Przejdź polami tej samej barwy: ZRĘCZNOŚĆ 8 → zwój. Porażka → pułapka (rzuć 2k6)."
+    },
+    {
+      "suma": 11,
+      "tresc": "Gadająca czaszka proponuje zakład. Rzuć k6 przeciw jej k6: wygrana → 10 złota, przegrana → 2 życia."
+    },
+    {
+      "suma": 12,
+      "tresc": "Runiczny portal. Rzuć k6 i przesuń się o tyle pól w dowolnym kierunku, ignorując ściany."
+    }
+  ],
+  "czaszka": [
+    {
+      "d": "1",
+      "tresc": "Stare kości. Nic tu nie ma."
+    },
+    {
+      "d": "2",
+      "tresc": "Szczątki poszukiwacza: zabierz jego sakwę (k6 złota)."
+    },
+    {
+      "d": "3",
+      "tresc": "Notatki nieboszczyka: poznajesz zawartość jednej sąsiedniej komnaty."
+    },
+    {
+      "d": "4",
+      "tresc": "Zardzewiały oręż: +1 ATAK, ale psuje się po pierwszej walce."
+    },
+    {
+      "d": "5",
+      "tresc": "Kości ożywają — walcz ze Szkieletem Sługi (życie 2, atak 1)."
+    },
+    {
+      "d": "6",
+      "tresc": "Pod czaszką skrytka: losowa mikstura (rzuć k6)."
+    }
+  ],
+  "pajeczyna": [
+    {
+      "d": "1",
+      "tresc": "Gęsta sieć. Tracisz kolejkę na przecinanie."
+    },
+    {
+      "d": "2",
+      "tresc": "Zaplątany kupiec: uwolnij go, dostajesz 5 złota."
+    },
+    {
+      "d": "3",
+      "tresc": "Kokon z łupem: rzuć k6 na tabelę złota."
+    },
+    {
+      "d": "4",
+      "tresc": "Wielki Pająk spada z sufitu (życie 3, atak 2)."
+    },
+    {
+      "d": "5",
+      "tresc": "Lepka nić: −1 do rzutów w następnej komnacie."
+    },
+    {
+      "d": "6",
+      "tresc": "Jajo pająka: zniszcz je, +2 PD. Albo weź je (warte 6 złota, ale ryzykowne)."
+    }
+  ],
+  "woda": [
+    {
+      "d": "1",
+      "tresc": "Czysta woda. Odzyskujesz 1 życie."
+    },
+    {
+      "d": "2",
+      "tresc": "Bród. Przejście dalej bez przeszkód."
+    },
+    {
+      "d": "3",
+      "tresc": "Zimny nurt: rzuć ZRĘCZNOŚĆ 7 albo strać 1 życie."
+    },
+    {
+      "d": "4",
+      "tresc": "Na dnie coś błyszczy: klejnot (rzuć k6)."
+    },
+    {
+      "d": "5",
+      "tresc": "Wir wciąga cię do losowej sąsiedniej komnaty."
+    },
+    {
+      "d": "6",
+      "tresc": "Coś tu mieszka: walcz z potworem poziomu 2 (rzuć 2k6)."
+    }
+  ],
+  "ognisko": [
+    {
+      "d": "1",
+      "tresc": "Zimne popioły — odpoczynek daje tylko 1 życie."
+    },
+    {
+      "d": "2",
+      "tresc": "Spokojna noc. Odzyskujesz 2 życia."
+    },
+    {
+      "d": "3",
+      "tresc": "Spokojna noc. Odzyskujesz 2 życia."
+    },
+    {
+      "d": "4",
+      "tresc": "Ciepło i sucho. Odzyskujesz 3 życia."
+    },
+    {
+      "d": "5",
+      "tresc": "Znajdujesz zapasy: 1 racja i 2 życia."
+    },
+    {
+      "d": "6",
+      "tresc": "Napotkany wędrowiec opowiada o lochu: pełne życie i +1 do następnego rzutu."
+    },
+    {
+      "_zasada": "Z każdego ogniska korzystasz tylko raz — po odpoczynku skreśl je na mapie."
+    }
+  ],
+  "wejscie_lochu": [
+    {
+      "d": "1",
+      "tresc": "Deszcz i błoto — zaczynasz z −1 racją."
+    },
+    {
+      "d": "2",
+      "tresc": "Spokojne wejście."
+    },
+    {
+      "d": "3",
+      "tresc": "Znajdujesz porzuconą pochodnię: +1 przeciw nieumarłym."
+    },
+    {
+      "d": "4",
+      "tresc": "Ślady poprzedników: poznajesz położenie jednego ogniska."
+    },
+    {
+      "d": "5",
+      "tresc": "Zapomniana sakiewka: k6 złota."
+    },
+    {
+      "d": "6",
+      "tresc": "Dobra wróżba: raz w tym lochu przerzucasz dowolną kość."
+    }
+  ]
+}

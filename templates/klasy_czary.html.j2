@@ -1,0 +1,137 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.klasy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.klasa {
+  border: 2pt solid var(--line); border-radius: 2mm; padding: 3mm;
+  background: var(--parch); display: flex; flex-direction: column; gap: 2mm;
+}
+.klasa .naglowek { display: flex; align-items: center; gap: 2.5mm;
+  border-bottom: 1.4pt solid var(--line); padding-bottom: 1.5mm; }
+.klasa .naglowek svg { width: 11mm; height: 11mm; fill: currentColor; flex: 0 0 auto; }
+.klasa .naglowek h3 { font-family: var(--f-title); font-size: 14pt; margin: 0;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+.klasa .staty-linia { display: flex; gap: 2mm; flex-wrap: wrap; }
+.klasa .chip {
+  border: 1.1pt solid var(--line); border-radius: 1mm; padding: 0.6mm 1.6mm;
+  font-size: 7pt; background: #fff;
+}
+.klasa .chip b { font-family: var(--f-mono); }
+.klasa .zdolnosc { font-size: 7.6pt; line-height: 1.35; }
+.klasa .zdolnosc b { color: var(--magia); }
+.klasa .ekw { font-size: 7.2pt; color: var(--ink-soft); }
+{% endset %}
+
+{% block content %}
+
+{# ------------------------------------------- STRONA 1: KLASY #}
+<div class="page">
+  {{ m.head("Cztery klasy", "Wybierz jedną · atrybuty startowe rozdziel dalej wg zasad") }}
+
+  <div class="panel accent-leczenie" style="margin-bottom:4mm">
+    <p class="lead" style="margin:0">
+      Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
+      Po wyborze rozdziel jeszcze <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maksimum 5 w jednym atrybucie).
+      <b>ATAK</b> = SIŁA + bonus broni; Łotrzyk może liczyć ZRĘCZNOŚĆ zamiast SIŁY.
+    </p>
+  </div>
+
+  <div class="klasy" style="flex:1 1 auto; align-content:start">
+    {% for k in klasy.rpg %}
+    <div class="klasa i-magia">
+      <div class="naglowek">
+        <svg viewBox="0 0 64 64"><use href="#ik-{{ k.ikona }}"/></svg>
+        <h3>{{ k.nazwa }}</h3>
+      </div>
+
+      <div class="staty-linia">
+        <span class="chip">SIŁA <b>{{ k.atrybuty.sila }}</b></span>
+        <span class="chip">ZRĘCZ. <b>{{ k.atrybuty.zrecznosc }}</b></span>
+        <span class="chip">UMYSŁ <b>{{ k.atrybuty.umysl }}</b></span>
+        <span class="chip">ŻYCIE <b>{{ k.zycie_baza }}</b></span>
+        <span class="chip">OBRONA <b>{{ k.obrona }}</b></span>
+      </div>
+
+      <div class="ekw"><b>Na start:</b> {{ k.ekwipunek | join(" · ") }}</div>
+
+      {% for z in k.zdolnosci %}
+      <div class="zdolnosc"><b>{{ z.nazwa }}</b> — {{ z.opis }}</div>
+      {% endfor %}
+
+      <div class="ekw" style="margin-top:auto"><b>Awans:</b> {{ k.awans }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 03 · klasy 1/2") }}
+</div>
+
+{# ------------------------------------------- STRONA 2: CZARY #}
+<div class="page">
+  {{ m.head("Czary", "Mag rzuca za manę, Kapłan za wiarę · punktów masz tyle, ile UMYSŁU") }}
+
+  <div class="panel" style="margin-bottom:4mm">
+    <p class="lead" style="margin:0">
+      Czar rzucasz <b>zamiast rundy walki</b> — działa od razu, bez rzutu kością. Kosztuje <b>1 punkt</b>
+      (Rozpad i Wskrzeszenie: 2). Punkty wracają w całości <b>przy każdym ognisku</b> i między mapami wyprawy.
+      Na start znasz <b>3 czary</b>, kolejne dochodzą co drugi poziom.
+    </p>
+  </div>
+
+  <div class="grid g2" style="flex:1 1 auto; align-content:start">
+
+    <div class="panel accent-magia">
+      <h2>Czary Maga</h2>
+      <table class="roll">
+        <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
+        <tbody>
+          {% for c in czary.mag %}
+          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.nazwa }}</td>
+              <td class="d">{{ c.koszt }}</td><td>{{ c.efekt }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:2mm 0 0">
+        Nie wiesz, co wybrać? Rzuć k6 trzy razy — powtórzenia przerzucaj.
+      </p>
+    </div>
+
+    <div class="panel accent-leczenie">
+      <h2>Czary Kapłana</h2>
+      <table class="roll">
+        <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
+        <tbody>
+          {% for c in czary.kaplan %}
+          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.nazwa }}</td>
+              <td class="d">{{ c.koszt }}</td><td>{{ c.efekt }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:2mm 0 0">
+        Kapłan zawsze może wymienić przygotowany czar na <b>Uzdrowienie</b> — bogowie rozumieją sytuację.
+      </p>
+    </div>
+
+    <div class="panel" style="grid-column: span 2">
+      <h2>Zdolności bossów — z czym się mierzysz</h2>
+      <table class="roll">
+        <thead><tr><th>Nr mapy</th><th>Zdolność strażnika</th></tr></thead>
+        <tbody>
+          {% for z in potwory.bossy.zdolnosci %}
+          <tr><td class="d">{{ loop.index }}, {{ loop.index + 6 }}, {{ loop.index + 12 }}, {{ loop.index + 18 }}</td><td>{{ z }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:2mm 0 0">
+        Zdolność bossa jest też wypisana na każdej mapie — ta tabela przydaje się przy planowaniu,
+        gdy chcesz wiedzieć, co czeka dalej. <b>Władcy Wypraw</b> (mapy 6, 12, 18, 24) mają dodatkowo dwie fazy
+        i odporność na jeden typ ataku.
+      </p>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 03 · czary 2/2") }}
+</div>
+{% endblock %}

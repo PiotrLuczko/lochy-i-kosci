@@ -1,0 +1,104 @@
+{% extends "base.html.j2" %}
+{% import "_zine.html.j2" as z %}
+{% set css_extra = css_zine %}
+
+{% macro klasa_panel(k) %}
+<h3 style="margin-top:0">{{ k.nazwa }}</h3>
+<p style="font-size:5.8pt;color:var(--ink-soft);margin-bottom:1mm">
+  SIŁA {{ k.atrybuty.sila }} · ZR {{ k.atrybuty.zrecznosc }} · UM {{ k.atrybuty.umysl }}
+  · ŻYCIE {{ k.zycie_baza }} · OBR {{ k.obrona }}
+</p>
+<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Start:</b> {{ k.ekwipunek | join(" · ") }}</p>
+{% for zd in k.zdolnosci %}
+<p><b>{{ zd.nazwa }}</b> — {{ zd.opis }}</p>
+{% endfor %}
+<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Awans:</b> {{ k.awans }}</p>
+{% endmacro %}
+
+{% block content %}
+{% call z.arkusz() %}
+
+  {{ z.okladka(1, "Klasy i czary", "Pełna Wyprawa", "zwoj") }}
+
+  {% call z.strona(2, "Wojownik · Łotrzyk") %}
+    {{ klasa_panel(klasy.rpg[0]) }}
+    <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
+    {{ klasa_panel(klasy.rpg[1]) }}
+  {% endcall %}
+
+  {% call z.strona(3, "Mag · Kapłan") %}
+    {{ klasa_panel(klasy.rpg[2]) }}
+    <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
+    {{ klasa_panel(klasy.rpg[3]) }}
+  {% endcall %}
+
+  {% call z.strona(4, "Czary Maga") %}
+    <table class="roll"><tbody>
+      {% for c in czary.mag %}
+      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.nazwa }}</b> ({{ c.koszt }})<br>
+          <span style="color:var(--ink-soft)">{{ c.efekt }}</span></td></tr>
+      {% endfor %}
+    </tbody></table>
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Nie wiesz, co wybrać? Rzuć k6 trzy razy, powtórzenia przerzuć.</p>
+  {% endcall %}
+
+  {% call z.strona(5, "Czary Kapłana") %}
+    <table class="roll"><tbody>
+      {% for c in czary.kaplan %}
+      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.nazwa }}</b> ({{ c.koszt }})<br>
+          <span style="color:var(--ink-soft)">{{ c.efekt }}</span></td></tr>
+      {% endfor %}
+    </tbody></table>
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Kapłan zawsze może wymienić czar na <b>Uzdrowienie</b>.</p>
+  {% endcall %}
+
+  {% call z.strona(6, "Zdolności bossów") %}
+    <table class="roll">
+      <thead><tr><th>Mapa</th><th>Zdolność strażnika</th></tr></thead>
+      <tbody>
+        {% for zd in potwory.bossy.zdolnosci %}
+        <tr><td class="d">{{ loop.index }}·{{ loop.index + 6 }}<br>{{ loop.index + 12 }}·{{ loop.index + 18 }}</td>
+            <td>{{ zd }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endcall %}
+
+  {% call z.strona(7, "Władcy Wypraw") %}
+    <p>Mapy <b>6, 12, 18 i 24</b> kończą się walką z Władcą Wyprawy: <b>14 życia, ATAK +4</b>.</p>
+    <h3>Dwie fazy</h3>
+    {% for f in potwory.bossy.fazy_finalowe %}<p>{{ f }}</p>{% endfor %}
+    <h3>Odporności</h3>
+    <p style="font-size:5.8pt">Każdy Władca jest odporny na jeden typ ataku — odkrywasz to
+       po pierwszym nieudanym ciosie tego rodzaju.</p>
+    {% for o in potwory.bossy.odpornosci %}
+    <p style="font-size:5.8pt">• {{ o }}</p>
+    {% endfor %}
+    <p style="margin-top:auto"><b>Nagroda:</b> 20 PD, skarbiec wyprawy i +1 do rzutów
+       przeciw potworom tego motywu na stałe.</p>
+  {% endcall %}
+
+  {% call z.strona(8, "Znane czary") %}
+    <p style="font-size:5.8pt;color:var(--ink-soft)">Wpisz czary, które zna twoja postać.</p>
+    {% for i in range(1, 7) %}
+    <div style="display:flex;align-items:flex-end;gap:1.5mm;margin-bottom:1.5mm">
+      <span style="font-size:5.6pt;color:var(--ink-faint);width:3mm">{{ i }}</span>
+      <span style="flex:1 1 auto;border-bottom:0.8pt solid var(--ink-faint);height:5mm"></span>
+    </div>
+    {% endfor %}
+    <h3>Mana / wiara</h3>
+    <div style="display:flex;gap:1.2mm">
+      {% for i in range(6) %}
+      <span style="width:4.5mm;height:4.5mm;border:0.9pt solid var(--line);border-radius:0.6mm"></span>
+      {% endfor %}
+    </div>
+    <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
+      Punkty wracają w całości przy każdym ognisku i między mapami wyprawy.</p>
+  {% endcall %}
+
+{% endcall %}
+
+{{ z.instrukcja("Klasy i czary") }}
+{% endblock %}

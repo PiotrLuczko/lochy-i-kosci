@@ -1,0 +1,193 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; align-content: start; }
+.wzor {
+  border: 1.6pt solid var(--line); border-radius: 1.5mm; background: #fff;
+  padding: 2mm 3mm; text-align: center; font-size: 10pt; font-family: var(--f-title);
+  margin: 1.5mm 0;
+}
+.wzor b { font-family: var(--f-mono); font-size: 9.5pt; }
+{% endset %}
+
+{% block content %}
+
+{# ------------------------------------------------ STRONA 1 #}
+<div class="page">
+  {{ m.head("Pełna Wyprawa", "Zasady 1/2 — postać, ruch, walka · 1-4 graczy · 2×k6") }}
+
+  <div class="kolumny" style="flex:1 1 auto">
+
+    <div class="panel accent-leczenie" style="grid-column: span 2">
+      <h2>W skrócie</h2>
+      <p class="lead" style="margin:0">
+        Tworzysz bohatera, wchodzisz do lochu, walczysz, zbierasz łupy i doświadczenie, i awansujesz.
+        Sześć map tworzy <b>wyprawę</b> zakończoną walką z Władcą Wyprawy. Postać przechodzi przez całą wyprawę
+        — rośnie w siłę, ale i loch robi się trudniejszy. Nie potrzebujesz Mistrza Gry: mapa i tabele prowadzą grę same.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Tworzenie bohatera</h2>
+      <ol class="rule-list">
+        <li>Wybierz jedną z <b>czterech klas</b> (arkusz 03) — dostajesz jej atrybuty startowe, życie i ekwipunek.</li>
+        <li>Rozdziel dodatkowo <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maks. 5 w jednym).</li>
+        <li>Zapisz <b>ŻYCIE</b> = wartość klasy, <b>OBRONA</b> = wartość klasy.</li>
+        <li><b>ATAK</b> = SIŁA + bonus broni. Łotrzyk może liczyć ZRĘCZNOŚĆ zamiast SIŁY.</li>
+        <li>Mag i Kapłan wybierają <b>3 czary</b>. Punktów many/wiary masz tyle, ile UMYSŁU.</li>
+        <li>Wylosuj imię i powód wyprawy (arkusz tabel, strona 3) albo wymyśl własne.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>Atrybuty i testy</h2>
+      <p class="tiny" style="margin-top:0">
+        <b>SIŁA</b> — walka wręcz, wyważanie, dźwiganie. <b>ZRĘCZNOŚĆ</b> — unik, pułapki, zamki, łuk.
+        <b>UMYSŁ</b> — zagadki, magia, wiedza o potworach.
+      </p>
+      <div class="wzor">Test: <b>k6 + atrybut ≥ próg z tabeli</b></div>
+      <ul class="rule-list">
+        <li>Próg <b>7</b> — łatwe, <b>8</b> — trudne, <b>9</b> — bardzo trudne.</li>
+        <li>Wyrzucone <b>6</b> to zawsze sukces, wyrzucona <b>1</b> to zawsze porażka.</li>
+        <li>Nie testujesz tego samego dwa razy — porażka oznacza konsekwencję z tabeli.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Ruch po lochu</h2>
+      <ol class="rule-list">
+        <li>Rzuć <b>k6</b> — tyle komnat możesz przejść w tej turze.</li>
+        <li>Idziesz ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>; gruba kreska to ściana.</li>
+        <li>Wejście na komnatę z ikoną <b>zatrzymuje ruch</b> i uruchamia jej zawartość.</li>
+        <li>Rozpatrzoną komnatę oznaczasz zamalowanym kółkiem — drugi raz już nic w niej nie ma.</li>
+        <li><b>Zamknięte drzwi</b> otwiera klucz, wytrych albo Łotrzyk (test ZRĘCZNOŚCI 7).</li>
+      </ol>
+    </div>
+
+    <div class="panel accent-potwor">
+      <h2>Walka</h2>
+      <ol class="rule-list">
+        <li>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego ikoną (★ / ★★ / ★★★).</li>
+        <li><b>Runda:</b> obie strony rzucają k6 i dodają swój ATAK.</li>
+      </ol>
+      <div class="wzor">ty <b>k6 + ATAK</b> &nbsp;vs&nbsp; potwór <b>k6 + ATAK</b></div>
+      <ul class="rule-list">
+        <li>Wyższy wynik zabiera przeciwnikowi <b>1 ŻYCIE</b>. Remis — nic.</li>
+        <li>Różnica <b>4 lub więcej</b> to <b>trafienie krytyczne</b>: 2 życia zamiast 1.</li>
+        <li><b>OBRONA</b> anuluje stratę życia tyle razy na walkę, ile masz jej punktów.</li>
+        <li><b>Ucieczka</b> zamiast rundy: test ZRĘCZNOŚCI 7. Sukces — wracasz do poprzedniej komnaty.
+            Porażka — potwór trafia cię raz i zostajesz.</li>
+        <li>Po wygranej zapisz <b>PD</b> (liczba przy ikonie na mapie) i rzuć k6 na tabelę złota.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-magia">
+      <h2>Czary</h2>
+      <ul class="rule-list">
+        <li>Rzucenie czaru kosztuje <b>1 punkt many</b> (Mag) lub <b>wiary</b> (Kapłan). Rozpad i Wskrzeszenie kosztują 2.</li>
+        <li>Czar rzucasz <b>zamiast rundy walki</b> — działa automatycznie, bez rzutu.</li>
+        <li>Punkty wracają <b>w całości przy każdym ognisku</b> oraz między mapami wyprawy.</li>
+        <li>Znasz tyle czarów, ile pozwala twój poziom — reszta czeka na awans.</li>
+      </ul>
+      <p class="tiny" style="margin-bottom:0">Pełna lista czarów: arkusz 03.</p>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 01 · zasady 1/2") }}
+</div>
+
+{# ------------------------------------------------ STRONA 2 #}
+<div class="page">
+  {{ m.head("Pełna Wyprawa", "Zasady 2/2 — rozwój, ekwipunek, wyprawa") }}
+
+  <div class="kolumny" style="flex:1 1 auto">
+
+    <div class="panel accent-skarb">
+      <h2>Doświadczenie i awans</h2>
+      <table class="roll">
+        <thead><tr><th>Poziom</th><th>PD</th><th>Co dostajesz</th></tr></thead>
+        <tbody>
+          {% for p in klasy.poziomy_rpg %}
+          <tr><td class="d">{{ p.poziom }}</td><td class="d">{{ p.pd }}</td><td>{{ p.nagroda }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="tiny" style="margin-bottom:0">
+        Awansujesz <b>przy najbliższym ognisku</b>, nie w środku walki. Ile życia i czego przybywa —
+        patrz opis klasy na arkuszu 03.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Ekwipunek</h2>
+      <ul class="rule-list">
+        <li>Masz <b>8 slotów</b>. Broń, zbroja i tarcza też zajmują slot.</li>
+        <li>Mikstury i zwoje: <b>3 sztuki na slot</b>. Złoto i klejnoty nie zajmują slotów.</li>
+        <li>Przeciążenie (ponad 8) daje <b>−1 do wszystkich rzutów</b>, dopóki czegoś nie odłożysz.</li>
+        <li><b>Racje</b> — przy ognisku bez racji odzyskujesz o 1 życie mniej.</li>
+        <li>Kupiec skupuje łupy za <b>połowę</b> wartości. Ceny zakupu — tabela kupca.</li>
+      </ul>
+    </div>
+
+    <div class="panel accent-potwor">
+      <h2>Śmierć i porażka</h2>
+      <ul class="rule-list">
+        <li>Przy <b>0 ŻYCIA</b> padasz. Wracasz do ostatniego wykorzystanego ogniska z połową życia,
+            tracisz połowę złota i <b>10 PD</b>.</li>
+        <li>Jeśli nie odpocząłeś jeszcze przy żadnym ognisku — bohater ginie naprawdę.</li>
+        <li>Nowy bohater zaczyna na <b>poziomie o jeden niższym</b> niż poległy (minimum 1)
+            i dziedziczy połowę jego złota — resztę zabrali szabrownicy.</li>
+        <li>Kapłan z czarem <b>Wskrzeszenie</b> wstaje raz na wyprawę z połową życia.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Wyprawa i przerwy</h2>
+      <ul class="rule-list">
+        <li>Wyprawa to <b>6 map po kolei</b>. Między mapami: pełne życie, pełna mana, awans jeśli zebrałeś PD.</li>
+        <li>Możesz <b>przerwać w dowolnym momencie</b> — zapisz stan w dzienniku wyprawy (arkusz 07)
+            i wróć choćby za tydzień.</li>
+        <li>Po pokonaniu Władcy Wyprawy dostajesz <b>+1 do rzutów przeciw potworom tego motywu</b> na stałe.</li>
+        <li>Przeszedłeś wszystkie cztery wyprawy? Zagraj tą samą postacią na arkuszach
+            <b>„Rysuj własny loch"</b> — tam trudność ustawiasz sam.</li>
+      </ul>
+    </div>
+
+    <div class="panel" style="grid-column: span 2">
+      <h2>Gra w kilka osób</h2>
+      <div class="grid g3" style="gap:3mm">
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">DRUŻYNA</h3>
+          <p class="tiny">Każdy ma własną postać i pionek. Ruszacie się po kolei, każdy rzuca swój k6.
+          Złoto dzielicie po lochu, ekwipunek jest osobisty.</p>
+        </div>
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">WALKA RAZEM</h3>
+          <p class="tiny">Postacie w tej samej komnacie biją razem: rzuca ta z wyższym ATAKIEM,
+          każda dodatkowa daje <b>+1</b>. Obrażenia przyjmuje ta, która rzucała.</p>
+        </div>
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">JEDEN PROWADZI</h3>
+          <p class="tiny">Ktoś może wcielić się w Mistrza Gry: rzuca za potwory, opisuje komnaty
+          i podmienia wyniki tabel na własne pomysły. Zasady się nie zmieniają.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel accent-leczenie" style="grid-column: span 2">
+      <h2>Co drukować</h2>
+      <p class="tiny" style="margin:0">
+        Na jedną wyprawę wystarczy: <b>ten arkusz zasad</b> (raz), <b>karta postaci</b> (po jednej na gracza,
+        warto kilka zapasowych), <b>arkusz klas i czarów</b> (raz), <b>tabele losowe</b> (raz, najlepiej
+        obok planszy), <b>6 map</b> danej wyprawy i <b>dziennik wyprawy</b>. Znaczniki i kostka tylko
+        wtedy, gdy nie masz swoich. Kratkownice — gdy skończą się gotowe mapy.
+      </p>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 01 · zasady 2/2") }}
+</div>
+{% endblock %}

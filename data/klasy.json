@@ -1,0 +1,211 @@
+{
+  "_opis": "Bohaterowie. Wersja crawl korzysta z uproszczonych profili, wersja RPG z pełnych klas.",
+  "crawl": [
+    {
+      "nazwa": "Wojownik",
+      "ikona": "miecz",
+      "zycie": 7,
+      "atak": 2,
+      "obrona": 1,
+      "zdolnosc": "Raz na loch: powtórz przegraną rundę walki."
+    },
+    {
+      "nazwa": "Łotrzyk",
+      "ikona": "luk",
+      "zycie": 6,
+      "atak": 2,
+      "obrona": 0,
+      "zdolnosc": "Otwierasz zamknięte drzwi bez klucza, gdy wyrzucisz 5-6."
+    },
+    {
+      "nazwa": "Mag",
+      "ikona": "zwoj",
+      "zycie": 6,
+      "atak": 1,
+      "obrona": 1,
+      "zdolnosc": "Trzy razy na loch: zadaj 2 życia bez rzutu."
+    },
+    {
+      "nazwa": "Kapłan",
+      "ikona": "oltarz",
+      "zycie": 7,
+      "atak": 1,
+      "obrona": 1,
+      "zdolnosc": "Dwa razy na loch: odzyskaj 3 życia."
+    }
+  ],
+  "rpg": [
+    {
+      "nazwa": "Wojownik",
+      "ikona": "miecz",
+      "atrybuty": {
+        "sila": 4,
+        "zrecznosc": 2,
+        "umysl": 1
+      },
+      "zycie_baza": 11,
+      "obrona": 2,
+      "ekwipunek": [
+        "Miecz (+1 ATAK)",
+        "Tarcza (+1 OBRONA)",
+        "Racje ×2"
+      ],
+      "zdolnosci": [
+        {
+          "nazwa": "Nieustępliwość",
+          "opis": "Raz na loch powtarzasz dowolny przegrany rzut walki."
+        },
+        {
+          "nazwa": "Rozpęd",
+          "opis": "Gdy wchodzisz do komnaty z potworem prosto z korytarza, masz +2 w pierwszej rundzie."
+        }
+      ],
+      "awans": "Co poziom: +2 ŻYCIE, co drugi poziom +1 SIŁA.",
+      "bron_bonus": 1,
+      "atak_atrybut": "sila"
+    },
+    {
+      "nazwa": "Łotrzyk",
+      "ikona": "luk",
+      "atrybuty": {
+        "sila": 2,
+        "zrecznosc": 4,
+        "umysl": 2
+      },
+      "zycie_baza": 8,
+      "obrona": 1,
+      "ekwipunek": [
+        "Sztylety (+1 ATAK)",
+        "Łuk (+2 na dystans)",
+        "Wytrychy",
+        "Racje ×2"
+      ],
+      "zdolnosci": [
+        {
+          "nazwa": "Wytrych",
+          "opis": "Otwierasz zamknięte drzwi bez klucza przy rzucie 4+."
+        },
+        {
+          "nazwa": "Cios w plecy",
+          "opis": "Pierwsza runda przeciw potworowi, który cię nie widział: +3."
+        }
+      ],
+      "awans": "Co poziom: +1 ŻYCIE, co drugi poziom +1 ZRĘCZNOŚĆ.",
+      "bron_bonus": 1,
+      "atak_atrybut": "zrecznosc"
+    },
+    {
+      "nazwa": "Mag",
+      "ikona": "zwoj",
+      "atrybuty": {
+        "sila": 1,
+        "zrecznosc": 2,
+        "umysl": 5
+      },
+      "zycie_baza": 7,
+      "obrona": 1,
+      "ekwipunek": [
+        "Kostur (+1 ATAK)",
+        "Księga czarów",
+        "Szata z runami (+1 OBRONA)",
+        "Racje ×2"
+      ],
+      "zdolnosci": [
+        {
+          "nazwa": "Arkana",
+          "opis": "Znasz 3 czary z listy maga. Punkty many = UMYSŁ."
+        },
+        {
+          "nazwa": "Odczyt run",
+          "opis": "+2 do zagadek i odczytywania napisów."
+        }
+      ],
+      "awans": "Co poziom: +1 ŻYCIE, +1 many, co drugi poziom nowy czar.",
+      "bron_bonus": 1,
+      "atak_atrybut": "sila"
+    },
+    {
+      "nazwa": "Kapłan",
+      "ikona": "oltarz",
+      "atrybuty": {
+        "sila": 3,
+        "zrecznosc": 1,
+        "umysl": 4
+      },
+      "zycie_baza": 9,
+      "obrona": 1,
+      "ekwipunek": [
+        "Buława (+1 ATAK)",
+        "Święty symbol",
+        "Racje ×3"
+      ],
+      "zdolnosci": [
+        {
+          "nazwa": "Modlitwa",
+          "opis": "Znasz 3 czary z listy kapłana. Punkty wiary = UMYSŁ."
+        },
+        {
+          "nazwa": "Odpędzenie",
+          "opis": "Nieumarli mają −2 do rzutów przeciw tobie."
+        }
+      ],
+      "awans": "Co poziom: +2 ŻYCIE, +1 wiary, co drugi poziom nowy czar.",
+      "bron_bonus": 1,
+      "atak_atrybut": "sila"
+    }
+  ],
+  "dzieci": [
+    {
+      "nazwa": "Rycerzyk",
+      "ikona": "miecz",
+      "serca": 5,
+      "zdolnosc": "Raz na grę: wygrywasz walkę bez rzutu."
+    },
+    {
+      "nazwa": "Zwiadowca",
+      "ikona": "luk",
+      "serca": 4,
+      "zdolnosc": "Możesz przejść o 1 pole więcej niż pokazała kostka."
+    },
+    {
+      "nazwa": "Czarodziejka",
+      "ikona": "zwoj",
+      "serca": 4,
+      "zdolnosc": "Dwa razy na grę: przerzuć kostkę."
+    },
+    {
+      "nazwa": "Uzdrowiciel",
+      "ikona": "serce",
+      "serca": 5,
+      "zdolnosc": "Dwa razy na grę: odzyskaj 2 serca."
+    }
+  ],
+  "poziomy_rpg": [
+    {
+      "poziom": 1,
+      "pd": 0,
+      "nagroda": "start"
+    },
+    {
+      "poziom": 2,
+      "pd": 20,
+      "nagroda": "+ŻYCIE, nowa zdolność lub czar"
+    },
+    {
+      "poziom": 3,
+      "pd": 50,
+      "nagroda": "+ŻYCIE, +1 atrybut"
+    },
+    {
+      "poziom": 4,
+      "pd": 90,
+      "nagroda": "+ŻYCIE, nowa zdolność lub czar"
+    },
+    {
+      "poziom": 5,
+      "pd": 140,
+      "nagroda": "+ŻYCIE, +1 atrybut, tytuł Mistrza"
+    }
+  ],
+  "_wzor_ataku": "ATAK = bonus broni + połowa atrybutu ataku (w dół). Łotrzyk liczy ZRĘCZNOŚĆ, reszta SIŁĘ."
+}

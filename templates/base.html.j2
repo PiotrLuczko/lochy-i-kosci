@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pl"{% if ink == "low" %} data-ink="low"{% endif %}>
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>{{ css_print }}</style>
+{% if css_extra %}<style>{{ css_extra }}</style>{% endif %}
+</head>
+<body>
+{{ sprite }}
+{% block content %}{% endblock %}
+</body>
+</html>

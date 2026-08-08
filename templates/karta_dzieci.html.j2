@@ -1,0 +1,108 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.karta-d {
+  border: 2.5pt solid var(--line); border-radius: 3mm; padding: 5mm;
+  display: flex; flex-direction: column; gap: 3mm; height: 124mm; background: var(--parch);
+}
+.karta-d .naglowek { display: flex; align-items: center; gap: 4mm; }
+.karta-d .naglowek h2 {
+  font-family: var(--f-title); font-size: 15pt; margin: 0; text-transform: uppercase; letter-spacing: .05em;
+}
+.karta-d .naglowek .imie { flex: 1 1 auto; border-bottom: 1.4pt solid var(--line); height: 8mm; }
+.bohaterowie { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.bohater {
+  border: 1.6pt solid var(--line); border-radius: 2mm; padding: 2mm;
+  text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 1mm;
+}
+.bohater svg { width: 13mm; height: 13mm; fill: currentColor; }
+.bohater .nazwa { font-size: 9pt; font-weight: bold; }
+.bohater .kolko { width: 5mm; height: 5mm; border: 1.4pt solid var(--line); border-radius: 50%; }
+.bohater .zd { font-size: 6.6pt; line-height: 1.2; color: var(--ink-soft); }
+.wielkie-serca { display: flex; gap: 2.5mm; }
+.wielkie-serca .s { width: 13mm; height: 13mm; border: 1.6pt solid var(--potwor); border-radius: 2mm;
+  display: flex; align-items: center; justify-content: center; background: #fff; }
+.wielkie-serca .s svg { width: 9mm; height: 9mm; fill: var(--potwor); opacity: .3; }
+.etyk-d { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.2mm; }
+.klejnoty-tor { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5mm; }
+.klejnoty-tor .kk { aspect-ratio: 1; border: 1.2pt solid var(--skarb); border-radius: 1mm; background: #fff;
+  display: flex; align-items: center; justify-content: center; }
+.klejnoty-tor .kk svg { width: 62%; height: 62%; fill: var(--skarb); opacity: .28; }
+.rzeczy { display: flex; gap: 3mm; }
+.rzecz { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 14mm; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 2mm; }
+.rzecz svg { width: 8mm; height: 8mm; fill: currentColor; opacity: .35; }
+.rzecz .txt { font-size: 8pt; color: var(--ink-soft); }
+{% endset %}
+
+{% macro karta() %}
+<div class="karta-d">
+  <div class="naglowek">
+    <h2>Moje imię</h2>
+    <span class="imie"></span>
+  </div>
+
+  <div>
+    <div class="etyk-d">Kim jestem? Zamaluj kółko</div>
+    <div class="bohaterowie">
+      {% for b in klasy.dzieci %}
+      <div class="bohater i-magia">
+        <svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
+        <div class="nazwa" style="color:var(--ink)">{{ b.nazwa }}</div>
+        <div class="kolko"></div>
+        <div class="zd">{{ b.zdolnosc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="display:flex; gap:5mm; align-items:flex-start">
+    <div>
+      <div class="etyk-d">Moje serca — skreślaj, gdy oberwiesz</div>
+      <div class="wielkie-serca">
+        {% for i in range(5) %}
+        <div class="s"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="flex:1 1 auto">
+      <div class="etyk-d">Mam przy sobie</div>
+      <div class="rzeczy">
+        <div class="rzecz i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-klucz"/></svg><span class="txt">klucz</span></div>
+        <div class="rzecz i-leczenie"><svg viewBox="0 0 64 64"><use href="#ik-mikstura"/></svg><span class="txt">mikstura</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="etyk-d">Moje klejnoty — zamaluj każdy zdobyty</div>
+    <div class="klejnoty-tor">
+      {% for i in range(24) %}
+      <div class="kk"><svg viewBox="0 0 64 64"><use href="#ik-klejnot"/></svg></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
+    <div style="flex:1 1 auto">
+      <div class="etyk-d">Pokonane bossy</div>
+      {{ m.tor(6, "boss", "") }}
+    </div>
+    <div style="flex:2 1 auto">
+      <div class="etyk-d">Moja przygoda</div>
+      {{ m.linie(2) }}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Karta bohatera", "Wyprawy Malucha · przetnij po kropkach — dwie karty z jednej kartki") }}
+  {{ karta() }}
+  <div class="cut-line"></div>
+  {{ karta() }}
+  {{ m.foot("Lochy i Kości · Wyprawy Malucha", "Arkusz 02 · karta bohatera") }}
+</div>
+{% endblock %}

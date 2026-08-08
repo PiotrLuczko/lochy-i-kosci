@@ -1,0 +1,264 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+{% set css_extra = css_mapa %}
+
+{% set IKONY = {
+  "wejscie": "wejscie", "boss": "boss", "drzwi": "drzwi", "klucz": "klucz",
+  "skarb": "skarb", "zloto": "zloto", "klejnot": "klejnot", "mikstura": "mikstura",
+  "ognisko": "ognisko", "kupiec": "kupiec", "oltarz": "oltarz", "zagadka": "zagadka",
+  "woda": "woda", "pajeczyna": "pajeczyna", "czaszka": "czaszka", "pulapka": "pulapka",
+  "potwor1": "potwor1", "potwor2": "potwor2", "potwor3": "potwor3", "pusta": "pusta"
+} %}
+
+{% set LEGENDA_PELNA = [
+  ("wejscie",  "START — wyłom w murze"),
+  ("potwor1",  "Potwór ★ — rzuć 2k6"),
+  ("potwor2",  "Potwór ★★"),
+  ("potwor3",  "Potwór ★★★"),
+  ("boss",     "BOSS — cel wyprawy"),
+  ("drzwi",    "Zamknięte drzwi"),
+  ("klucz",    "Klucz do drzwi"),
+  ("skarb",    "Skrzynia — 2k6"),
+  ("zloto",    "Sakwa złota — k6"),
+  ("klejnot",  "Klejnot — k6"),
+  ("mikstura", "Mikstura — k6"),
+  ("ognisko",  "Ognisko — odpocznij"),
+  ("kupiec",   "Kupiec — kup i sprzedaj"),
+  ("oltarz",   "Ołtarz — k6"),
+  ("zagadka",  "Zagadka — 2k6"),
+  ("pulapka",  "Pułapka — 2k6"),
+  ("woda",     "Woda — k6"),
+  ("pajeczyna","Pajęczyna — k6"),
+  ("czaszka",  "Kości — k6"),
+  ("pusta",    "Pusto — idź dalej")
+] %}
+
+{% set LEGENDA_DZIECI = [
+  ("wejscie",  "Start — tu wchodzisz"),
+  ("potwor1",  "Mały potwór"),
+  ("potwor2",  "Większy potwór"),
+  ("boss",     "BOSS — pokonaj go!"),
+  ("drzwi",    "Zamknięte drzwi"),
+  ("klucz",    "Klucz"),
+  ("skarb",    "Skrzynia ze skarbem"),
+  ("klejnot",  "Klejnot"),
+  ("mikstura", "Mikstura — 1 serce"),
+  ("ognisko",  "Ognisko — 2 serca"),
+  ("zagadka",  "Zagadka"),
+  ("pulapka",  "Pułapka — 1 serce mniej"),
+  ("pusta",    "Pusto")
+] %}
+
+{% block content %}
+{% set dziecko = system == "dzieci" %}
+{% set kom = 25 if dziecko else 18 %}
+{% set bossy = potwory.bossy %}
+
+{% for loch in lochy %}
+{% set zycie_bossa = 3 if dziecko else (bossy.finalowy.zycie if loch.finalowy else bossy.zwykly.zycie[loch.trudnosc - 1]) %}
+{% set atak_bossa  = 1 if dziecko else (bossy.finalowy.atak  if loch.finalowy else bossy.zwykly.atak[loch.trudnosc - 1]) %}
+{% set pd_bossa    = bossy.finalowy.pd if loch.finalowy else bossy.zwykly.pd[loch.trudnosc - 1] %}
+
+<div class="page loch{% if dziecko %} duze{% endif %}" data-motyw="{{ loch.motyw }}">
+
+  <div class="loch-head">
+    <div class="loch-numer">{{ "%02d"|format(loch.numer) }}</div>
+    <div class="loch-tytuly">
+      <div class="wyprawa">{{ loch.wyprawa }}</div>
+      <h1>{{ loch.nazwa }}</h1>
+    </div>
+    <div class="trudnosc">
+      <span class="etykieta">Trudność</span>
+      {% for i in range(1, 7) %}<span class="pip{% if i <= loch.trudnosc %} on{% endif %}"></span>{% endfor %}
+    </div>
+  </div>
+
+  <div class="loch-body">
+
+    <div class="siatka-wrap">
+    <div class="siatka" style="grid-template-columns: repeat({{ loch.szer }}, {{ kom }}mm);
+                               grid-auto-rows: {{ kom }}mm;">
+      {% for y in range(loch.wys) %}
+        {% for x in range(loch.szer) %}
+          {% set k = loch.k(x, y) %}
+          <div class="komnata k-{{ k.tresc }}{% if (x, y) == loch.start %} otwor{% endif %}
+               {%- if 'N' not in k.wyjscia %} sc-n{% endif %}
+               {%- if 'E' not in k.wyjscia %} sc-e{% endif %}
+               {%- if 'S' not in k.wyjscia %} sc-s{% endif %}
+               {%- if 'W' not in k.wyjscia %} sc-w{% endif %}">
+            <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.tresc] }}"/></svg></span>
+            {% if k.tresc != "wejscie" %}<span class="ptak"></span>{% endif %}
+            {% if k.moc and k.tresc != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
+            {% if system == "rpg" and k.pd %}<span class="pd">{{ k.pd }}pd</span>{% endif %}
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    {# wyłom w murze + strzałka pod komnatą startową #}
+    {% set sx = loch.start[0] %}
+    <div class="dziura-w-scianie"
+         style="left: {{ sx * kom + kom * 0.22 }}mm; width: {{ kom * 0.56 }}mm;
+                bottom: {{ 9 - 1.1 }}mm; height: 2.2mm;"></div>
+    <div class="wskaznik-startu" style="left: {{ sx * kom }}mm; width: {{ kom }}mm;">
+      <svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>
+      <span class="podpis">START</span>
+    </div>
+    </div>
+
+    <div class="pasek">
+
+      <div class="panel">
+        <h2>Jak się poruszać</h2>
+        <ol class="ruch-lista">
+          <li>Zacznij od komnaty oznaczonej <b>START</b> — tam, gdzie w murze jest wyłom.</li>
+          <li>Rzuć <b>k6</b> — tyle komnat możesz przejść.</li>
+          <li>Kierunek wybierasz sam: ↑ ↓ ← →, ale <b>tylko przez otwarte przejścia</b>.</li>
+          <li>Zatrzymujesz się w komnacie, w której coś jest — rozpatrz ikonę.</li>
+          <li>Po rozpatrzeniu zamaluj kółko w rogu komnaty.</li>
+          {% if not dziecko %}
+          <li>Wariant losowy: k6 = <b>1-2</b> →, <b>3-4</b> ↓, <b>5</b> ←, <b>6</b> ↑.</li>
+          {% endif %}
+        </ol>
+      </div>
+
+      {% if not dziecko %}
+      <div class="panel">
+        <h2>Życie</h2>
+        {{ m.tor(10, "serce", "small k10") }}
+        <h2 style="margin-top:2mm">Złoto</h2>
+        {{ m.tor(20, none, "small k10", 5) }}
+      </div>
+      {% else %}
+      <div class="panel">
+        <h2>Twoje serca</h2>
+        {{ m.tor(5, "serce", "k5") }}
+        <h2 style="margin-top:2mm">Klejnoty</h2>
+        {{ m.tor(8, "klejnot", "small k10") }}
+      </div>
+      {% endif %}
+
+      <div class="panel">
+        <h2>Legenda</h2>
+        <div class="legenda">
+          {% for ikona, opis in (LEGENDA_DZIECI if dziecko else LEGENDA_PELNA) %}
+          <div class="poz k-{{ ikona }}" style="background:none">
+            <svg viewBox="0 0 64 64"><use href="#ik-{{ ikona }}"/></svg><span>{{ opis }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {# ---------------- dół arkusza: boss + dziennik ---------------- #}
+  <div class="dol">
+  <div class="boss-karta">
+    <div class="naglowek">
+      <svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>
+      <div class="tytul">{{ loch.boss_nazwa }}</div>
+      <div class="rola">{{ "Władca wyprawy" if loch.finalowy else "Strażnik komnaty" }}</div>
+    </div>
+
+    <div class="boss-staty">
+      <div class="blok">
+        <span class="etyk">{{ "Serca" if dziecko else "Życie" }}</span>
+        {{ m.tor(zycie_bossa, "serce", "small") }}
+      </div>
+      {% if not dziecko %}
+      <div class="blok"><span class="etyk">Atak</span><span class="wart">+{{ atak_bossa }}</span></div>
+      {% endif %}
+      {% if system == "rpg" %}
+      <div class="blok"><span class="etyk">Nagroda</span><span class="wart">{{ pd_bossa }} PD</span></div>
+      {% endif %}
+      <div class="blok">
+        <span class="etyk">Za drzwiami</span>
+        <svg style="width:5mm;height:5mm;fill:var(--pulapka)" viewBox="0 0 64 64"><use href="#ik-drzwi"/></svg>
+        <span class="etyk">potrzebny klucz</span>
+      </div>
+    </div>
+
+    <div class="boss-kolumny">
+      <div class="boss-teksty">
+        {% if dziecko %}
+          <p><b>Walka:</b> rzuć k6. <b>3 lub więcej</b> — zabierasz bossowi jedno serce.
+             <b>1 lub 2</b> — ty tracisz jedno serce. Wygrywasz, gdy boss straci wszystkie serca.</p>
+          <p><b>Gdy stracisz wszystkie serca:</b> wracasz do ostatniego ogniska z 2 sercami
+             i próbujesz jeszcze raz. Nikt tu nie przegrywa na zawsze!</p>
+          <p><b>Nagroda:</b> skrzynia ze skarbem i pieczątka zwycięstwa w dzienniku.</p>
+        {% else %}
+          <p><b>Walka:</b> ty <span class="kbd">k6 + ATAK</span> przeciw jego
+             <span class="kbd">k6 + {{ atak_bossa }}</span>. Kto ma więcej, zabiera przeciwnikowi
+             1 życie. Remis — obaj bez szwanku.</p>
+          <p><b>Zdolność:</b> {{ bossy.zdolnosci[(loch.numer - 1) % 6] }}</p>
+          {% if loch.finalowy %}
+            {% for faza in bossy.fazy_finalowe %}<p>{{ faza }}</p>{% endfor %}
+            <p><b>{{ bossy.odpornosci[(loch.numer // 6 - 1) % 4] }}</b>
+               {% if system == "rpg" %}Odporność odkrywasz po pierwszym nieudanym ataku tego typu.{% endif %}</p>
+          {% endif %}
+          <p><b>Łup:</b>
+             {{ bossy.lup_finalowy if loch.finalowy else bossy.lup[(loch.numer - 1) % 6] }}
+             {% if system == "rpg" %} Zapisz <b>{{ pd_bossa }} PD</b>.{% endif %}</p>
+        {% endif %}
+      </div>
+
+      {% if not dziecko %}
+      <div class="walka">
+        {# na mapach finałowych opis bossa ma dwie fazy i odporność — tor życia
+           gracza nie zmieściłby się już na arkuszu, więc go tam pomijamy #}
+        {% if not loch.finalowy %}
+        <div class="etyk-mini">Twoje życie w tej walce</div>
+        {{ m.tor(10, "serce", "small k10") }}
+        {% endif %}
+        <div class="etyk-mini"{% if not loch.finalowy %} style="margin-top:2mm"{% endif %}>Przebieg walki — zapisuj rzuty (ty : boss)</div>
+        <div class="walka-tor">
+          {% for r in range(1, 11) %}
+          <div class="runda">
+            <span class="nr">{{ r }}</span>
+            <span class="pole"></span>
+            <span class="vs">:</span>
+            <span class="pole"></span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <div class="panel dziennik">
+    <h2>Dziennik tego lochu</h2>
+
+    <div class="etyk-mini">{{ "Co znalazłem" if dziecko else "Zdobyty ekwipunek i skarby" }}</div>
+    {{ m.linie(5 if dziecko else 7) }}
+
+    <div class="etyk-mini" style="margin-top:1.5mm">Pokonane potwory</div>
+    {{ m.tor(12 if dziecko else 20, none, "small k10") }}
+
+    {% if dziecko %}
+    <div class="etyk-mini" style="margin-top:1.5mm">Zebrane klejnoty</div>
+    {{ m.tor(10, "klejnot", "small k10") }}
+    {% else %}
+    <div class="dziennik-dol">
+      <div>
+        <div class="etyk-mini">Złoto z lochu</div>
+        <div class="write-box duza-kratka"></div>
+      </div>
+      <div>
+        <div class="etyk-mini">{{ "PD" if system == "rpg" else "Rundy" }}</div>
+        <div class="write-box duza-kratka"></div>
+      </div>
+    </div>
+    <div class="etyk-mini" style="margin-top:1.5mm">Wykorzystane ogniska</div>
+    {{ m.tor(6, "ognisko", "small") }}
+    {% endif %}
+  </div>
+  </div>
+
+  {{ m.foot(nazwy_systemow[system] ~ " · " ~ loch.wyprawa,
+            "Mapa " ~ loch.numer ~ "/" ~ lochy|length ~ " · seed " ~ loch.seed) }}
+</div>
+{% endfor %}
+{% endblock %}

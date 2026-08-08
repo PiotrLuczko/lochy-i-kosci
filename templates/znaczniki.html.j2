@@ -1,0 +1,229 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.blok { margin-bottom: 3mm; }
+.blok h2 {
+  font-family: var(--f-title); font-size: 11pt; text-transform: uppercase; letter-spacing: .09em;
+  margin: 0 0 1.5mm; padding-bottom: 1mm; border-bottom: 1.4pt solid var(--line);
+}
+
+/* --- siatka kostki k6 z klapkami do wsuwania --- */
+.kostka-wrap { position: relative; width: 97mm; height: 76mm; padding: 5mm 5mm 5mm 0; }
+.kostka { display: grid; grid-template-columns: repeat(4, 22mm); grid-auto-rows: 22mm; }
+.sciana {
+  border: 1pt dashed var(--ink-faint);
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  padding: 2mm; background: var(--parch);
+}
+.sciana .oczko { width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--ink); align-self: center; justify-self: center; }
+/* krawędzie zewnętrzne siatki tniemy, wewnętrzne zaginamy */
+.kostka .sciana { outline: 1.1pt solid var(--line); outline-offset: -0.55pt; }
+/* puste pola siatki nie mogą mieć obrysu — inaczej nie widać, gdzie ciąć */
+.sciana.pusta, .kostka .sciana.pusta { border: none; background: none; outline: none; }
+
+/* Klapki: siedem trapezów na krawędziach, które w złożonej kostce się stykają.
+   Wsuwa się je do środka, dzięki czemu bryła trzyma się bez kleju. */
+.klapka {
+  position: absolute;
+  background:
+    repeating-linear-gradient(45deg, #fff, #fff 0.9mm, rgba(0,0,0,.10) 0.9mm, rgba(0,0,0,.10) 1.8mm);
+}
+.klapka-gora  { clip-path: polygon(0 100%, 100% 100%, 82% 0,   18% 0); }
+.klapka-dol   { clip-path: polygon(0 0,    100% 0,    82% 100%, 18% 100%); }
+.klapka-lewo  { clip-path: polygon(100% 0, 100% 100%, 0 82%,   0 18%); }
+.klapka-prawo { clip-path: polygon(0 0,    0 100%,    100% 82%, 100% 18%); }
+
+/* --- stojaki (składane na pół) --- */
+.stojaki { display: flex; gap: 3mm; flex-wrap: wrap; }
+.stojak {
+  width: 23mm; border: 1pt solid var(--line);
+  display: flex; flex-direction: column; align-items: center;
+}
+.stojak .polowa {
+  height: 22mm; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;
+  padding: 1.5mm;
+}
+.stojak .polowa.gora { transform: rotate(180deg); }
+.stojak .polowa svg { width: 11mm; height: 11mm; fill: currentColor; }
+.stojak .polowa .podpis { font-size: 6.4pt; font-weight: bold; letter-spacing: .04em; }
+.stojak .zgiecie { width: 100%; border-top: 1pt dashed var(--ink-faint); }
+.stojak .podstawa { width: 100%; height: 7mm; border-top: 1pt dashed var(--ink-faint);
+  background: repeating-linear-gradient(45deg, transparent, transparent 1.2mm, rgba(0,0,0,.07) 1.2mm, rgba(0,0,0,.07) 2.4mm); }
+
+/* --- żetony --- */
+.zetony { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1.6mm; }
+.zeton {
+  aspect-ratio: 1; border: 1pt solid var(--line); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.zeton svg { width: 55%; height: 55%; fill: currentColor; }
+.zeton.z-zycie { border-color: var(--potwor); color: var(--potwor); background: var(--potwor-bg); }
+.zeton.z-zloto { border-color: var(--skarb);  color: var(--skarb);  background: var(--skarb-bg); }
+.zeton.z-potwor{ border-color: var(--pulapka);color: var(--pulapka);background: var(--pulapka-bg); }
+{% endset %}
+
+{% set OCZKA = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]} %}
+
+{% macro sciana(n) %}
+<div class="sciana">
+  {% for i in range(9) %}
+    {% if i in OCZKA[n] %}<div class="oczko"></div>{% else %}<div></div>{% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+{% set dziecko = system == "dzieci" %}
+<div class="page">
+  {{ m.head("Znaczniki i kostka", "Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków") }}
+
+  <div class="blok" style="display:flex; gap:6mm; align-items:flex-start">
+    <div style="flex:0 0 auto">
+      <h2 style="width:88mm">Kostka k6 do sklejenia</h2>
+      {# Siatka krzyżowa: 1 na górze, 6 na dole, w środku 2·3·5·4.
+         Taki układ daje 7 na każdej parze przeciwległych ścianek.
+         Sześcian ma 12 krawędzi, pięć z nich to zagięcia w siatce — pozostałe
+         siedem trzeba spiąć, więc jest dokładnie siedem klapek. #}
+      <div class="kostka-wrap">
+        <div class="kostka">
+          <div class="sciana pusta"></div>{{ sciana(1) }}<div class="sciana pusta"></div><div class="sciana pusta"></div>
+          {{ sciana(2) }}{{ sciana(3) }}{{ sciana(5) }}{{ sciana(4) }}
+          <div class="sciana pusta"></div>{{ sciana(6) }}<div class="sciana pusta"></div><div class="sciana pusta"></div>
+        </div>
+
+        {# ścianka 1 — spina się z górnymi krawędziami 2, 5 i 4 #}
+        <div class="klapka klapka-gora"  style="left:22mm; top:1mm;  width:22mm; height:4mm"></div>
+        <div class="klapka klapka-lewo"  style="left:18mm; top:5mm;  width:4mm;  height:22mm"></div>
+        <div class="klapka klapka-prawo" style="left:44mm; top:5mm;  width:4mm;  height:22mm"></div>
+        {# ścianka 6 — spina się z dolnymi krawędziami 2, 5 i 4 #}
+        <div class="klapka klapka-lewo"  style="left:18mm; top:49mm; width:4mm;  height:22mm"></div>
+        <div class="klapka klapka-prawo" style="left:44mm; top:49mm; width:4mm;  height:22mm"></div>
+        <div class="klapka klapka-dol"   style="left:22mm; top:71mm; width:22mm; height:4mm"></div>
+        {# domknięcie pierścienia 2-3-5-4 #}
+        <div class="klapka klapka-prawo" style="left:88mm; top:27mm; width:4mm;  height:22mm"></div>
+      </div>
+    </div>
+
+    <div style="flex:1 1 auto">
+      <h2>Jak to złożyć</h2>
+      <ul class="rule-list">
+        <li><b>Kostka:</b> wytnij po zewnętrznym obrysie <b>razem z zakreskowanymi klapkami</b>.
+            Zegnij wszystkie linie kreskowane w tę samą stronę, złóż bryłę i <b>wsuń klapki do środka</b> —
+            skośne boki zaklinują się o ścianki i kostka trzyma się <b>bez kleju</b>.</li>
+        <li>Ścianki naprzeciwległe dają w sumie 7 — tak jak w prawdziwej kostce.</li>
+        <li><b>Zrób dwie</b> — w wielu tabelach rzuca się 2k6.</li>
+        <li><b>Stojaki:</b> zegnij na pół wzdłuż środkowej kreski, a zakreskowany pasek zagnij
+            do tyłu jako podstawkę. Figurka stanie sama.</li>
+        <li><b>Papier:</b> na 160-200 g klapki trzymają same. Na zwykłym 80 g bryła jest miękka —
+            zagnieć krawędzie paznokciem albo przeklej jedną taśmą.</li>
+        <li><b>Rzuca krzywo?</b> Kostka z papieru bywa lekko niesymetryczna. Do ważnych rzutów
+            turlaj ją długo albo użyj ołówka z cyframi na ściankach.</li>
+        <li>Nie masz nożyczek ani kleju? Wersja kieszonkowa <b>bez kostek</b> ma tabelę
+            600 gotowych rzutów — wystarczy ołówek.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="blok">
+    <h2>Stojaki bohaterów</h2>
+    <div class="stojaki">
+      {% set bohaterowie = klasy.dzieci if dziecko else klasy.crawl %}
+      {% for b in bohaterowie %}
+      <div class="stojak">
+        <div class="polowa gora i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
+          <span class="podpis">{{ b.nazwa }}</span></div>
+        <div class="zgiecie"></div>
+        <div class="polowa i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
+          <span class="podpis">{{ b.nazwa }}</span></div>
+        <div class="podstawa"></div>
+      </div>
+      {% endfor %}
+      <div class="stojak">
+        <div class="polowa gora i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-kupiec"/></svg>
+          <span class="podpis">Kupiec</span></div>
+        <div class="zgiecie"></div>
+        <div class="polowa i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-kupiec"/></svg>
+          <span class="podpis">Kupiec</span></div>
+        <div class="podstawa"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blok">
+    <h2>Stojaki potworów</h2>
+    <div class="stojaki">
+      {% for ik, nazwa, kolor in [("potwor1","★","i-potwor"), ("potwor2","★★","i-potwor"),
+                                  ("potwor3","★★★","i-potwor"), ("potwor1","★","i-potwor"),
+                                  ("potwor2","★★","i-potwor"), ("potwor3","★★★","i-potwor"),
+                                  ("boss","BOSS","i-boss")] %}
+      <div class="stojak">
+        <div class="polowa gora {{ kolor }}"><svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg>
+          <span class="podpis">{{ nazwa }}</span></div>
+        <div class="zgiecie"></div>
+        <div class="polowa {{ kolor }}"><svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg>
+          <span class="podpis">{{ nazwa }}</span></div>
+        <div class="podstawa"></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Znaczniki 1/2 · kostka i stojaki") }}
+</div>
+
+{# ---------------------------------------------- STRONA 2: ŻETONY #}
+<div class="page">
+  {{ m.head("Żetony", "Wytnij kółka · dzięki nim nie musisz nic zamazywać na mapie") }}
+
+  <div class="panel accent-leczenie" style="margin-bottom:4mm">
+    <p class="lead" style="margin:0">
+      Kładź żetony na torze życia i złota zamiast skreślać kratki ołówkiem. Jeden wydruk mapy
+      wystarczy wtedy na dziesiątki partii, a plansza zostaje czysta dla następnego gracza.
+      {% if not dziecko %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endif %}
+    </p>
+  </div>
+
+  <div class="blok">
+    <h2>{{ "Serca" if dziecko else "Życie" }} — {{ 32 if dziecko else 32 }} sztuk</h2>
+    <div class="zetony">
+      {% for i in range(32) %}<div class="zeton z-zycie"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg></div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="blok">
+    <h2>{{ "Klejnoty" if dziecko else "Złoto" }} — 32 sztuki</h2>
+    <div class="zetony">
+      {% for i in range(32) %}<div class="zeton z-zloto"><svg viewBox="0 0 64 64"><use href="#ik-{{ "klejnot" if dziecko else "zloto" }}"/></svg></div>{% endfor %}
+    </div>
+  </div>
+
+  {% if not dziecko %}
+  <div class="blok">
+    <h2>Rany potworów — 32 sztuki</h2>
+    <div class="zetony">
+      {% for i in range(32) %}<div class="zeton z-potwor"><svg viewBox="0 0 64 64"><use href="#ik-czaszka"/></svg></div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="blok">
+    <h2>Pionki na mapę</h2>
+    <div class="zetony">
+      {% for b in (klasy.dzieci if dziecko else klasy.crawl) %}
+        {% for i in range(4) %}
+        <div class="zeton" style="border-color:var(--magia); color:var(--magia); background:var(--magia-bg)">
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg></div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <p class="tiny" style="margin-top:2mm">
+      Po cztery pionki na każdą klasę — starczy dla całej drużyny i na zapas, bo najmniejsze
+      kółka lubią ginąć pod stołem. Kto woli figurki stojące, znajdzie stojaki na poprzedniej stronie.
+    </p>
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Znaczniki 2/2 · żetony") }}
+</div>
+{% endblock %}

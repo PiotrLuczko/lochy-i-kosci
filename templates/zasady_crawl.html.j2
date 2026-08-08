@@ -1,0 +1,117 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Szybki Loch", "Zasady na jednej stronie · 1-4 graczy · k6") }}
+
+  <div class="grid g2" style="flex:1 1 auto; align-content:start">
+
+    <div class="panel accent-leczenie">
+      <h2>Co jest potrzebne</h2>
+      <ul class="rule-list">
+        <li>Jedna <b>kostka k6</b>, lepiej dwie. Papierową znajdziesz na arkuszu znaczników.</li>
+        <li><b>Ołówek i gumka</b> — mapy są wielorazowe, zamazane kółka się ściera.</li>
+        <li><b>Karta postaci</b> i wybrana <b>mapa lochu</b>.</li>
+        <li><b>Arkusz tabel losowych</b> — zaglądasz do niego, gdy staniesz na ikonie.</li>
+      </ul>
+      <p class="tiny" style="margin-bottom:0">Bez Mistrza Gry: mapa mówi, co jest w komnacie, tabele mówią, co się dzieje.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Cel gry</h2>
+      <p class="lead" style="margin-top:0">Wejdź do lochu, zbierz sprzęt i złoto, znajdź <b>klucz</b>,
+      otwórz <b>zamknięte drzwi</b> i pokonaj <b>bossa</b> w najdalszej komnacie.</p>
+      <p class="tiny">Sześć map tworzy jedną <b>wyprawę</b>. Postać przechodzi z mapy na mapę razem ze złotem
+      i ekwipunkiem — ostatnia mapa wyprawy kończy się walką z Władcą Wyprawy.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Twoja postać</h2>
+      <ul class="rule-list">
+        <li><b>ŻYCIE</b> — spadnie do zera i wracasz do ogniska.</li>
+        <li><b>ATAK</b> — dodajesz do każdego rzutu w walce.</li>
+        <li><b>OBRONA</b> — tyle razy w jednej walce anulujesz stratę życia.</li>
+        <li><b>ZŁOTO</b> — kupujesz u kupca, przekupujesz zbójów.</li>
+        <li><b>3 SLOTY</b> — tyle przedmiotów uniesiesz. Broń i zbroja też zajmują slot.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>Kolejka</h2>
+      <ol class="rule-list">
+        <li>Rzuć <b>k6</b> — tyle komnat możesz przejść.</li>
+        <li>Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Grubą kreską są ściany.</li>
+        <li>Możesz stanąć wcześniej, ale wejścia na ikonę <b>nie da się pominąć</b>.</li>
+        <li>Rozpatrz ikonę: rzuć na odpowiednią tabelę.</li>
+        <li>Zamaluj kółko w rogu komnaty — jest już rozpatrzona i przy kolejnym wejściu nic się nie dzieje.</li>
+      </ol>
+    </div>
+
+    <div class="panel accent-potwor" style="grid-column: span 2">
+      <h2>Walka</h2>
+      <div class="grid g2" style="gap:3mm">
+        <div>
+          <ol class="rule-list">
+            <li>Rzuć <b>2k6</b> na tabelę potworów odpowiedniego poziomu (★ / ★★ / ★★★) i zapisz jego ŻYCIE i ATAK.</li>
+            <li><b>Runda:</b> ty rzucasz <span class="kbd">k6 + ATAK</span>, potwór <span class="kbd">k6 + jego ATAK</span>.</li>
+            <li>Kto ma <b>więcej</b>, zabiera przeciwnikowi <b>1 ŻYCIE</b>. <b>Remis</b> — nic się nie dzieje.</li>
+            <li>Powtarzaj rundy, aż ktoś straci całe życie.</li>
+          </ol>
+        </div>
+        <div>
+          <ul class="rule-list">
+            <li><b>OBRONA</b> anuluje stratę życia — tyle razy na walkę, ile masz punktów OBRONY.</li>
+            <li><b>Ucieczka:</b> zamiast rundy rzuć k6. Przy <b>4+</b> wracasz do poprzedniej komnaty.
+                Przy <b>1-3</b> potwór trafia cię raz i zostajesz.</li>
+            <li><b>Zwycięstwo:</b> potwór zostawia łup — rzuć k6 na tabelę złota.</li>
+            <li>Potwór, którego pokonałeś, <b>nie wraca</b> — zamaluj kółko.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel accent-leczenie">
+      <h2>Gdy stracisz całe życie</h2>
+      <p class="lead" style="margin-top:0">Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową
+      maksymalnego życia i tracisz <b>połowę złota</b> (zaokrąglij w dół).</p>
+      <p class="tiny">Jeśli nie odpocząłeś jeszcze przy żadnym ognisku — wyprawa się kończy.
+      Zacznij tę mapę od nowa nową postacią. Poprzednia zostaje w dzienniku wyprawy jako poległa.</p>
+    </div>
+
+    <div class="panel accent-skarb">
+      <h2>Ogniska, kupiec, drzwi</h2>
+      <ul class="rule-list">
+        <li><b>Ognisko</b> — rzuć k6 na tabelę ognisk. Każde ognisko działa <b>tylko raz</b>.</li>
+        <li><b>Kupiec</b> — rzuć k6, żeby zobaczyć, co ma na sprzedaż. Skupuje twoje łupy za <b>połowę</b> wartości.</li>
+        <li><b>Zamknięte drzwi</b> — przechodzisz tylko z <b>kluczem</b> albo wytrychem. Bez tego zawracasz.</li>
+        <li><b>Klucz</b> zawsze leży po tej samej stronie drzwi co wejście — da się go znaleźć.</li>
+      </ul>
+    </div>
+
+    <div class="panel" style="grid-column: span 2">
+      <h2>Warianty</h2>
+      <div class="grid g3" style="gap:3mm">
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">2-4 GRACZY</h3>
+          <p class="tiny">Każdy ma pionek i kartę, ruszacie się po kolei. Złoto wspólne, ekwipunek osobny.
+          Razem w komnacie: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
+        </div>
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">CZYSTY LOS</h3>
+          <p class="tiny">Kierunek wybiera k6: <b>1-2</b> →, <b>3-4</b> ↓, <b>5</b> ←, <b>6</b> ↑.
+          Ściana w tę stronę? Idź o jedno pole w dowolnym otwartym kierunku.</p>
+        </div>
+        <div>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">TRYB HARDCORE</h3>
+          <p class="tiny">Bez powrotu do ogniska: utrata życia kończy wyprawę. Za to każdy boss daje
+          +1 ATAK na stałe. Dla tych, którzy przeszli wszystkie 24 mapy.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Szybki Loch", "Arkusz 01 · zasady") }}
+</div>
+{% endblock %}

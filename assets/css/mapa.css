@@ -1,0 +1,260 @@
+/* ============================================================
+   Plansza lochu — siatka komnat, pasek boczny, karta bossa
+   ============================================================ */
+
+/* motywy: zmieniają tylko akcent nagłówka i delikatny podkład siatki,
+   ściany i ikony zostają czarne dla czytelności przy druku */
+.loch[data-motyw="krypty"]     { --akcent: #5b4a6a; --tlo: #f4f1f6; }
+.loch[data-motyw="kopalnia"]   { --akcent: #7a5326; --tlo: #f7f2ea; }
+.loch[data-motyw="woda"]       { --akcent: #24657f; --tlo: #edf4f7; }
+.loch[data-motyw="smok"]       { --akcent: #97341c; --tlo: #f9efe9; }
+.loch[data-motyw="bagno"]      { --akcent: #4d6b33; --tlo: #f0f4ea; }
+.loch[data-motyw="powietrze"]  { --akcent: #3b5f8a; --tlo: #eef2f8; }
+.loch[data-motyw="ogien"]      { --akcent: #a3431a; --tlo: #fbf0e8; }
+.loch[data-motyw="las"]        { --akcent: #2f6b3f; --tlo: #eef6ef; }
+.loch[data-motyw="magia"]      { --akcent: #6b3fa0; --tlo: #f4effa; }
+
+:root[data-ink="low"] .loch { --tlo: #fff; }
+
+/* ---------------- nagłówek planszy ---------------- */
+.loch-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 3mm;
+  border-bottom: 3pt solid var(--akcent);
+  padding-bottom: 1.5mm;
+  margin-bottom: 3mm;
+  flex: 0 0 auto;
+}
+.loch-numer {
+  font-family: var(--f-title);
+  font-size: 26pt;
+  line-height: 0.85;
+  color: var(--akcent);
+  font-weight: bold;
+}
+.loch-tytuly { flex: 1 1 auto; }
+.loch-tytuly h1 {
+  font-family: var(--f-title);
+  font-size: 16pt;
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+.loch-tytuly .wyprawa {
+  font-size: 8pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.trudnosc { display: flex; align-items: center; gap: 1mm; padding-bottom: 1mm; }
+.trudnosc .pip {
+  width: 3mm; height: 3mm; border-radius: 50%;
+  border: 1pt solid var(--akcent);
+}
+.trudnosc .pip.on { background: var(--akcent); }
+.trudnosc .etykieta {
+  font-size: 6.5pt; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-right: 1mm;
+}
+
+/* ---------------- układ: siatka + pasek boczny ---------------- */
+.loch-body { display: flex; gap: 4mm; flex: 0 0 auto; }
+
+/* Pod siatką zostaje pasek na strzałkę „START" wskazującą komnatę wejściową —
+   bez niej gracz nie wie, od którego pola zacząć. */
+.siatka-wrap { position: relative; flex: 0 0 auto; padding-bottom: 9mm; }
+
+.siatka {
+  display: grid;
+  background: var(--tlo);
+  outline: 3pt solid var(--line);
+}
+
+/* Wyłom w zewnętrznym murze naprzeciw komnaty startowej — biały pasek przykrywa
+   obrys siatki, więc widać, że do lochu wchodzi się właśnie tędy. */
+.dziura-w-scianie {
+  position: absolute;
+  background: #fff;
+  z-index: 2;
+}
+.dziura-w-scianie::before,
+.dziura-w-scianie::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1.4pt;
+  background: var(--leczenie);
+}
+.dziura-w-scianie::before { left: -1.4pt; }
+.dziura-w-scianie::after  { right: -1.4pt; }
+
+.komnata.otwor { border-bottom-color: transparent; }
+
+.wskaznik-startu {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3mm;
+  z-index: 2;
+}
+.wskaznik-startu svg { width: 5mm; height: 5mm; fill: var(--leczenie); }
+.wskaznik-startu .podpis {
+  font-size: 7pt;
+  font-weight: bold;
+  letter-spacing: 0.16em;
+  color: var(--leczenie);
+  line-height: 1;
+}
+
+/* Ściana = gruba czarna kreska, przejście = brak kreski.
+   Krawędź rysują oba sąsiednie pola, więc mur wychodzi podwójnej grubości —
+   dzięki temu na wydruku od razu widać, którędy wolno iść. */
+.komnata {
+  position: relative;
+  border: 1.6pt solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.komnata.sc-n { border-top-color:    var(--line); }
+.komnata.sc-e { border-right-color:  var(--line); }
+.komnata.sc-s { border-bottom-color: var(--line); }
+.komnata.sc-w { border-left-color:   var(--line); }
+
+.komnata .glowna { width: 52%; height: 52%; }
+.komnata .glowna svg { width: 100%; height: 100%; fill: currentColor; }
+
+/* kółko „byłem tu" — zaznaczane ołówkiem, mapa jest wielorazowa */
+.komnata .ptak {
+  position: absolute; top: 1mm; right: 1mm;
+  width: 3.2mm; height: 3.2mm;
+  border: 0.8pt solid var(--ink-faint);
+  border-radius: 50%;
+}
+/* siła potwora / wartość PD */
+.komnata .moc {
+  position: absolute; bottom: 0.6mm; left: 1mm;
+  font-size: 6.5pt; font-weight: bold; font-family: var(--f-mono);
+  color: var(--potwor);
+}
+.komnata .pd {
+  position: absolute; bottom: 0.6mm; right: 1mm;
+  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
+}
+
+/* tła komnat wg zawartości */
+.k-potwor1, .k-potwor2, .k-potwor3 { background: var(--potwor-bg); color: var(--potwor); }
+.k-boss     { background: #f3d9d5; color: var(--boss); }
+.k-skarb, .k-zloto, .k-klejnot     { background: var(--skarb-bg); color: var(--skarb); }
+.k-mikstura { background: var(--leczenie-bg); color: var(--leczenie); }
+.k-ognisko  { background: var(--leczenie-bg); color: #b5561a; }
+.k-oltarz   { background: var(--magia-bg); color: var(--magia); }
+.k-zagadka  { background: var(--magia-bg); color: var(--magia); }
+.k-pulapka  { background: var(--pulapka-bg); color: var(--pulapka); }
+.k-woda     { background: var(--woda-bg); color: var(--woda); }
+.k-pajeczyna{ background: var(--pulapka-bg); color: var(--ink-soft); }
+.k-czaszka  { background: var(--pulapka-bg); color: var(--pulapka); }
+.k-kupiec   { background: var(--skarb-bg); color: #6b4a12; }
+.k-klucz    { background: #fff; color: var(--skarb); }
+.k-drzwi    { background: var(--pulapka-bg); color: var(--pulapka); }
+/* komnata startowa ma się rzucać w oczy — zielone tło i gruba wewnętrzna ramka */
+.k-wejscie {
+  background: var(--leczenie-bg);
+  color: var(--leczenie);
+  box-shadow: inset 0 0 0 1.6pt var(--leczenie);
+}
+.k-pusta    { color: var(--ink-faint); }
+
+.k-boss .glowna { width: 74%; height: 74%; }
+.k-wejscie .glowna { width: 62%; height: 62%; }
+
+/* ---------------- pasek boczny ---------------- */
+.pasek { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2.5mm; min-width: 0; }
+.pasek .panel { padding: 2mm 2.2mm; }
+.pasek .panel > h2 { font-size: 8pt; margin-bottom: 1.4mm; }
+
+.legenda { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6mm 1.5mm; }
+.legenda .poz { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; line-height: 1.1; }
+.legenda .poz svg { width: 3.4mm; height: 3.4mm; flex: 0 0 auto; fill: currentColor; }
+
+.ruch-lista { margin: 0; padding-left: 3.5mm; font-size: 6.8pt; line-height: 1.35; }
+.ruch-lista li { margin-bottom: 0.8mm; }
+
+/* ---------------- dół arkusza ---------------- */
+.dol { display: flex; gap: 4mm; margin-top: 3mm; flex: 1 1 auto; min-height: 0; }
+
+.dziennik { flex: 1 1 38%; display: flex; flex-direction: column; }
+.dziennik .etyk-mini {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 0.8mm;
+}
+.dziennik .write-line { height: 5mm; }
+.dziennik-dol { display: flex; gap: 2.5mm; margin-top: 1.5mm; align-items: flex-start; }
+.duza-kratka { width: 14mm; height: 8mm; }
+
+/* ---------------- karta bossa ---------------- */
+.boss-karta {
+  flex: 1 1 62%;
+  border: 2.2pt solid var(--boss);
+  border-radius: 1.5mm;
+  background: #fdf3f1;
+  padding: 2.5mm 3mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+  min-height: 0;
+}
+:root[data-ink="low"] .boss-karta { background: #fff; }
+.boss-karta .naglowek {
+  display: flex; align-items: center; gap: 2mm;
+  border-bottom: 1pt solid var(--boss);
+  padding-bottom: 1.2mm;
+}
+.boss-karta .naglowek svg { width: 8mm; height: 8mm; fill: var(--boss); flex: 0 0 auto; }
+.boss-karta .naglowek .tytul {
+  font-family: var(--f-title); font-size: 12.5pt; line-height: 1; flex: 1 1 auto;
+}
+.boss-karta .naglowek .rola {
+  font-size: 6.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--boss);
+}
+.boss-staty { display: flex; gap: 4mm; align-items: center; flex-wrap: wrap; }
+.boss-staty .blok { display: flex; align-items: center; gap: 1.5mm; }
+.boss-staty .etyk {
+  font-size: 6.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+}
+.boss-staty .wart {
+  font-family: var(--f-title); font-size: 15pt; line-height: 1;
+}
+.boss-kolumny { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.walka { margin-top: auto; }
+.walka .etyk-mini {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--boss); margin-bottom: 1.2mm;
+}
+.walka-tor { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1mm 2mm; }
+.walka-tor .runda { display: flex; align-items: center; gap: 0.8mm; }
+.walka-tor .nr {
+  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
+  width: 3.4mm; text-align: right;
+}
+.walka-tor .pole {
+  width: 5.5mm; height: 5.5mm;
+  border: 0.9pt solid var(--ink-faint); border-radius: 0.8mm; background: #fff;
+}
+.walka-tor .vs { font-size: 6pt; color: var(--ink-faint); }
+.boss-teksty { font-size: 7.4pt; line-height: 1.35; }
+.boss-teksty b { color: var(--boss); }
+.boss-teksty p { margin: 0 0 1.2mm; }
+
+/* ---------------- warianty rozmiarowe ---------------- */
+.loch.duze .komnata .glowna { width: 46%; height: 46%; }
+.loch.duze .komnata .ptak { width: 4mm; height: 4mm; }
+.loch.duze .legenda { grid-template-columns: 1fr; }
+.loch.duze .legenda .poz { font-size: 8pt; }
+.loch.duze .legenda .poz svg { width: 5mm; height: 5mm; }
+.loch.duze .ruch-lista { font-size: 8.5pt; }
+.loch.duze .pasek .panel > h2 { font-size: 9.5pt; }

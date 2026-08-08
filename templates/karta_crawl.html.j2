@@ -1,0 +1,99 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{% set css_extra %}
+.karta { border: 2pt solid var(--line); border-radius: 2mm; padding: 4mm; display: flex;
+         flex-direction: column; gap: 2.5mm; height: 129mm; }
+.karta .tytul-karty { display: flex; align-items: baseline; gap: 3mm;
+         border-bottom: 1.6pt solid var(--line); padding-bottom: 1.5mm; }
+.karta .tytul-karty h2 { font-family: var(--f-title); font-size: 13pt; margin: 0;
+         text-transform: uppercase; letter-spacing: .06em; }
+.karta .tytul-karty .imie { flex: 1 1 auto; border-bottom: 0.9pt solid var(--ink-faint); height: 5.5mm; }
+.staty { display: flex; gap: 3mm; }
+.stat { border: 1.4pt solid var(--line); border-radius: 1.2mm; padding: 1.5mm 2mm;
+        text-align: center; flex: 1 1 auto; background: var(--parch); }
+.stat .etyk { font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.stat .kratka { height: 9mm; border-bottom: 1pt solid var(--ink-faint); margin-top: 1mm; }
+.klasy-wybor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; }
+.klasa-mini { border: 1.1pt solid var(--ink-faint); border-radius: 1.2mm; padding: 1.5mm; font-size: 6.4pt; line-height: 1.25; }
+.klasa-mini .nag { display: flex; align-items: center; gap: 1mm; font-weight: bold; font-size: 7.2pt; margin-bottom: 0.8mm; }
+.klasa-mini .nag svg { width: 4mm; height: 4mm; fill: currentColor; }
+.klasa-mini .kolko { width: 3mm; height: 3mm; border: 1pt solid var(--line); border-radius: 50%; margin-left: auto; }
+.sloty { display: flex; gap: 2mm; }
+.slot { flex: 1 1 auto; border: 1.2pt solid var(--line); border-radius: 1.2mm; height: 11mm;
+        display: flex; align-items: flex-end; padding: 1mm; }
+.slot .podpis { font-size: 5.8pt; color: var(--ink-faint); letter-spacing: .1em; text-transform: uppercase; }
+.dwie-kol { display: flex; gap: 3mm; }
+.dwie-kol > * { flex: 1 1 50%; }
+.etyk-sekcja { font-size: 6.4pt; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--ink-soft); margin-bottom: 1mm; }
+{% endset %}
+
+{% macro karta(nr) %}
+<div class="karta">
+  <div class="tytul-karty">
+    <h2>Karta postaci</h2>
+    <span class="imie"></span>
+    <span class="tiny">imię bohatera (rzuć 2k6 na tabelę imion)</span>
+  </div>
+
+  <div>
+    <div class="etyk-sekcja">Kim jesteś — zamaluj kółko</div>
+    <div class="klasy-wybor">
+      {% for k in klasy.crawl %}
+      <div class="klasa-mini">
+        <div class="nag">
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ k.ikona }}"/></svg>{{ k.nazwa }}
+          <span class="kolko"></span>
+        </div>
+        <div>ŻYCIE {{ k.zycie }} · ATAK +{{ k.atak }} · OBRONA {{ k.obrona }}</div>
+        <div style="color:var(--ink-soft);margin-top:0.6mm">{{ k.zdolnosc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="staty">
+    <div class="stat"><div class="etyk">Atak</div><div class="kratka"></div></div>
+    <div class="stat"><div class="etyk">Obrona</div><div class="kratka"></div></div>
+    <div class="stat"><div class="etyk">Złoto</div><div class="kratka"></div></div>
+    <div class="stat" style="flex:2 1 auto">
+      <div class="etyk">Życie — skreślaj przy obrażeniach</div>
+      <div style="margin-top:1.5mm;display:flex;justify-content:center">{{ m.tor(10, "serce", "small k10") }}</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="etyk-sekcja">Ekwipunek — 3 sloty (broń i zbroja też zajmują slot)</div>
+    <div class="sloty">
+      <div class="slot"><span class="podpis">1</span></div>
+      <div class="slot"><span class="podpis">2</span></div>
+      <div class="slot"><span class="podpis">3</span></div>
+    </div>
+  </div>
+
+  <div class="dwie-kol" style="flex:1 1 auto;min-height:0">
+    <div>
+      <div class="etyk-sekcja">Notatki, zdolności, klątwy</div>
+      {{ m.linie(5) }}
+    </div>
+    <div>
+      <div class="etyk-sekcja">Przebyte mapy</div>
+      {{ m.tor(24, none, "small k10", 6) }}
+      <div class="etyk-sekcja" style="margin-top:2mm">Pokonane bossy</div>
+      {{ m.tor(4, "boss", "") }}
+      <div class="tiny" style="margin-top:1.5mm">Zdobyty klucz? ☐ &nbsp; Odpocząłeś przy ognisku? ☐</div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Karta postaci", "Szybki Loch · wytnij wzdłuż linii, wydrukuj ile chcesz") }}
+  {{ karta(1) }}
+  <div class="cut-line"></div>
+  {{ karta(2) }}
+  {{ m.foot("Lochy i Kości · Szybki Loch", "Arkusz 02 · karta postaci") }}
+</div>
+{% endblock %}
