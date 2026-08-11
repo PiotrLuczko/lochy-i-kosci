@@ -4,7 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-build/
 develop-eggs/
 dist/
 downloads/
@@ -33,10 +32,6 @@ ENV/
 *.swp
 *.swo
 *~
-
-# Output / build directories
-out/
-build/_html/
 
 # Generated files
 *.pdf
