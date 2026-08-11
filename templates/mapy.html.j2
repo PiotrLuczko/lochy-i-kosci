@@ -115,28 +115,33 @@
           <li>Rzuć <b>k6</b> — tyle komnat możesz przejść.</li>
           <li>Kierunek wybierasz sam: ↑ ↓ ← →, ale <b>tylko przez otwarte przejścia</b>.</li>
           <li>Zatrzymujesz się w komnacie, w której coś jest — rozpatrz ikonę.</li>
-          <li>Po rozpatrzeniu zamaluj kółko w rogu komnaty.</li>
+          <li>Rozpatrzoną komnatę odhacz: kółko w rogu (flamastrem po laminacie),
+              żetonem albo polem na <b>Arkuszu wyprawy</b>.</li>
           {% if not dziecko %}
           <li>Wariant losowy: k6 = <b>1-2</b> →, <b>3-4</b> ↓, <b>5</b> ←, <b>6</b> ↑.</li>
           {% endif %}
         </ol>
       </div>
 
-      {% if not dziecko %}
       <div class="panel">
-        <h2>Życie</h2>
-        {{ m.tor(10, "serce", "small k10") }}
-        <h2 style="margin-top:2mm">Złoto</h2>
-        {{ m.tor(20, none, "small k10", 5) }}
+        <h2>Walka w skrócie</h2>
+        {% if dziecko %}
+        <ul class="ruch-lista" style="list-style:none; padding-left:0">
+          <li>Rzuć <b>k6</b>. <b>3 lub więcej</b> — trafiasz, potwór traci serce.</li>
+          <li><b>1 lub 2</b> — to ty tracisz serce.</li>
+          <li>Serca i klejnoty liczysz na <b>Arkuszu wyprawy</b>.</li>
+        </ul>
+        {% else %}
+        <ul class="ruch-lista" style="list-style:none; padding-left:0">
+          <li>Ty <span class="kbd">k6 + ATAK</span> przeciw potworowi
+              <span class="kbd">k6 + jego ATAK</span>.</li>
+          <li>Kto ma więcej, zabiera przeciwnikowi <b>1 życie</b>. Remis — nikt nie obrywa.</li>
+          <li>Statystyki potwora: rzuć <b>2k6</b> na tabelę odpowiedniego poziomu
+              (★ / ★★ / ★★★).</li>
+          <li>Życie, złoto i przebieg walki zapisujesz na <b>Arkuszu wyprawy</b>.</li>
+        </ul>
+        {% endif %}
       </div>
-      {% else %}
-      <div class="panel">
-        <h2>Twoje serca</h2>
-        {{ m.tor(5, "serce", "k5") }}
-        <h2 style="margin-top:2mm">Klejnoty</h2>
-        {{ m.tor(8, "klejnot", "small k10") }}
-      </div>
-      {% endif %}
 
       <div class="panel">
         <h2>Legenda</h2>
@@ -162,9 +167,11 @@
     </div>
 
     <div class="boss-staty">
+      {# Życie bossa podajemy liczbą, nie torem kratek — tor kusi, żeby go skreślać,
+         a plansza ma zostać czysta. Rany bossa liczysz na Arkuszu wyprawy. #}
       <div class="blok">
         <span class="etyk">{{ "Serca" if dziecko else "Życie" }}</span>
-        {{ m.tor(zycie_bossa, "serce", "small") }}
+        <span class="wart">{{ zycie_bossa }}</span>
       </div>
       {% if not dziecko %}
       <div class="blok"><span class="etyk">Atak</span><span class="wart">+{{ atak_bossa }}</span></div>
@@ -203,57 +210,36 @@
         {% endif %}
       </div>
 
-      {% if not dziecko %}
-      <div class="walka">
-        {# na mapach finałowych opis bossa ma dwie fazy i odporność — tor życia
-           gracza nie zmieściłby się już na arkuszu, więc go tam pomijamy #}
-        {% if not loch.finalowy %}
-        <div class="etyk-mini">Twoje życie w tej walce</div>
-        {{ m.tor(10, "serce", "small k10") }}
-        {% endif %}
-        <div class="etyk-mini"{% if not loch.finalowy %} style="margin-top:2mm"{% endif %}>Przebieg walki — zapisuj rzuty (ty : boss)</div>
-        <div class="walka-tor">
-          {% for r in range(1, 11) %}
-          <div class="runda">
-            <span class="nr">{{ r }}</span>
-            <span class="pole"></span>
-            <span class="vs">:</span>
-            <span class="pole"></span>
-          </div>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
     </div>
   </div>
 
-  <div class="panel dziennik">
-    <h2>Dziennik tego lochu</h2>
-
-    <div class="etyk-mini">{{ "Co znalazłem" if dziecko else "Zdobyty ekwipunek i skarby" }}</div>
-    {{ m.linie(5 if dziecko else 7) }}
-
-    <div class="etyk-mini" style="margin-top:1.5mm">Pokonane potwory</div>
-    {{ m.tor(12 if dziecko else 20, none, "small k10") }}
-
-    {% if dziecko %}
-    <div class="etyk-mini" style="margin-top:1.5mm">Zebrane klejnoty</div>
-    {{ m.tor(10, "klejnot", "small k10") }}
-    {% else %}
-    <div class="dziennik-dol">
-      <div>
-        <div class="etyk-mini">Złoto z lochu</div>
-        <div class="write-box duza-kratka"></div>
-      </div>
-      <div>
-        <div class="etyk-mini">{{ "PD" if system == "rpg" else "Rundy" }}</div>
-        <div class="write-box duza-kratka"></div>
-      </div>
-    </div>
-    <div class="etyk-mini" style="margin-top:1.5mm">Wykorzystane ogniska</div>
-    {{ m.tor(6, "ognisko", "small") }}
-    {% endif %}
+  {# Ten arkusz jest do laminowania — niczego się na nim nie zapisuje.
+     Cały stan partii trafia na osobny, jednorazowy Arkusz wyprawy. #}
+  <div class="panel przypomnienie">
+    <h2>Ta plansza zostaje czysta</h2>
+    <p class="lead-mini">
+      Zalaminuj ją albo włóż w koszulkę — nic tu nie wpisujesz.
+      Wszystko notujesz na <b>Arkuszu wyprawy</b>:
+    </p>
+    <ul class="lista-notatek">
+      {% if dziecko %}
+      <li><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>serca, które ci zostały</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-klejnot"/></svg>zebrane klejnoty i znaleziska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-potwor1"/></svg>pokonane potwory</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>komnaty, w których już byłeś</li>
+      {% else %}
+      <li><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>życie{% if system == "rpg" %}, manę i racje{% endif %}</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-zloto"/></svg>złoto{% if system == "rpg" %} i PD{% endif %} zdobyte w tym lochu</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-skarb"/></svg>ekwipunek i skarby</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>przebieg walki z bossem</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-ognisko"/></svg>wykorzystane ogniska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>rozpatrzone komnaty (siatka-lustro)</li>
+      {% endif %}
+    </ul>
+    <p class="tiny" style="margin:auto 0 0">
+      Kółka w rogach komnat są dla flamastra suchościeralnego. Bez laminatu połóż
+      na rozpatrzonej komnacie żeton z arkusza znaczników.
+    </p>
   </div>
   </div>
 

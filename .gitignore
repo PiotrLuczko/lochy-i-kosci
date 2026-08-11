@@ -33,14 +33,6 @@ ENV/
 *.swo
 *~
 
-# Generated files
-*.pdf
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.webp
-
 # Logs
 *.log
 logs/

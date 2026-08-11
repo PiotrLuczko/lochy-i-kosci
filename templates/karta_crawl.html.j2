@@ -53,14 +53,13 @@
     </div>
   </div>
 
+  {# Życie w trakcie partii spada i rośnie co rundę — jego tor mieszka na
+     jednorazowym Arkuszu wyprawy, żeby tę kartę dało się zalaminować. #}
   <div class="staty">
     <div class="stat"><div class="etyk">Atak</div><div class="kratka"></div></div>
     <div class="stat"><div class="etyk">Obrona</div><div class="kratka"></div></div>
-    <div class="stat"><div class="etyk">Złoto</div><div class="kratka"></div></div>
-    <div class="stat" style="flex:2 1 auto">
-      <div class="etyk">Życie — skreślaj przy obrażeniach</div>
-      <div style="margin-top:1.5mm;display:flex;justify-content:center">{{ m.tor(10, "serce", "small k10") }}</div>
-    </div>
+    <div class="stat"><div class="etyk">Życie maks.</div><div class="kratka"></div></div>
+    <div class="stat"><div class="etyk">Złoto — suma</div><div class="kratka"></div></div>
   </div>
 
   <div>
@@ -82,7 +81,10 @@
       {{ m.tor(24, none, "small k10", 6) }}
       <div class="etyk-sekcja" style="margin-top:2mm">Pokonane bossy</div>
       {{ m.tor(4, "boss", "") }}
-      <div class="tiny" style="margin-top:1.5mm">Zdobyty klucz? ☐ &nbsp; Odpocząłeś przy ognisku? ☐</div>
+      <div class="tiny" style="margin-top:1.5mm">
+        Życie, złoto z lochu i walki — na <b>Arkuszu wyprawy</b>.
+        Tu wpisujesz tylko to, co zostaje między partiami.
+      </div>
     </div>
   </div>
 </div>
@@ -90,7 +92,7 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Karta postaci", "Szybki Loch · wytnij wzdłuż linii, wydrukuj ile chcesz") }}
+  {{ m.head("Karta postaci", "Szybki Loch · przetnij na dwie · nadaje się do laminowania") }}
   {{ karta(1) }}
   <div class="cut-line"></div>
   {{ karta(2) }}

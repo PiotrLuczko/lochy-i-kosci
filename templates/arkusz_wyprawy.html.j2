@@ -1,0 +1,235 @@
+{% extends "base.html.j2" %}
+{% import "_makra.html.j2" as m %}
+
+{# Jedyny arkusz, po którym się pisze w trakcie partii.
+   Wszystko, co dawniej brudziło mapę (tor życia, tor złota, przebieg walki
+   z bossem, dziennik lochu), mieszka teraz tutaj — dzięki temu mapy, karty
+   postaci i tabele można zalaminować raz na zawsze. #}
+
+{# rozmiary siatki-lustra muszą być znane już w CSS, więc ustawiamy je na poziomie
+   szablonu, a nie w bloku treści — zmienne z bloku nie docierają do css_extra #}
+{% set dziecko = system == "dzieci" %}
+{% set szer = dane.kampanie[system].szer %}
+{% set wys = dane.kampanie[system].wys %}
+{% set kom = 13 if dziecko else 8 %}
+
+{% set css_extra %}
+.wyprawa-karta {
+  border: 2pt solid var(--line); border-radius: 2mm; padding: 3.5mm;
+  display: flex; flex-direction: column; gap: 2.5mm; background: var(--parch);
+  height: {{ 117 if system == "dzieci" else 118 }}mm;
+}
+.wyprawa-karta .naglowek {
+  display: flex; align-items: baseline; gap: 3mm;
+  border-bottom: 1.6pt solid var(--line); padding-bottom: 1.5mm;
+}
+.wyprawa-karta .naglowek h2 {
+  font-family: var(--f-title); font-size: 12.5pt; margin: 0;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.wyprawa-karta .naglowek .pole { display: flex; align-items: baseline; gap: 1.2mm; }
+.wyprawa-karta .naglowek .pole .et {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
+}
+.wyprawa-karta .naglowek .pole .lin { border-bottom: 0.9pt solid var(--ink-faint); height: 5mm; }
+
+.kolumny { display: flex; gap: 3.5mm; flex: 1 1 auto; min-height: 0; }
+.kol { display: flex; flex-direction: column; gap: 2mm; min-width: 0; }
+.et-mini {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 0.8mm;
+}
+
+/* siatka-lustro: ta sama geometria co plansza lochu, tylko puste pola */
+.lustro {
+  display: grid;
+  grid-template-columns: repeat({{ szer }}, {{ kom }}mm);
+  grid-auto-rows: {{ kom }}mm;
+  outline: 1.6pt solid var(--line);
+  background: #fff;
+}
+.lustro .p { border: 0.5pt solid var(--ink-faint); }
+
+/* dwie kolumny po pięć rund — pięć w rzędzie nie mieści się w wąskiej kolumnie */
+.walka-rundy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2mm 3mm; }
+.walka-rundy .runda { display: flex; align-items: center; gap: 0.7mm; }
+.walka-rundy .nr {
+  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
+  width: 3.4mm; text-align: right;
+}
+.walka-rundy .pole {
+  width: 5.5mm; height: 5.5mm;
+  border: 0.9pt solid var(--ink-faint); border-radius: 0.8mm; background: #fff;
+}
+.walka-rundy .vs { font-size: 6pt; color: var(--ink-faint); }
+
+.sumy { display: flex; gap: 2.5mm; }
+.sumy .box { flex: 1 1 auto; }
+.sumy .kratka { height: 8mm; border: 1pt solid var(--ink-faint); border-radius: 1mm; background: #fff; }
+.wyprawa-karta .write-line { height: {{ 7.5 if dziecko else 5.2 }}mm; }
+.stopka-karty { font-size: 6pt; color: var(--ink-faint); line-height: 1.25; }
+{% endset %}
+
+{# --------------------------------------------------------------- karta #}
+{% macro karta() %}
+<div class="wyprawa-karta">
+
+  <div class="naglowek">
+    <h2>{{ "Moja wyprawa" if dziecko else "Arkusz wyprawy" }}</h2>
+    <div class="pole" style="flex:0 0 14mm">
+      <span class="et">Mapa</span><span class="lin" style="flex:1 1 auto"></span>
+    </div>
+    <div class="pole" style="flex:1 1 auto">
+      <span class="et">{{ "Kto gra" if dziecko else "Bohater" }}</span>
+      <span class="lin" style="flex:1 1 auto"></span>
+    </div>
+    <div class="pole" style="flex:0 0 24mm">
+      <span class="et">Data</span><span class="lin" style="flex:1 1 auto"></span>
+    </div>
+  </div>
+
+  <div class="kolumny">
+
+    {# --- kolumna 1: siatka-lustro planszy --- #}
+    <div class="kol" style="flex:0 0 auto">
+      <div>
+        <div class="et-mini">{{ "Gdzie już byłem" if dziecko else "Rozpatrzone komnaty" }}</div>
+        <div class="lustro">
+          {% for i in range(szer * wys) %}<div class="p"></div>{% endfor %}
+        </div>
+        <div class="stopka-karty" style="margin-top:1mm; width:{{ szer * kom }}mm">
+          Skreślaj pole w tym samym miejscu, co komnata na mapie —
+          plansza zostaje czysta.
+        </div>
+      </div>
+    </div>
+
+    {# --- kolumna 2: tory stanu --- #}
+    {# tor .k10 to 10 kratek po 4 mm plus przerwy — kolumna musi mieć 49 mm z okładem,
+       inaczej tory wychodzą na sąsiednią kolumnę #}
+    <div class="kol" style="flex:0 0 52mm">
+      {% if dziecko %}
+      <div>
+        <div class="et-mini">Moje serca</div>
+        {{ m.tor(5, "serce", "k5") }}
+      </div>
+      <div>
+        <div class="et-mini">Zebrane klejnoty</div>
+        {{ m.tor(10, "klejnot", "k5") }}
+      </div>
+      <div>
+        <div class="et-mini">Mam przy sobie</div>
+        <div class="stopka-karty" style="font-size:7pt;color:var(--ink-soft)">
+          klucz ☐ &nbsp; mikstura ☐
+        </div>
+      </div>
+      <div>
+        <div class="et-mini">Pokonane potwory</div>
+        {{ m.tor(12, "potwor1", "k5") }}
+      </div>
+      {% else %}
+      <div>
+        <div class="et-mini">Życie</div>
+        {{ m.tor(20 if system == "rpg" else 10, "serce", "small k10") }}
+      </div>
+      {% if system == "rpg" %}
+      <div style="display:flex; gap:3mm">
+        <div>
+          <div class="et-mini">Mana / wiara</div>
+          {{ m.tor(6, none, "small") }}
+        </div>
+        <div>
+          <div class="et-mini">Racje</div>
+          {{ m.tor(8, none, "small") }}
+        </div>
+      </div>
+      {% endif %}
+      <div>
+        <div class="et-mini">Złoto</div>
+        {{ m.tor(20, none, "small k10", 5) }}
+      </div>
+      <div>
+        <div class="et-mini">Pokonane potwory</div>
+        {{ m.tor(20, none, "small k10") }}
+      </div>
+      <div>
+        <div class="et-mini">Wykorzystane ogniska</div>
+        {{ m.tor(6, "ognisko", "small") }}
+      </div>
+      {% endif %}
+    </div>
+
+    {# --- kolumna 3: walka z bossem i łup --- #}
+    <div class="kol" style="flex:1 1 auto">
+      {% if dziecko %}
+      <div>
+        <div class="et-mini" style="color:var(--boss)">Serca bossa — skreślaj, gdy trafisz</div>
+        {{ m.tor(3, "boss", "") }}
+      </div>
+      {% else %}
+      <div>
+        {# najtwardszy boss w zestawie ma 9 życia — tor musi je pomieścić #}
+        <div class="et-mini" style="color:var(--boss)">Życie bossa — skreślaj rany</div>
+        {{ m.tor(9, "boss", "small") }}
+      </div>
+      <div>
+        <div class="et-mini" style="color:var(--boss)">Walka z bossem — rzuty (ty : boss)</div>
+        <div class="walka-rundy">
+          {% for r in range(1, 11) %}
+          <div class="runda">
+            <span class="nr">{{ r }}</span><span class="pole"></span>
+            <span class="vs">:</span><span class="pole"></span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="flex:1 1 auto; min-height:0">
+        <div class="et-mini">{{ "Co znalazłem" if dziecko else "Zdobyty ekwipunek i skarby" }}</div>
+        {{ m.linie(6) }}
+      </div>
+
+      {% if not dziecko %}
+      <div class="sumy">
+        <div class="box">
+          <div class="et-mini">Złoto z lochu</div><div class="kratka"></div>
+        </div>
+        <div class="box">
+          <div class="et-mini">{{ "Zdobyte PD" if system == "rpg" else "Rundy" }}</div><div class="kratka"></div>
+        </div>
+        <div class="box">
+          <div class="et-mini">Boss pokonany</div><div class="kratka"></div>
+        </div>
+      </div>
+      <div class="stopka-karty">
+        Po skończonym lochu przepisz sumy na kartę postaci i na dziennik wyprawy —
+        potem ten arkusz możesz wyrzucić.
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Arkusz wyprawy",
+            nazwy_systemow[system] ~ " · jedyna kartka, po której się pisze") }}
+
+  <div class="panel accent-leczenie" style="margin-bottom:3mm; padding:2.5mm 3mm">
+    <p class="tiny" style="margin:0; font-size:7.6pt">
+      <b>Jeden arkusz = jeden loch.</b> Mapy, zasady, tabele i karty postaci możesz zalaminować —
+      cały stan partii zapisujesz tutaj, zwykłym ołówkiem. Przetnij po kropkach: z jednej kartki
+      wychodzą dwa arkusze.
+    </p>
+  </div>
+
+  {{ karta() }}
+  <div class="cut-line"></div>
+  {{ karta() }}
+
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Arkusz 03 · arkusz wyprawy") }}
+</div>
+{% endblock %}

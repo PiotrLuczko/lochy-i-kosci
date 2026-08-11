@@ -3,8 +3,8 @@
 
 {% set css_extra %}
 .karta-d {
-  border: 2.5pt solid var(--line); border-radius: 3mm; padding: 5mm;
-  display: flex; flex-direction: column; gap: 3mm; height: 124mm; background: var(--parch);
+  border: 2.5pt solid var(--line); border-radius: 3mm; padding: 4mm;
+  display: flex; flex-direction: column; gap: 2.5mm; height: 124mm; background: var(--parch);
 }
 .karta-d .naglowek { display: flex; align-items: center; gap: 4mm; }
 .karta-d .naglowek h2 {
@@ -20,20 +20,17 @@
 .bohater .nazwa { font-size: 9pt; font-weight: bold; }
 .bohater .kolko { width: 5mm; height: 5mm; border: 1.4pt solid var(--line); border-radius: 50%; }
 .bohater .zd { font-size: 6.6pt; line-height: 1.2; color: var(--ink-soft); }
-.wielkie-serca { display: flex; gap: 2.5mm; }
-.wielkie-serca .s { width: 13mm; height: 13mm; border: 1.6pt solid var(--potwor); border-radius: 2mm;
-  display: flex; align-items: center; justify-content: center; background: #fff; }
-.wielkie-serca .s svg { width: 9mm; height: 9mm; fill: var(--potwor); opacity: .3; }
 .etyk-d { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.2mm; }
 .klejnoty-tor { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5mm; }
 .klejnoty-tor .kk { aspect-ratio: 1; border: 1.2pt solid var(--skarb); border-radius: 1mm; background: #fff;
   display: flex; align-items: center; justify-content: center; }
 .klejnoty-tor .kk svg { width: 62%; height: 62%; fill: var(--skarb); opacity: .28; }
-.rzeczy { display: flex; gap: 3mm; }
-.rzecz { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 14mm; background: #fff;
-  display: flex; align-items: center; justify-content: center; gap: 2mm; }
-.rzecz svg { width: 8mm; height: 8mm; fill: currentColor; opacity: .35; }
-.rzecz .txt { font-size: 8pt; color: var(--ink-soft); }
+.pasek-info { display: flex; gap: 3mm; }
+.rzecz { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 13mm; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 2mm; padding: 0 2mm; }
+.rzecz svg { width: 8mm; height: 8mm; fill: currentColor; flex: 0 0 auto; }
+.rzecz .txt { font-size: 8pt; color: var(--ink-soft); line-height: 1.2; }
+.rzecz .txt b { color: var(--ink); }
 {% endset %}
 
 {% macro karta() %}
@@ -57,22 +54,13 @@
     </div>
   </div>
 
-  <div style="display:flex; gap:5mm; align-items:flex-start">
-    <div>
-      <div class="etyk-d">Moje serca — skreślaj, gdy oberwiesz</div>
-      <div class="wielkie-serca">
-        {% for i in range(5) %}
-        <div class="s"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg></div>
-        {% endfor %}
-      </div>
-    </div>
-    <div style="flex:1 1 auto">
-      <div class="etyk-d">Mam przy sobie</div>
-      <div class="rzeczy">
-        <div class="rzecz i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-klucz"/></svg><span class="txt">klucz</span></div>
-        <div class="rzecz i-leczenie"><svg viewBox="0 0 64 64"><use href="#ik-mikstura"/></svg><span class="txt">mikstura</span></div>
-      </div>
-    </div>
+  {# Serca, klucz i mikstura zmieniają się co chwilę w trakcie gry — mieszkają
+     na jednorazowym Arkuszu wyprawy, żeby tę kartę dało się zalaminować. #}
+  <div class="pasek-info">
+    <div class="rzecz i-potwor"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>
+      <span class="txt">Serca liczysz na <b>Arkuszu wyprawy</b></span></div>
+    <div class="rzecz i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-klucz"/></svg>
+      <span class="txt">Klucz i mikstura — tam samo</span></div>
   </div>
 
   <div>
@@ -99,7 +87,7 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Karta bohatera", "Wyprawy Malucha · przetnij po kropkach — dwie karty z jednej kartki") }}
+  {{ m.head("Karta bohatera", "Wyprawy Malucha · przetnij po kropkach · można zalaminować") }}
   {{ karta() }}
   <div class="cut-line"></div>
   {{ karta() }}

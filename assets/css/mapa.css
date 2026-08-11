@@ -63,7 +63,9 @@
 
 /* Pod siatką zostaje pasek na strzałkę „START" wskazującą komnatę wejściową —
    bez niej gracz nie wie, od którego pola zacząć. */
-.siatka-wrap { position: relative; flex: 0 0 auto; padding-bottom: 9mm; }
+/* align-self, żeby wrap nie rozciągał się do wysokości paska bocznego — strzałka
+   „START" jest kotwiczona do jego dołu i odjeżdżała wtedy od siatki */
+.siatka-wrap { position: relative; flex: 0 0 auto; align-self: flex-start; padding-bottom: 9mm; }
 
 .siatka {
   display: grid;
@@ -128,7 +130,9 @@
 .komnata .glowna { width: 52%; height: 52%; }
 .komnata .glowna svg { width: 100%; height: 100%; fill: currentColor; }
 
-/* kółko „byłem tu" — zaznaczane ołówkiem, mapa jest wielorazowa */
+/* Kółko „byłem tu" — jedyne miejsce na planszy, które w ogóle da się zaznaczyć,
+   i tylko flamastrem suchościeralnym po laminacie. Kto gra bez laminatu, kładzie
+   żeton albo skreśla pole na siatce-lustrze z Arkusza wyprawy. */
 .komnata .ptak {
   position: absolute; top: 1mm; right: 1mm;
   width: 3.2mm; height: 3.2mm;
@@ -187,14 +191,13 @@
 /* ---------------- dół arkusza ---------------- */
 .dol { display: flex; gap: 4mm; margin-top: 3mm; flex: 1 1 auto; min-height: 0; }
 
-.dziennik { flex: 1 1 38%; display: flex; flex-direction: column; }
-.dziennik .etyk-mini {
-  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--ink-soft); margin-bottom: 0.8mm;
-}
-.dziennik .write-line { height: 5mm; }
-.dziennik-dol { display: flex; gap: 2.5mm; margin-top: 1.5mm; align-items: flex-start; }
-.duza-kratka { width: 14mm; height: 8mm; }
+/* Panel-przypomnienie zamiast dawnego „Dziennika tego lochu" — plansza jest do
+   laminowania, więc nie ma na niej ani jednego pola do pisania. */
+.przypomnienie { flex: 1 1 38%; display: flex; flex-direction: column; }
+.przypomnienie .lead-mini { font-size: 7.4pt; line-height: 1.35; margin: 0 0 1.5mm; }
+.lista-notatek { list-style: none; margin: 0; padding: 0; font-size: 7.4pt; line-height: 1.3; }
+.lista-notatek li { display: flex; align-items: center; gap: 1.5mm; margin-bottom: 1.1mm; }
+.lista-notatek li svg { width: 4mm; height: 4mm; flex: 0 0 auto; fill: var(--ink-soft); }
 
 /* ---------------- karta bossa ---------------- */
 .boss-karta {
@@ -230,23 +233,7 @@
   font-family: var(--f-title); font-size: 15pt; line-height: 1;
 }
 .boss-kolumny { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.walka { margin-top: auto; }
-.walka .etyk-mini {
-  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--boss); margin-bottom: 1.2mm;
-}
-.walka-tor { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1mm 2mm; }
-.walka-tor .runda { display: flex; align-items: center; gap: 0.8mm; }
-.walka-tor .nr {
-  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
-  width: 3.4mm; text-align: right;
-}
-.walka-tor .pole {
-  width: 5.5mm; height: 5.5mm;
-  border: 0.9pt solid var(--ink-faint); border-radius: 0.8mm; background: #fff;
-}
-.walka-tor .vs { font-size: 6pt; color: var(--ink-faint); }
-.boss-teksty { font-size: 7.4pt; line-height: 1.35; }
+.boss-teksty { font-size: 8pt; line-height: 1.4; }
 .boss-teksty b { color: var(--boss); }
 .boss-teksty p { margin: 0 0 1.2mm; }
 

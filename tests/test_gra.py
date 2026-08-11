@@ -147,6 +147,37 @@ class TestGeneratorLochow(unittest.TestCase):
             [(k.x, k.y, k.tresc, sorted(k.wyjscia)) for k in b.wszystkie()],
         )
 
+    def test_generator_nie_zalezy_od_pythonhashseed(self):
+        """Ten sam seed musi dać tę samą planszę także w innym procesie.
+
+        `Komnata.wyjscia` to zbiór stringów, więc kolejność jego iteracji zależy
+        od PYTHONHASHSEED. Kiedy BFS chodził po nim bez sortowania, każdy `make all`
+        potrafił wygenerować inne mapy pod tym samym numerem i seedem — a plansze
+        idą do laminatu, więc muszą się dać odtworzyć co do komnaty.
+        """
+        skrypt = (
+            "import sys, json, hashlib; sys.path.insert(0, %r)\n"
+            "import dungeon\n"
+            "k = json.load(open(%r))\n"
+            "h = hashlib.sha1()\n"
+            "for s in ('dzieci', 'crawl', 'rpg'):\n"
+            "    for l in dungeon.zbuduj_zestaw(s, k) + dungeon.zbuduj_kieszonkowe(s, k):\n"
+            "        for km in l.wszystkie():\n"
+            "            h.update(f'{km.x},{km.y},{km.tresc},{sorted(km.wyjscia)}'.encode())\n"
+            "print(h.hexdigest())\n"
+        ) % (str(KORZEN / "build"), str(DANE / "kampanie.json"))
+
+        import os
+        import subprocess
+        odciski = set()
+        for ziarno in ("0", "1", "2"):
+            srodowisko = dict(os.environ, PYTHONHASHSEED=ziarno)
+            wynik = subprocess.run([sys.executable, "-c", skrypt],
+                                   capture_output=True, text=True, env=srodowisko, check=True)
+            odciski.add(wynik.stdout.strip())
+        self.assertEqual(len(odciski), 1,
+                         f"generator daje różne mapy zależnie od PYTHONHASHSEED: {odciski}")
+
     def test_rozne_seedy_daja_rozne_mapy(self):
         a = dungeon.generuj(seed=1)
         b = dungeon.generuj(seed=2)
@@ -190,7 +221,11 @@ class TestGeneratorLochow(unittest.TestCase):
 class TestBalans(unittest.TestCase):
     """Bot rozgrywa partie i sprawdza, czy gra trzyma się założonych ram."""
 
-    POWTORZEN = 15
+    # 15 powtórzeń to za mała próbka: przy tylu partiach luka trudności w RPG wychodziła
+    # raz 13, raz 17 pp przy progu 15 pp, więc test zapalał się losowo. Dopiero od ~60
+    # powtórzeń pomiar siada na prawdziwej wartości (16-20 pp) niezależnie od seeda
+    # symulacji. Kosztuje to ok. 30 s na `make test` — tyle, ile warta jest stabilność.
+    POWTORZEN = 60
     PROGI = {
         # system: (min % zwycięstw, max % zwycięstw, max % porażek całkowitych)
         "dzieci": (80.0, 99.0, 20.0),
@@ -399,6 +434,38 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         mapa_j2 = self.szablony["mapy.html.j2"]
         for r in rodzaje:
             self.assertIn(f'"{r}"', mapa_j2, f"szablon mapy nie zna zawartości „{r}”")
+
+    def test_plansze_lochow_nie_maja_pol_do_pisania(self):
+        """Mapy idą do laminatu — cały stan partii mieszka na Arkuszu wyprawy.
+
+        Kiedyś plansza miała tor życia, tor złota, przebieg walki i dziennik lochu.
+        Wystarczy, że ktoś nieopatrznie doda tam choć jedną linijkę do wpisania,
+        a zalaminowany komplet przestaje działać.
+        """
+        mapa_j2 = self.szablony["mapy.html.j2"]
+        for pole in ("m.tor(", "m.linie(", "write-line", "write-box"):
+            self.assertNotIn(pole, mapa_j2,
+                             f"szablon mapy znów ma pole do pisania: {pole}")
+
+    def test_kazdy_system_ma_arkusz_wyprawy(self):
+        """Skoro pola do pisania zniknęły z map i kart, muszą być gdzie indziej."""
+        import build as budowanie
+        docs = budowanie.manifest(self.d)
+        for system in ("dzieci", "crawl", "rpg"):
+            arkusze = [d for d in docs
+                       if d.system == system and d.szablon == "arkusz_wyprawy.html.j2"]
+            self.assertEqual(len(arkusze), 1,
+                             f"{system}: brak arkusza wyprawy w manifeście")
+
+    def test_arkusz_wyprawy_ma_siatke_calej_planszy(self):
+        """Siatka-lustro musi mieć tyle pól, ile komnat ma mapa danego systemu."""
+        tresc = self.szablony["arkusz_wyprawy.html.j2"]
+        self.assertIn("range(szer * wys)", tresc,
+                      "siatka-lustro nie odwzorowuje wymiarów planszy")
+        for system in ("dzieci", "crawl", "rpg"):
+            cfg = self.d["kampanie"][system]
+            self.assertIn("szer", cfg)
+            self.assertIn("wys", cfg)
 
     def test_ikony_uzywane_w_szablonach_istnieja_w_sprite(self):
         sprite = (KORZEN / "assets" / "svg" / "ikony.svg").read_text(encoding="utf-8")
