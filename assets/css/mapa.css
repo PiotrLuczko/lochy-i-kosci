@@ -193,7 +193,10 @@
 .ruch-lista li { margin-bottom: 0.8mm; }
 
 /* ---------------- dół arkusza ---------------- */
-.dol { display: flex; gap: 4mm; margin-top: 3mm; flex: 1 1 auto; min-height: 0; }
+/* margines dolny 5 mm: stopka arkusza zajmuje 284-286 mm i bez zapasu
+   obrys karty bossa przecinał napis „Mapa 12/12 · seed …" */
+.dol { display: flex; gap: 4mm; margin-top: 3mm; margin-bottom: 5mm;
+       flex: 1 1 auto; min-height: 0; }
 
 /* Panel-przypomnienie zamiast dawnego „Dziennika tego lochu" — plansza jest do
    laminowania, więc nie ma na niej ani jednego pola do pisania. */
@@ -249,3 +252,11 @@
 .loch.duze .legenda .poz svg { width: 5mm; height: 5mm; }
 .loch.duze .ruch-lista { font-size: 8.5pt; }
 .loch.duze .pasek .panel > h2 { font-size: 9.5pt; }
+/* Plansza dziecięca ma większą siatkę i legendę w jednej kolumnie, więc na dolny
+   pas zostaje mniej miejsca niż na planszach dorosłych. Bez tego zwężenia karta
+   bossa schodziła do 285,5 mm i jej obrys przecinał stopkę (284,2-286,5 mm). */
+.loch.duze .boss-teksty { font-size: 7.6pt; line-height: 1.32; }
+.loch.duze .boss-teksty p { margin: 0 0 0.9mm; }
+.loch.duze .lista-notatek { font-size: 7pt; line-height: 1.22; }
+.loch.duze .lista-notatek li { margin-bottom: 0.8mm; }
+.loch.duze .przypomnienie .lead-mini { font-size: 7pt; line-height: 1.28; }

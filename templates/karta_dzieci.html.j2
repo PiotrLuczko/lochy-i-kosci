@@ -4,7 +4,8 @@
 {% set css_extra %}
 .karta-d {
   border: 2.5pt solid var(--line); border-radius: 3mm; padding: 4mm;
-  display: flex; flex-direction: column; gap: 2.5mm; height: 124mm; background: var(--parch);
+  /* dwie karty muszą się zmieścić nad stopką, która zajmuje 284-286 mm */
+  display: flex; flex-direction: column; gap: 2.2mm; height: 120mm; background: var(--parch);
 }
 .karta-d .naglowek { display: flex; align-items: center; gap: 4mm; }
 .karta-d .naglowek h2 {
