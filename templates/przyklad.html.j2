@@ -105,13 +105,13 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
           <b>Co się stało</b> — wynik rzutu na tabelę. W walce zapis <b>7:2</b> to jedna
           runda: twój wynik do wyniku potwora.
         </p>
-        {# Sam zapis „5:6" nic nie mówi komuś, kto nie grał — rozpisujemy pierwszą
+        {# Sam zapis „5:6” nic nie mówi komuś, kto nie grał — rozpisujemy pierwszą
            rundę tej partii na czynniki, z prawdziwymi liczbami z dziennika obok. #}
         {% set r = przyklad.objasnienia.runda %}
         {% if r %}
         <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--potwor);
                                  padding-left:2mm">
-          <b>Co znaczy „{{ r.zapis }}"?</b> To pierwsza runda walki z potworem
+          <b>Co znaczy „{{ r.zapis }}”?</b> To pierwsza runda walki z potworem
           <b>{{ r.potwor }}</b> w dzienniku obok:
           <br>• wyrzuciłeś na kostce <b>{{ r.kostka_ty }}</b> i dodałeś swój ATAK
           <b>+{{ r.atak_ty }}</b> → masz <b>{{ r.wynik_ty }}</b>;

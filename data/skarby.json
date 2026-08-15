@@ -125,64 +125,99 @@
     {
       "d": "1",
       "nazwa": "Napar Ziołowy",
-      "efekt": "Przywraca 1 życie."
+      "efekt": "Przywraca 1 życie.",
+      "efekt_sim": {
+        "leczy": 1
+      }
     },
     {
       "d": "2",
       "nazwa": "Mikstura Leczenia",
-      "efekt": "Przywraca 2 życia."
+      "efekt": "Przywraca 2 życia.",
+      "efekt_sim": {
+        "leczy": 2
+      }
     },
     {
       "d": "3",
       "nazwa": "Eliksir Siły",
-      "efekt": "+2 ATAK do końca następnej walki."
+      "efekt": "+2 ATAK do końca następnej walki.",
+      "efekt_sim": {
+        "atak_nastepna_walka": 2
+      }
     },
     {
       "d": "4",
       "nazwa": "Wywar Kociego Oka",
-      "efekt": "+1 do rzutów w tej komnacie i sąsiednich."
+      "efekt": "+1 do rzutów w tej komnacie i sąsiednich.",
+      "efekt_sim": {
+        "premia_rzuty": 1
+      }
     },
     {
       "d": "5",
       "nazwa": "Ogniste Wino",
-      "efekt": "Zadaj 2 życia dowolnemu potworowi bez rzutu."
+      "efekt": "Zadaj 2 życia dowolnemu potworowi bez rzutu.",
+      "efekt_sim": {
+        "obrazenia_bez_rzutu": 2
+      }
     },
     {
       "d": "6",
       "nazwa": "Eliksir Życia",
-      "efekt": "Uzupełnia życie do pełna."
+      "efekt": "Uzupełnia życie do pełna.",
+      "efekt_sim": {
+        "leczy_do_pelna": true
+      }
     }
   ],
   "oltarz": [
     {
       "d": "1",
       "nazwa": "Bóstwo milczy",
-      "efekt": "Nic się nie dzieje."
+      "efekt": "Nic się nie dzieje.",
+      "efekt_sim": {}
     },
     {
       "d": "2",
       "nazwa": "Ofiara przyjęta",
-      "efekt": "Oddaj 3 złota → odzyskaj 2 życia."
+      "efekt": "Oddaj 3 złota → odzyskaj 2 życia.",
+      "efekt_sim": {
+        "koszt_zloto": 3,
+        "leczy": 2
+      }
     },
     {
       "d": "3",
       "nazwa": "Błogosławieństwo",
-      "efekt": "+1 do następnych trzech rzutów."
+      "efekt": "+1 do następnych trzech rzutów.",
+      "efekt_sim": {
+        "premia_rzuty": 1
+      }
     },
     {
       "d": "4",
       "nazwa": "Kara za chciwość",
-      "efekt": "Tracisz 1 życie, chyba że oddasz klejnot."
+      "efekt": "Tracisz 1 życie, chyba że oddasz klejnot.",
+      "efekt_sim": {
+        "strata_zycia": 1
+      }
     },
     {
       "d": "5",
       "nazwa": "Dar Ostrza",
-      "efekt": "+1 ATAK do końca tego lochu."
+      "efekt": "+1 ATAK do końca tego lochu.",
+      "efekt_sim": {
+        "atak_do_konca_lochu": 1
+      }
     },
     {
       "d": "6",
       "nazwa": "Cud",
-      "efekt": "Pełne życie i losowa mikstura (rzuć k6)."
+      "efekt": "Pełne życie.",
+      "efekt_sim": {
+        "leczy_do_pelna": true
+      }
     }
   ],
   "kupiec": [
@@ -226,5 +261,6 @@
   "ceny_sprzedazy": {
     "_opis": "Kupiec skupuje łupy za połowę wartości. Zaokrąglaj w górę. Klejnoty są więc realnym dochodem: diament (20) to połowa Ostrzałki."
   },
-  "_kupiec_opis": "Kupiec ma stały cennik i sprzedaje wszystko, na co gracza stać — to wybór, a nie loteria. Rzut k6 wskazuje TOWAR DNIA: tę jedną pozycję kupujesz dziś za pół ceny. Ceny są ~10× wyższe niż pierwotne, bo dochód z mapy to 25-68 złota, a stary cennik (2-8) dawał się wykupić w całości po pierwszej mapie i złoto przestawało być decyzją. Dwa trwałe ulepszenia (Puklerz, Mistrzowski oręż) kupuje się RAZ NA WYPRAWĘ — bez tego limitu bohater Pełnej Wyprawy, kończący ją z ~333 złota, wykupywał je u każdego kupca i odsetek zwycięstw skakał z 94 % do 97 %. Mikstury są limitowane do 2 na wizytę — bez tego bohater dopełniał plecak u każdego kupca i samo złoto podnosiło odsetek zwycięstw Pełnej Wyprawy o 3 pp."
+  "_kupiec_opis": "Kupiec ma stały cennik i sprzedaje wszystko, na co gracza stać — to wybór, a nie loteria. Rzut k6 wskazuje TOWAR DNIA: tę jedną pozycję kupujesz dziś za pół ceny. Ceny są ~10× wyższe niż pierwotne, bo dochód z mapy to 25-68 złota, a stary cennik (2-8) dawał się wykupić w całości po pierwszej mapie i złoto przestawało być decyzją. Dwa trwałe ulepszenia (Puklerz, Mistrzowski oręż) kupuje się RAZ NA WYPRAWĘ — bez tego limitu bohater Pełnej Wyprawy, kończący ją z ~333 złota, wykupywał je u każdego kupca i odsetek zwycięstw skakał z 94 % do 97 %. Mikstury są limitowane do 2 na wizytę — bez tego bohater dopełniał plecak u każdego kupca i samo złoto podnosiło odsetek zwycięstw Pełnej Wyprawy o 3 pp.",
+  "_efekt_sim_opis": "Pole `efekt_sim` to maszynowy odpowiednik `efekt`/`wartosc` — symulator działa na nim zamiast zgadywać z tekstu. Każda pozycja musi je mieć (pilnuje test)."
 }

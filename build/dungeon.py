@@ -175,7 +175,10 @@ def _kwoty(n: int, trudnosc: int, dziecko: bool, twardosc_systemu: float = 0.0,
 
     # 0.0 na pierwszej mapie wyprawy, 1.0 na ostatniej; twardosc_systemu podnosi
     # cały loch — bohaterowie RPG są mocniejsi, więc dostają gęstszy opór
-    twardo = min(1.5, (trudnosc - 1) / 5.0 + twardosc_systemu)
+    # Sufit ma tylko chronić przed absurdalną gęstością, a nie kasować progresję.
+    # Przy `twardosc_systemu` 1.2 stary sufit 1.5 wiązał już od mapy 4, więc mapy
+    # 4, 5 i 6 miały identyczną zawartość i trudność przestawała rosnąć.
+    twardo = min(2.5, (trudnosc - 1) / 5.0 + twardosc_systemu)
     # Uwaga na gęstość: wejście na ikonę kończy ruch, więc przy zapełnionej planszy
     # rzut k6 przestaje cokolwiek znaczyć — bohater i tak przechodzi jedno pole.
     # Około jednej czwartej komnat zostaje pusta, żeby ruch miał sens.
@@ -468,10 +471,16 @@ def main() -> int:
 
     if args.check_all:
         bledy, razem = [], 0
+        # Mini-lochy z książeczek też muszą być przechodzalne — mają własne kwoty
+        # zawartości (`_kwoty(kieszonkowy=True)`) i własne rozmiary, więc zmiana,
+        # która nie ruszy dużych map, potrafi zepsuć akurat te.
         for system in ("dzieci", "crawl", "rpg"):
             for loch in zbuduj_zestaw(system):
                 razem += 1
                 bledy += [f"[{system}] {b}" for b in sprawdz(loch)]
+            for loch in zbuduj_kieszonkowe(system):
+                razem += 1
+                bledy += [f"[{system}/kieszonkowe] {b}" for b in sprawdz(loch)]
         for b in bledy:
             print("BŁĄD:", b, file=sys.stderr)
         print(f"Sprawdzono {razem} map, błędów: {len(bledy)}")

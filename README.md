@@ -119,8 +119,9 @@ make check
 
 Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
 
-- **60 map** — czy każda jest przechodzalna: da się dojść od startu do bossa, klucz leży
-  przed drzwiami, które otwiera, żadna komnata nie jest odcięta.
+- **75 map** — 60 dużych plansz A4 i 15 mini-lochów z książeczek: czy każda jest
+  przechodzalna, da się dojść od startu do bossa, klucz leży przed drzwiami, które otwiera,
+  i żadna komnata nie jest odcięta.
 - **tabela liczb losowych** — czy 1200 rzutów k6 ma równomierny rozkład i ciągłą numerację
   pól. To ona zastępuje kostkę w wersji bez kości, więc przekłamanie psuje całą grę.
 
@@ -128,7 +129,7 @@ Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
 make test
 ```
 
-**47 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
+**58 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
 i zgodność tabel z zasadami wydrukowanymi na arkuszach. Ta ostatnia grupa łapie rozjazd,
 którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
 zasady obok niej.

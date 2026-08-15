@@ -13,7 +13,7 @@ help:
 	@echo "make crawl     - tylko Szybki Loch"
 	@echo "make rpg       - tylko Pełna Wyprawa"
 	@echo "make low       - wszystko w trybie oszczędnym tuszem"
-	@echo "make check     - walidacja 60 map i tabeli liczb losowych"
+	@echo "make check     - walidacja 75 map i tabeli liczb losowych"
 	@echo "make test      - pełny zestaw testów (dane, mapy, balans)"
 	@echo "make sprawdz-uklad - wykrywa strony, na których treść jest ucinana"
 	@echo "make sprawdz-tresc - sprawdza, czy tabele z data/ faktycznie doszły do PDF-ów"
