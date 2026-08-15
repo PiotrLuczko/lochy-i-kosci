@@ -265,7 +265,11 @@ class TestBalans(unittest.TestCase):
     POWTORZEN = 60
     PROGI = {
         # system: (min % zwycięstw, max % zwycięstw, max % porażek całkowitych)
-        "dzieci": (80.0, 99.0, 20.0),
+        # Wyprawy Malucha obiecują na arkuszu wprost: „w tej grze nie da się przegrać
+        # na zawsze" — dziecko bez ogniska wraca na start, a nie kończy partię. Odsetek
+        # zwycięstw jest tam więc z definicji 100 % i niczego nie mierzy; o tym, czy gra
+        # jest znośna, decyduje koszt (patrz test_dzieci_koncza_gre_bez_meczenia).
+        "dzieci": (99.0, 100.0, 0.0),
         "crawl": (55.0, 88.0, 30.0),
         "rpg": (70.0, 95.0, 20.0),
     }
@@ -293,6 +297,25 @@ class TestBalans(unittest.TestCase):
         for system, (_, _, maks) in self.PROGI.items():
             p = symulacja.proc(self._wszystkie(system), "porazka_calkowita")
             self.assertLessEqual(p, maks, f"{system}: {p:.1f} % partii kończy się bez szans na powrót")
+
+    def test_dzieci_koncza_gre_bez_meczenia(self):
+        """U dzieci mierzymy koszt, nie zwycięstwo — bo przegrać się nie da.
+
+        Sensowna gra dla małego dziecka to taka, w której komplet serc traci się
+        najwyżej raz, dwa razy na mapę, a trudność mimo to rośnie ku finałowi.
+        """
+        lochy, na_mape, na_klase = self.wyniki["dzieci"]
+        for loch in lochy:
+            powroty = symulacja.sredn(na_mape[loch.numer], "smierci")
+            self.assertLess(powroty, 3.0,
+                            f"mapa {loch.numer} „{loch.nazwa}”: średnio {powroty:.1f} "
+                            f"utrat wszystkich serc — za dużo jak na Wyprawy Malucha")
+        pierwsze = [w for l in lochy if l.trudnosc == 1 for w in na_mape[l.numer]]
+        ostatnie = [w for l in lochy if l.trudnosc == max(l.trudnosc for l in lochy)
+                    for w in na_mape[l.numer]]
+        self.assertGreater(symulacja.sredn(ostatnie, "smierci"),
+                           symulacja.sredn(pierwsze, "smierci"),
+                           "ostatnia mapa wyprawy dziecięcej nie jest trudniejsza od pierwszej")
 
     def test_zadna_mapa_nie_jest_nieprzechodzalna(self):
         for system in self.PROGI:

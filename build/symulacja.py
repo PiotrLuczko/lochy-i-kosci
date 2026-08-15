@@ -39,6 +39,11 @@ PROG_LECZENIA = 0.45     # poniżej tylu % życia bot szuka ogniska
 LUP_SREDNI = {"zloto": 3.5, "skarb": 6.0, "klejnot": 9.8, "kupiec": 0.0}
 
 
+def leczenie_mikstura(b) -> int:
+    """Ile leczy jedna mikstura. U dzieci arkusz mówi „+1 serce", nie 2."""
+    return 1 if b.system == "dzieci" else 2
+
+
 def wczytaj(nazwa: str) -> dict:
     return json.loads((DANE / f"{nazwa}.json").read_text(encoding="utf-8"))
 
@@ -247,7 +252,7 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
         if b.zycie <= 2:
             if b.mikstury > 0:
                 b.mikstury -= 1
-                b.zycie = min(b.zycie_max, b.zycie + 2)
+                b.zycie = min(b.zycie_max, b.zycie + leczenie_mikstura(b))
                 continue
             if b.leczenia > 0:
                 b.leczenia -= 1
@@ -364,7 +369,8 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
 
     rozpatrzone: set[tuple[int, int]] = {loch.start}
     ogniska_uzyte: set[tuple[int, int]] = set()
-    rany_bossa = 0          # rany bossa zostają między twoimi próbami (poza REGENERACJA)
+    rany_bossa = 0          # rany bossa zostają między twoimi próbami
+    smierci_przy_ostatnim_podejsciu = -1
     ostatnie_ognisko: tuple[int, int] | None = None
     poz = loch.start
     bossy = dane["potwory"]["bossy"]
@@ -447,7 +453,7 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
             # Pełnej Wyprawy wychodziło z tego 27 powrotów do ogniska na partię.
             while b.zycie < b.zycie_max and b.mikstury > 0:
                 b.mikstury -= 1
-                b.zycie = min(b.zycie_max, b.zycie + 2)
+                b.zycie = min(b.zycie_max, b.zycie + leczenie_mikstura(b))
             w.zycie_przed_bossem = b.zycie
             if dziecko:
                 wygral = walka_dzieci(rng, b, 3)
@@ -455,13 +461,13 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
                 staty = bossy["systemy"][system]
                 zyc = staty["finalowy"]["zycie"] if loch.finalowy else staty["zwykly"]["zycie"][loch.trudnosc - 1]
                 atk = staty["finalowy"]["atak"] if loch.finalowy else staty["zwykly"]["atak"][loch.trudnosc - 1]
-                # Rany zadane w poprzednim podejściu zostają — bez tego każda kolejna
-                # próba była trudniejsza od poprzedniej (ty wracasz z połową życia,
-                # boss z pełnym) i finał zamieniał się w loterię na 20-30 powrotów.
-                # Boss podlizuje rany między twoimi podejściami, ale nie wraca do pełni:
-                # bez żadnej regeneracji finał był do zamęczenia bez ryzyka, a z pełną —
-                # każda kolejna próba była gorsza od poprzedniej (20-30 powrotów na mapę).
-                rany_bossa = max(0, rany_bossa - REGENERACJA_BOSSA if w.smierci else rany_bossa)
+                # Rany zadane w poprzednim podejściu zostają, ale boss zdąży się trochę
+                # podleczyć. Z pełną regeneracją każda kolejna próba była gorsza od
+                # poprzedniej (ty wracasz z połową życia, boss z pełnym) i finał
+                # wymagał 20-30 powrotów; bez żadnej — dało się go zamęczyć bez ryzyka.
+                if w.smierci > smierci_przy_ostatnim_podejsciu > -1:
+                    rany_bossa = max(0, rany_bossa - REGENERACJA_BOSSA)
+                smierci_przy_ostatnim_podejsciu = w.smierci
                 wygral, rundy, rany_bossa = walka(
                     rng, b, zyc - rany_bossa, atk, moze_uciec=False, boss=True,
                     dwie_fazy=loch.finalowy, zadane_wczesniej=rany_bossa, zycie_pelne=zyc)
@@ -471,6 +477,11 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
                 w.wygrana = True
                 break
             rozpatrzone.discard(poz)
+
+        elif tresc == "skarb" and dziecko:
+            # W Wyprawach Malucha skrzynia to po prostu „zamaluj dwa klejnoty" —
+            # nie ma tam ani ATAK-u, ani OBRONY, ani wytrycha zastępującego klucz.
+            b.zloto += 2
 
         elif tresc == "skarb":
             # skrzynia to nie tylko złoto — z tabeli wychodzą stałe bonusy do ATAKU
@@ -543,7 +554,7 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
         # ---- mikstura w potrzebie ----
         if b.zycie <= 2 and b.mikstury > 0:
             b.mikstury -= 1
-            b.zycie = min(b.zycie_max, b.zycie + 2)
+            b.zycie = min(b.zycie_max, b.zycie + leczenie_mikstura(b))
 
         # ---- śmierć ----
         # Ognisko działa jak punkt kontrolny: dopóki do jakiegoś nie dotrzesz, śmierć
@@ -552,12 +563,19 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
         # więc został opisany na arkuszu jako wariant dla chętnych, a nie zasada domyślna.
         if b.zycie <= 0:
             w.smierci += 1
-            if ostatnie_ognisko is None:
+            if dziecko:
+                # Arkusz Wypraw Malucha obiecuje wprost: „w tej grze nie da się przegrać
+                # na zawsze". Bez ogniska dziecko wraca po prostu na start z 2 sercami —
+                # nie ma tu przegranej kończącej partię, więc symulator też jej nie ma.
+                b.zycie = 2
+                poz = ostatnie_ognisko or loch.start
+            elif ostatnie_ognisko is None:
                 w.porazka_calkowita = True
                 break
-            b.zycie = max(1, b.zycie_max // 2)
-            b.zloto //= 2
-            poz = ostatnie_ognisko
+            else:
+                b.zycie = max(1, b.zycie_max // 2)
+                b.zloto //= 2
+                poz = ostatnie_ognisko
 
     w.zloto = b.zloto
     w.pd = b.pd
