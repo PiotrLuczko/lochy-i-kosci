@@ -92,6 +92,7 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
     mikstury = 0
     rozpatrzone = {loch.start}
     ogniska_uzyte = set()
+    pierwsza_runda = None
     poz = loch.start
     kroki: list[dict] = []
     postoje: dict[tuple[int, int], list[int]] = {loch.start: [0]}
@@ -151,6 +152,15 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
             while zycie_m > 0 and zycie > 0 and len(rundy) < 12:
                 a, b = rng.randint(1, 6), rng.randint(1, 6)
                 rundy.append(f"{a + boh['atak']}:{b + m['atak']}")
+                # Składniki pierwszej rundy pierwszej walki trafiają na arkusz rozpisane
+                # na czynniki — sam zapis „5:6" nic nie mówi komuś, kto nie grał.
+                if pierwsza_runda is None:
+                    pierwsza_runda = {
+                        "potwor": m["nazwa"], "kostka_ty": a, "atak_ty": boh["atak"],
+                        "kostka_potwor": b, "atak_potwor": m["atak"],
+                        "wynik_ty": a + boh["atak"], "wynik_potwor": b + m["atak"],
+                        "zapis": f"{a + boh['atak']}:{b + m['atak']}",
+                    }
                 if a + boh["atak"] > b + m["atak"]:
                     zycie_m -= 1
                 elif b + m["atak"] > a + boh["atak"]:
@@ -162,15 +172,15 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
                 lup = rng.randint(1, 6)
                 zloto += lup
                 opis = (f"2k6={suma} → <b>{m['nazwa']}</b> (Ż{m['zycie']} A+{m['atak']}). "
-                        f"Rundy {', '.join(rundy)}. Pokonany, łup k6={lup} → {lup} złota.")
+                        f"Rundy (ty:potwór) {', '.join(rundy)}. Pokonany, łup k6={lup} → {lup} złota.")
             elif zycie > 0:
                 # walka się przeciąga — bohater woli się wycofać niż zginąć
                 rozpatrzone.discard(poz)
                 opis = (f"2k6={suma} → <b>{m['nazwa']}</b> (Ż{m['zycie']} A+{m['atak']}). "
-                        f"Rundy {', '.join(rundy)}. Idzie źle — <b>uciekasz</b>, komnata zostaje "
+                        f"Rundy (ty:potwór) {', '.join(rundy)}. Idzie źle — <b>uciekasz</b>, komnata zostaje "
                         f"nierozpatrzona.")
             else:
-                opis = f"2k6={suma} → <b>{m['nazwa']}</b>. Rundy {', '.join(rundy)}. Padasz."
+                opis = f"2k6={suma} → <b>{m['nazwa']}</b>. Rundy (ty:potwór) {', '.join(rundy)}. Padasz."
         elif tresc == "boss":
             staty = dane["potwory"]["bossy"]["systemy"][system]
             zycie_b = (staty["finalowy"]["zycie"] if loch.finalowy
@@ -188,7 +198,8 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
                         tarcza -= 1
                     else:
                         zycie -= 1
-            opis = (f"<b>{loch.boss_nazwa}</b> (Ż{zycie_b0} A+{atak_b}). Rundy {', '.join(rundy)}. "
+            opis = (f"<b>{loch.boss_nazwa}</b> (Ż{zycie_b0} A+{atak_b}). "
+                    f"Rundy (ty:boss) {', '.join(rundy)}. "
                     + ("<b>Loch zaliczony!</b>" if zycie_b <= 0 else "Padasz przed bossem."))
         elif tresc == "skarb":
             suma = rng.randint(1, 6) + rng.randint(1, 6)
@@ -226,7 +237,9 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
         elif tresc == "zagadka":
             suma = rng.randint(1, 6) + rng.randint(1, 6)
             z = next(w for w in dane["wydarzenia"]["zagadki"] if w["suma"] == suma)
-            opis = f"2k6={suma} → {z['tresc'][:70]}…"
+            # Bez ucinania: dziewięć z jedenastu zagadek jest dłuższych niż 70 znaków,
+            # a inne wpisy w dzienniku mają i po 170 — tabela mieści je bez problemu.
+            opis = f"2k6={suma} → {z['tresc']}"
         elif tresc == "klucz":
             klucz = True
             opis = "<b>Klucz!</b> Teraz możesz otworzyć zamknięte drzwi."
@@ -254,6 +267,7 @@ def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
     if not kroki:
         return None
     return {"kroki": kroki, "postoje": postoje, "zycie": zycie, "zloto": zloto,
+            "pierwsza_runda": pierwsza_runda,
             "klucz": klucz, "mikstury": mikstury,
             "wygrana": kroki[-1]["tresc"] == "boss" and zycie > 0}
 
@@ -294,7 +308,8 @@ def dane_do_szablonu(system: str, dane: dict) -> dict:
     walka = next((k for k in wynik["kroki"] if k["tresc"].startswith("potwor")), None)
 
     return {"loch": loch, "kroki": wynik["kroki"], "postoje": postoje,
-            "objasnienia": {"stop": stop_na_ikonie, "przejscie": przejscie, "walka": walka},
+            "objasnienia": {"stop": stop_na_ikonie, "przejscie": przejscie, "walka": walka,
+                            "runda": wynik.get("pierwsza_runda")},
             "koniec": {"zycie": wynik["zycie"], "zloto": wynik["zloto"],
                        "wygrana": wynik["wygrana"], "mikstury": wynik["mikstury"]},
             "bohater": bohater_dla(system, dane), "seed_partii": seed}

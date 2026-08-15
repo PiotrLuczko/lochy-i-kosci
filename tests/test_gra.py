@@ -215,6 +215,31 @@ class TestGeneratorLochow(unittest.TestCase):
         self.assertEqual(len(odciski), 1,
                          f"generator daje różne mapy zależnie od PYTHONHASHSEED: {odciski}")
 
+    def test_przykladowa_rozgrywka_nie_ucina_tekstu(self):
+        """Wpisy w dzienniku muszą nieść pełne zdania z `data/*.json`.
+
+        Tekst zagadki był obcinany na sztywno po 70 znakach, przez co dziewięć z
+        jedenastu zagadek trafiało na arkusz urwanych w połowie słowa („…skrytka
+        z klejno…"). Inne wpisy mają i po 170 znaków i mieszczą się bez problemu.
+        """
+        import re
+        sys.path.insert(0, str(KORZEN / "build"))
+        import przyklad  # noqa: PLC0415
+        dane = wczytaj_wszystko()
+        for system in ("crawl", "rpg"):
+            wynik = przyklad.dane_do_szablonu(system, dane)
+            for krok in wynik["kroki"]:
+                czysty = re.sub(r"<[^>]+>", "", krok["opis"])
+                self.assertNotIn("…", czysty,
+                                 f"{system}: wpis dziennika urwany wielokropkiem: {czysty}")
+            # każdy tekst z danych, który trafił do dziennika, musi być kompletny
+            wszystkie = " ".join(re.sub(r"<[^>]+>", "", k["opis"]) for k in wynik["kroki"])
+            for z in dane["wydarzenia"]["zagadki"]:
+                poczatek = z["tresc"][:25]
+                if poczatek in wszystkie:
+                    self.assertIn(z["tresc"], wszystkie,
+                                  f"{system}: zagadka „{poczatek}…” trafiła do dziennika ucięta")
+
     def test_przykladowa_rozgrywka_nie_zalezy_od_pythonhashseed(self):
         """Arkusz „przykładowa rozgrywka" musi wychodzić identyczny przy każdym buildzie.
 

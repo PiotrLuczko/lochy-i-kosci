@@ -92,19 +92,50 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       </div>
 
       <div class="panel">
-        <h2>Jak czytać walkę</h2>
-        <p class="tiny" style="margin:0 0 1.5mm">
-          Zapis <b>7:2</b> to jedna runda: twój wynik (k6 + ATAK) do wyniku potwora (k6 + jego ATAK).
-          Wyższy zabiera przeciwnikowi 1 życie, remis nic nie robi.
+        <h2>Jak czytać dziennik</h2>
+        <p class="tiny" style="margin:0 0 1.2mm">
+          Każdy wiersz tabeli poniżej to <b>jedna tura</b>. Kolumny po kolei:
+        </p>
+        <p class="tiny" style="margin:0 0 1.2mm">
+          <b>Ruch</b> — ile wypadło na kostce i skąd dokąd poszedł bohater.
+          Zapis <b>B8→B7</b> wskazuje pola planszy obok: <b>litera</b> to kolumna,
+          <b>cyfra</b> to rząd.
+        </p>
+        <p class="tiny" style="margin:0 0 1.2mm">
+          <b>Co się stało</b> — wynik rzutu na tabelę. W walce zapis <b>7:2</b> to jedna
+          runda: twój wynik do wyniku potwora.
+        </p>
+        {# Sam zapis „5:6" nic nie mówi komuś, kto nie grał — rozpisujemy pierwszą
+           rundę tej partii na czynniki, z prawdziwymi liczbami z dziennika obok. #}
+        {% set r = przyklad.objasnienia.runda %}
+        {% if r %}
+        <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--potwor);
+                                 padding-left:2mm">
+          <b>Co znaczy „{{ r.zapis }}"?</b> To pierwsza runda walki z potworem
+          <b>{{ r.potwor }}</b> w dzienniku obok:
+          <br>• wyrzuciłeś na kostce <b>{{ r.kostka_ty }}</b> i dodałeś swój ATAK
+          <b>+{{ r.atak_ty }}</b> → masz <b>{{ r.wynik_ty }}</b>;
+          <br>• potwór wyrzucił <b>{{ r.kostka_potwor }}</b> i dodał swój ATAK
+          <b>+{{ r.atak_potwor }}</b> → ma <b>{{ r.wynik_potwor }}</b>;
+          <br>• {% if r.wynik_ty > r.wynik_potwor %}masz więcej, więc <b>potwór traci
+          1 życie</b>.{% elif r.wynik_potwor > r.wynik_ty %}potwór ma więcej, więc
+          <b>ty tracisz 1 życie</b> (chyba że masz OBRONĘ — wtedy anulujesz stratę).
+          {% else %}<b>remis</b> — nikt nikomu nic nie zabiera, rzucacie od nowa.{% endif %}
+          <br>Potem powtarzacie rundę, aż komuś skończy się życie. Kolejne pary liczb
+          w dzienniku to kolejne rundy tej samej walki.
+        </div>
+        {% endif %}
+        <p class="tiny" style="margin:0 0 1.2mm">
+          <b>Ż / zł</b> — ile życia i złota zostało bohaterowi po tej turze.
         </p>
         <p class="tiny" style="margin:0">
           {% set o = przyklad.objasnienia %}
-          {% if o.stop %}<b>Tura {{ o.stop.nr }}:</b> rzut k6={{ o.stop.rzut }}, a bohater przeszedł
-          z {{ o.stop.skad }} tylko do {{ o.stop.dokad }} — wejście na ikonę kończy ruch niezależnie
-          od tego, ile wypadło.{% endif %}
-          {% if o.przejscie %} <b>Tura {{ o.przejscie.nr }}:</b> k6={{ o.przejscie.rzut }} i przejazd
-          {{ o.przejscie.skad }}→{{ o.przejscie.dokad }} przez puste oraz już rozpatrzone komnaty —
-          te ruchu nie zatrzymują.{% endif %}
+          {% if o.stop %}<b>Przykład — tura {{ o.stop.nr }}:</b> na kostce {{ o.stop.rzut }},
+          a bohater przeszedł z {{ o.stop.skad }} tylko do {{ o.stop.dokad }} — wejście
+          na ikonę kończy ruch niezależnie od tego, ile wypadło.{% endif %}
+          {% if o.przejscie %} <b>Tura {{ o.przejscie.nr }}:</b> k6={{ o.przejscie.rzut }}
+          i przejazd {{ o.przejscie.skad }}→{{ o.przejscie.dokad }} przez puste oraz już
+          rozpatrzone komnaty — te ruchu nie zatrzymują.{% endif %}
         </p>
       </div>
 
