@@ -23,7 +23,7 @@
   ("klejnot",  "Klejnot — k6"),
   ("mikstura", "Mikstura — k6"),
   ("ognisko",  "Ognisko — odpocznij"),
-  ("kupiec",   "Kupiec — kup i sprzedaj"),
+  ("kupiec",   "Kupiec — cennik, k6 = towar dnia"),
   ("oltarz",   "Ołtarz — k6"),
   ("zagadka",  "Zagadka — 2k6"),
   ("pulapka",  "Pułapka — 2k6"),
@@ -122,7 +122,8 @@
         <h2>Jak się poruszać</h2>
         <ol class="ruch-lista">
           <li>Zacznij od komnaty oznaczonej <b>START</b> — tam, gdzie w murze jest wyłom.</li>
-          <li>Rzuć <b>k6</b> — tyle komnat możesz przejść.</li>
+          {# arkusze dziecięce nie używają notacji kostkowej — ich zasady mówią „rzuć kostką" #}
+          <li>Rzuć {% if dziecko %}<b>kostką</b>{% else %}<b>k6</b>{% endif %} — tyle komnat możesz przejść.</li>
           <li>Kierunek wybierasz sam: ↑ ↓ ← →, ale <b>tylko przez otwarte przejścia</b>.</li>
           <li>Zatrzymujesz się w komnacie, w której coś jest — rozpatrz ikonę.</li>
           <li>Rozpatrzoną komnatę odhacz: kółko w rogu (flamastrem po laminacie),
@@ -137,7 +138,7 @@
         <h2>Walka w skrócie</h2>
         {% if dziecko %}
         <ul class="ruch-lista" style="list-style:none; padding-left:0">
-          <li>Rzuć <b>k6</b>. <b>3 lub więcej</b> — trafiasz, potwór traci serce.</li>
+          <li>Rzuć <b>kostką</b>. <b>3 lub więcej</b> — trafiasz, potwór traci serce.</li>
           <li><b>1 lub 2</b> — to ty tracisz serce.</li>
           <li>Mały potwór <b>★</b> ma 1 serce, większy <b>★★</b> ma 2, boss ma 3.</li>
           <li>Serca i klejnoty liczysz na <b>Arkuszu wyprawy</b>.</li>
@@ -200,7 +201,7 @@
     <div class="boss-kolumny">
       <div class="boss-teksty">
         {% if dziecko %}
-          <p><b>Walka:</b> rzuć k6. <b>3 lub więcej</b> — zabierasz bossowi jedno serce.
+          <p><b>Walka:</b> rzuć kostką. <b>3 lub więcej</b> — zabierasz bossowi jedno serce.
              <b>1 lub 2</b> — ty tracisz jedno serce. Wygrywasz, gdy boss straci wszystkie serca.</p>
           <p><b>Gdy stracisz wszystkie serca:</b> wracasz do ostatniego ogniska z 2 sercami
              i próbujesz jeszcze raz. Nikt tu nie przegrywa na zawsze!</p>

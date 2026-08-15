@@ -154,7 +154,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
   <div class="kolumny kol2">
 
     <div class="panel accent-skarb">
-      <h2>Kupiec — k6 (co ma dziś na sprzedaż)</h2>
+      <h2>Kupiec — cennik</h2>
       <table class="roll">
         <tbody>
           {% for k in skarby.kupiec %}
@@ -162,7 +162,11 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
           {% endfor %}
         </tbody>
       </table>
-      <p class="tiny" style="margin:1.5mm 0 0">Kupiec skupuje twoje łupy za <b>połowę</b> wartości (zaokrąglij w górę).</p>
+      <p class="tiny" style="margin:1.5mm 0 0">
+        Kupujesz, <b>co chcesz i na co cię stać</b> — cennik jest stały. Rzuć <b>k6</b>:
+        ta jedna pozycja to <b>towar dnia</b> i dziś kosztuje <b>połowę</b> (zaokrąglij w górę).
+        Kupiec skupuje twoje łupy również za połowę wartości.
+      </p>
     </div>
 
     <div class="panel accent-leczenie">

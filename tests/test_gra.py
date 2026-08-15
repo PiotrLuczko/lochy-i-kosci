@@ -611,6 +611,71 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         self.assertIn("zycie_najtwardszego", self.szablony["arkusz_wyprawy.html.j2"],
                       "tor ran bossa jest wpisany na sztywno zamiast liczony z danych")
 
+    def test_tory_na_arkuszu_miesza_realne_wartosci(self):
+        """Każdy tor kratek musi pomieścić to, co gra faktycznie produkuje.
+
+        Ten błąd wracał trzy razy: tor many miał 6 kratek przy maksimum 9, tor rund
+        walki z bossem 10 przy realnych 15-20, a tor złota 20 przy średnim stanie
+        ponad 100. Wartość, której nie da się zapisać, unieważnia cały arkusz.
+        """
+        import re
+        tresc = self.szablony["arkusz_wyprawy.html.j2"]
+        tory = {}
+        for etykieta, wyrazenie in re.findall(
+                r'et-mini">([^<]+?)(?:\s*—[^<]*)?</div>\s*\{\{ m\.tor\(([^,]+),', tresc):
+            tory.setdefault(etykieta.strip(), []).append(wyrazenie.strip())
+
+        klasy = self.d["klasy"]
+        # maksymalne życie: baza + przyrost z czterech awansów
+        zycie_max = max(k["zycie_baza"] + 4 * k["awans_na_poziom"]["zycie"] for k in klasy["rpg"])
+        mana_max = max(k["atrybuty"]["umysl"] + sum(k.get("rozdanie_startowe", {}).get("umysl", 0)
+                                                    for _ in [0]) + 4 * k["awans_na_poziom"]["mana"]
+                       for k in klasy["rpg"] if k["awans_na_poziom"]["mana"])
+
+        def pojemnosci(etykieta):
+            """Wszystkie warianty toru o tej etykiecie — arkusz ma osobne dla dzieci."""
+            wyrazenia = tory.get(etykieta)
+            self.assertIsNotNone(wyrazenia, f"nie ma toru „{etykieta}” na arkuszu wyprawy")
+            out = []
+            for w in wyrazenia:
+                liczby = [int(x) for x in re.findall(r"\b(\d+)\b", w)]
+                if liczby:      # brak liczby = tor liczony z danych, pilnuje go inny test
+                    out.append(max(liczby))
+            return out
+
+        def pojemnosc(etykieta, minimum, opis):
+            dost = pojemnosci(etykieta)
+            if not dost:
+                return
+            self.assertGreaterEqual(
+                max(dost), minimum,
+                f"tor „{etykieta}” ma najwyżej {max(dost)} kratek, a {opis} sięga {minimum}")
+
+        pojemnosc("Życie", zycie_max, "maksymalne życie bohatera RPG")
+        pojemnosc("Mana / wiara", mana_max, "maksymalna mana")
+
+        # złoto nie może być torem — realne stany idą w setki
+        self.assertNotRegex(
+            tresc, r'et-mini">Złoto</div>\s*\{\{ m\.tor\(',
+            "złoto zapisane torem kratek — średni stan na koniec mapy przekracza 100")
+
+        # Liczba potworów i ognisk na najgęstszej mapie. Arkusz ma dwa warianty toru
+        # potworów — mniejszy dla dzieci, większy dla pozostałych — więc każdy system
+        # porównujemy z pojemnością, która mu przysługuje.
+        def najwiecej(systemy, co):
+            return max(
+                (sum(l.licznik().get(f"potwor{i}", 0) for i in (1, 2, 3)) if co == "potwory"
+                 else l.licznik().get(co, 0))
+                for s in systemy for l in dungeon.zbuduj_zestaw(s, self.d["kampanie"]))
+
+        dost = sorted(pojemnosci("Pokonane potwory"))
+        self.assertGreaterEqual(len(dost), 2, "arkusz stracił jeden z wariantów toru potworów")
+        self.assertGreaterEqual(dost[0], najwiecej(["dzieci"], "potwory"),
+                                "tor potworów dla dzieci za mały")
+        self.assertGreaterEqual(dost[-1], najwiecej(["crawl", "rpg"], "potwory"),
+                                "tor potworów dla crawla/RPG za mały")
+        pojemnosc("Wykorzystane ogniska", najwiecej(["crawl", "rpg"], "ognisko"), "liczba ognisk")
+
     def test_szablony_map_kieszonkowych_znaja_wszystkie_komnaty(self):
         """Mini-mapy w książeczce mają własny słownik ikon — też musi być kompletny.
 

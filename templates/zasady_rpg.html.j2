@@ -4,9 +4,12 @@
 {% set css_extra %}
 /* Obie strony zasad są wypełnione po brzegi — bez zwężenia odstępów dolny panel
    schodzi na stopkę (zajmuje 284-286 mm). */
-.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.8mm; align-content: start; }
-.panel { padding: 2.4mm 3mm; }
-.rule-list { font-size: 8.2pt; line-height: 1.4; }
+.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.2mm; align-content: start; }
+.panel { padding: 2mm 2.6mm; }
+.panel > h2 { font-size: 10pt; margin-bottom: 1.4mm; padding-bottom: 0.8mm; }
+.rule-list { font-size: 7.9pt; line-height: 1.32; }
+.rule-list li { margin-bottom: 0.9mm; }
+.lead { font-size: 8.4pt; line-height: 1.34; }
 .wzor {
   border: 1.6pt solid var(--line); border-radius: 1.5mm; background: #fff;
   padding: 2mm 3mm; text-align: center; font-size: 10pt; font-family: var(--f-title);
@@ -22,6 +25,20 @@
   {{ m.head("Pełna Wyprawa", "Zasady 1/2 — postać, ruch, walka · 1-4 graczy · 2×k6") }}
 
   <div class="kolumny" style="flex:1 1 auto">
+
+    {# Notacja kostkowa nie była nigdzie wyjaśniona, a pojawia się na arkuszach
+       kilkadziesiąt razy. Dla kogoś, kto nie grał w gry planszowe ani RPG, „2k6"
+       jest szyfrem — bez tego paska nie da się zacząć. #}
+    <div class="panel accent-magia" style="grid-column: span 2; padding:2mm 3mm">
+      <p class="tiny" style="margin:0; line-height:1.35">
+        <b>Nie grałeś nigdy w taką grę?</b> &nbsp;
+        <b>k6</b> to zwykła kostka z kropkami 1-6 — „rzuć k6" znaczy: rzuć nią raz. &nbsp;
+        <b>2k6</b> — rzuć dwa razy i <b>dodaj</b> wyniki (wyjdzie 2-12). &nbsp;
+        <b>„Rzuć k6 na tabelę mikstur"</b> — rzuć, a potem w tej tabeli znajdź wiersz
+        z twoją liczbą i zrób, co tam pisze. &nbsp;
+        <b>„+1 do rzutu"</b> — dodaj 1 do tego, co wypadło (wyrzuciłeś 4, liczy się 5).
+      </p>
+    </div>
 
     <div class="panel accent-leczenie" style="grid-column: span 2">
       <h2>W skrócie</h2>
@@ -132,7 +149,7 @@
         <li>Mikstury i zwoje: <b>3 sztuki na slot</b>. Złoto i klejnoty nie zajmują slotów.</li>
         <li>Przeciążenie (ponad 8) daje <b>−1 do wszystkich rzutów</b>, dopóki czegoś nie odłożysz.</li>
         <li><b>Racje</b> — przy ognisku bez racji odzyskujesz o 1 życie mniej.</li>
-        <li>Kupiec skupuje łupy za <b>połowę</b> wartości. Ceny zakupu — tabela kupca.</li>
+        <li><b>Kupiec</b> ma stały cennik — kupujesz, na co cię stać. Rzut k6 wskazuje <b>towar dnia</b> za pół ceny. Skupuje łupy za połowę wartości.</li>
       </ul>
     </div>
 

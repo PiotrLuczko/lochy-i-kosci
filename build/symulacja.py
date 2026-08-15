@@ -90,6 +90,7 @@ class Bohater:
     powtorki: int = 0         # anulowanie przegranej rundy (Wojownik)
     premia_pierwszej_rundy: int = 0
     premia_z_zaskoczenia: int = 0   # Cios w plecy — tylko po udanym rzucie 4+
+    kupione_trwale: set = field(default_factory=set)   # trwałe ulepszenia: raz na wyprawę
 
     def reset(self) -> None:
         """Nowa postać — początek wyprawy albo bohater po ostatecznej śmierci."""
@@ -105,6 +106,7 @@ class Bohater:
         self.mikstury = 0
         self.zwoje = 0
         self.sloty_zajete = self.sloty_zajete_start
+        self.kupione_trwale = set()
         self.reset_mapy()
 
     def reset_mapy(self) -> None:
@@ -549,8 +551,31 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
         elif tresc == "mikstura":
             b.doloz_mikstury()
         elif tresc == "kupiec":
-            if b.zloto >= 6 and b.mikstury < b.limit_mikstur:
-                b.zloto -= 6
+            # Kupiec ma stały cennik i sprzedaje wszystko, na co gracza stać; rzut k6
+            # wskazuje towar dnia — tę jedną pozycję za pół ceny. Modelujemy zakupy tak,
+            # jak zrobiłby je gracz: najpierw trwałe ulepszenia, potem mikstury.
+            towar_dnia = rng.randint(1, 6)
+            cennik = dane["skarby"]["kupiec"]
+
+            def cena(nr: int) -> int:
+                pelna = int(cennik[nr - 1]["cena"].split()[0])
+                return -(-pelna // 2) if nr == towar_dnia else pelna
+
+            # 6: Mistrzowski oręż (+1 ATAK na stałe), 5: Puklerz (+1 OBRONA na stałe).
+            # Kupiec ma po jednym na wyprawę — inaczej bogaty bohater kupuje je u każdego.
+            for nr, pole in ((6, "atak_akt"), (5, "obrona_akt")):
+                if nr in b.kupione_trwale:
+                    continue
+                if b.zloto >= cena(nr) and b.sloty_zajete < b.sloty:
+                    b.kupione_trwale.add(nr)
+                    b.zloto -= cena(nr)
+                    setattr(b, pole, getattr(b, pole) + 1)
+                    b.sloty_zajete += 1
+            # 2: Mikstura Leczenia — kupiec ma w zapasie 2 sztuki na wizytę
+            for _ in range(2):
+                if not (b.zloto >= cena(2) and b.mikstury < b.limit_mikstur):
+                    break
+                b.zloto -= cena(2)
                 b.doloz_mikstury()
         elif tresc == "ognisko":
             ogniska_uzyte.add(poz)

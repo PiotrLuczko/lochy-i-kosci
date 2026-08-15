@@ -70,6 +70,7 @@
 .sumy { display: flex; gap: 2.5mm; }
 .sumy .box { flex: 1 1 auto; }
 .sumy .kratka { height: 8mm; border: 1pt solid var(--ink-faint); border-radius: 1mm; background: #fff; }
+.kwota { height: 9mm; border: 1pt solid var(--line); border-radius: 1mm; background: #fff; }
 .wyprawa-karta .write-line { height: {{ 7.5 if dziecko else 5.2 }}mm; }
 .stopka-karty { font-size: 6pt; color: var(--ink-faint); line-height: 1.25; }
 {% endset %}
@@ -152,9 +153,12 @@
         {{ m.tor(10, none, "small k10") }}
       </div>
       {% endif %}
+      {# Złoto nie mieści się w torze kratek: średni stan na koniec mapy to ok. 100
+         (Szybki Loch) i ponad 200 (Pełna Wyprawa), a tor miał 20 pól. Zamiast niego
+         pole na bieżącą sumę — dopisujesz i poprawiasz w trakcie partii. #}
       <div>
-        <div class="et-mini">Złoto</div>
-        {{ m.tor(20, none, "small k10", 5) }}
+        <div class="et-mini">Złoto — bieżąca suma</div>
+        <div class="kwota"></div>
       </div>
       <div>
         <div class="et-mini">Pokonane potwory</div>
