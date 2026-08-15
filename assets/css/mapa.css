@@ -156,7 +156,7 @@
 
 /* tła komnat wg zawartości */
 .k-potwor1, .k-potwor2, .k-potwor3 { background: var(--potwor-bg); color: var(--potwor); }
-.k-boss     { background: #f3d9d5; color: var(--boss); }
+.k-boss     { background: var(--boss-bg); color: var(--boss); }
 .k-skarb, .k-zloto, .k-klejnot     { background: var(--skarb-bg); color: var(--skarb); }
 .k-mikstura { background: var(--leczenie-bg); color: var(--leczenie); }
 .k-ognisko  { background: var(--leczenie-bg); color: #b5561a; }
@@ -211,14 +211,13 @@
   flex: 1 1 62%;
   border: 2.2pt solid var(--boss);
   border-radius: 1.5mm;
-  background: #fdf3f1;
+  background: var(--boss-karta-bg);
   padding: 2.5mm 3mm;
   display: flex;
   flex-direction: column;
   gap: 1.6mm;
   min-height: 0;
 }
-:root[data-ink="low"] .boss-karta { background: #fff; }
 .boss-karta .naglowek {
   display: flex; align-items: center; gap: 2mm;
   border-bottom: 1pt solid var(--boss);

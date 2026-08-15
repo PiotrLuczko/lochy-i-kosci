@@ -626,6 +626,34 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
             self.assertIn(f'"{r}"', zine_j2,
                           f"szablon mini-mapy nie zna zawartości „{r}”")
 
+    def test_tryb_oszczedny_gasi_wszystkie_tla(self):
+        """`--ink low` ma zdejmować wypełnienia — żadne tło nie może być wpisane hexem.
+
+        Komnata bossa miała `background: #f3d9d5` wpisane na sztywno, więc jako jedyna
+        zostawała wypełniona na wszystkich 60 mapach mimo trybu oszczędnego. Tła
+        deklarujemy zmiennymi, bo tylko one mają nadpisanie w `:root[data-ink="low"]`.
+        """
+        import re
+        wzor = re.compile(r"background(?:-color)?:\s*(#[0-9a-fA-F]{3,6})")
+        biel = {"#fff", "#ffffff", "#FFF", "#FFFFFF"}
+        pliki = list((KORZEN / "assets" / "css").glob("*.css")) + \
+                list((KORZEN / "templates").glob("*.j2"))
+        for p in pliki:
+            tresc = p.read_text(encoding="utf-8")
+            for nr, linia in enumerate(tresc.splitlines(), 1):
+                if 'data-ink="low"' in linia:
+                    continue        # to właśnie nadpisania trybu oszczędnego
+                m = wzor.search(linia)
+                if m and m.group(1) not in biel:
+                    # dopuszczamy, jeśli tuż obok jest jawne nadpisanie dla trybu low
+                    selektor = linia.split("{")[0].strip().rstrip("{").strip()
+                    nadpisane = f'data-ink="low"] {selektor}' in tresc
+                    self.assertTrue(
+                        nadpisane,
+                        f"{p.name}:{nr}: tło {m.group(1)} wpisane hexem nie zgaśnie "
+                        f"w trybie --ink low — użyj zmiennej CSS",
+                    )
+
     def test_zdolnosci_bossow_nie_uzywaja_pojec_tylko_z_rpg(self):
         """Bossowie stoją na mapach wszystkich systemów — ich opisy muszą być wspólne.
 

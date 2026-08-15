@@ -30,6 +30,8 @@
   --woda:       #2b6ca3;
   --woda-bg:    #ddecf7;
   --boss:       #7a1220;
+  --boss-bg:    #f3d9d5;   /* komnata bossa na mapie */
+  --boss-karta-bg: #fdf3f1; /* karta bossa pod mapą */
 
   /* --- metryka strony --- */
   --safe:  10mm;   /* bezpieczny margines drukarki */
@@ -45,6 +47,9 @@
   --parch: #ffffff;   --parch-2: #ffffff;
   --potwor-bg: #ffffff;  --skarb-bg: #ffffff;  --magia-bg: #ffffff;
   --leczenie-bg: #ffffff; --pulapka-bg: #ffffff; --woda-bg: #ffffff;
+  /* komnata bossa i wiersz finału miały tło wpisane hexem, więc jako jedyne
+     zostawały wypełnione na wszystkich 60 mapach mimo trybu oszczędnego */
+  --boss-bg: #ffffff;  --boss-karta-bg: #ffffff;
 }
 
 * { box-sizing: border-box; }
