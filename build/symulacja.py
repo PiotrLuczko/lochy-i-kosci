@@ -237,6 +237,7 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
     if boss and "odpedzenie_zla" in b.czary and b.mana_akt > 0:
         b.mana_akt -= 1
         zycie_p -= 2
+        zadane += 2
 
     while zycie_p > 0 and b.zycie > 0 and rundy < 60:
         rundy += 1
@@ -266,18 +267,24 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
 
         # zasoby ofensywne — gracz wykłada je na trudniejszych przeciwników
         if zycie_p >= 3:
+            # Każde źródło obrażeń dopisuje się do `zadane`: to ono niesie rany bossa
+            # między twoimi podejściami. Gdy liczyły się tylko trafienia w zwarciu,
+            # boss „odzyskiwał" wszystko, co dostał czarem albo zwojem.
             if b.zwoje > 0:
                 b.zwoje -= 1
                 zycie_p -= 3
+                zadane += 3
                 continue
             if b.ciosy_magiczne > 0:
                 b.ciosy_magiczne -= 1
                 zycie_p -= 2
+                zadane += 2
                 continue
             # bić czarem umie tylko Mag (Ognista Strzała, 3 życia bez rzutu)
             if b.mana_akt > 0 and "ognista_strzala" in b.czary:
                 b.mana_akt -= 1
                 zycie_p -= 3
+                zadane += 3
                 continue
 
         if dwie_fazy and not faza_ii and zadane * 2 >= zycie_startowe:

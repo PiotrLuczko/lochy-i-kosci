@@ -57,9 +57,14 @@ preview:
 		base=$$(echo $$f | sed 's|out/||; s|/|-|g; s|\.pdf$$||'); \
 		pdftoppm -png -r 100 -f 1 -l 1 "$$f" "$(PODGLAD)/$$base"; \
 	done
-	@pdftoppm -png -r 100 -f 1  -l 1  out/crawl/a4/03-mapy.pdf $(PODGLAD)/mapa-wyprawa1
-	@pdftoppm -png -r 100 -f 6  -l 6  out/crawl/a4/03-mapy.pdf $(PODGLAD)/mapa-boss-finalowy
-	@pdftoppm -png -r 100 -f 13 -l 13 out/crawl/a4/03-mapy.pdf $(PODGLAD)/mapa-wyprawa3
+	@# nazwa pliku map zawiera numer arkusza, a ten się zmienia — szukamy po wzorcu,
+	@# bo zaszyte „03-mapy.pdf" przestało istnieć przy przenumerowaniu i cel się wywalał
+	@mapy=$$(ls out/crawl/a4/*-mapy.pdf 2>/dev/null | head -1); \
+	if [ -n "$$mapy" ]; then \
+		pdftoppm -png -r 100 -f 1  -l 1  "$$mapy" $(PODGLAD)/mapa-wyprawa1; \
+		pdftoppm -png -r 100 -f 6  -l 6  "$$mapy" $(PODGLAD)/mapa-boss-finalowy; \
+		pdftoppm -png -r 100 -f 13 -l 13 "$$mapy" $(PODGLAD)/mapa-wyprawa3; \
+	fi
 	@echo "Podglądy w $(PODGLAD)/"
 
 clean:

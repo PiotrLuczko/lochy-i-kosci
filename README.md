@@ -19,9 +19,9 @@ Wybierz system i wydrukuj jego komplet:
 
 | Folder | Dla kogo | Sesja | Stron |
 |---|---|---|---|
-| `out/dzieci/a4/` | dzieci, pierwsza gra tego typu | 10-15 min | 16 |
-| `out/crawl/a4/` | szybka gra na wieczór | 20-40 min | 40 |
-| `out/rpg/a4/` | pełne RPG z rozwojem postaci | 1-2 h | 44 |
+| `out/dzieci/a4/` | dzieci, pierwsza gra tego typu | 10-15 min | 17 |
+| `out/crawl/a4/` | szybka gra na wieczór | 20-40 min | 42 |
+| `out/rpg/a4/` | pełne RPG z rozwojem postaci | 1-2 h | 45 |
 
 W każdym folderze `KOMPLET-*.pdf` zawiera wszystko w jednym pliku; pierwsza strona to
 **spis treści z listą kontrolną wydruku** — ile czego wydrukować i w ilu kopiach.
@@ -86,7 +86,7 @@ make all
 ```
 
 Buduje **wszystko** do `out/`. Przed renderem sam odpala walidację (`make check`), więc
-nie zbudujesz kompletu z zepsutą mapą. Trwa kilka minut — Chrome renderuje 34 dokumenty.
+nie zbudujesz kompletu z zepsutą mapą. Trwa kilka minut — Chrome renderuje 37 dokumentów.
 
 Wynik:
 
@@ -128,7 +128,7 @@ Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
 make test
 ```
 
-**35 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
+**47 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
 i zgodność tabel z zasadami wydrukowanymi na arkuszach. Ta ostatnia grupa łapie rozjazd,
 którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
 zasady obok niej.

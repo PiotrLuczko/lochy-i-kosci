@@ -215,6 +215,35 @@ class TestGeneratorLochow(unittest.TestCase):
         self.assertEqual(len(odciski), 1,
                          f"generator daje różne mapy zależnie od PYTHONHASHSEED: {odciski}")
 
+    def test_przykladowa_rozgrywka_nie_zalezy_od_pythonhashseed(self):
+        """Arkusz „przykładowa rozgrywka" musi wychodzić identyczny przy każdym buildzie.
+
+        Ten sam problem, co w generatorze: BFS bota chodził po zbiorze `wyjscia` bez
+        sortowania, więc przy równie krótkich drogach wybierał raz jedną, raz drugą.
+        Arkusz raz pokazywał partię na 19 tur i 29 złota, raz na 22 tury i 33 złota —
+        a to wydruk, który ma opisywać jedną, konkretną partię.
+        """
+        skrypt = (
+            "import sys, json; sys.path.insert(0, %r)\n"
+            "import przyklad\n"
+            "dane = {n: json.load(open(%r %% n)) for n in "
+            "('potwory','skarby','wydarzenia','kampanie','klasy')}\n"
+            "for s in ('crawl', 'rpg'):\n"
+            "    loch, w, seed = przyklad.znajdz_przyklad(s, dane)\n"
+            "    print(s, seed, len(w['kroki']), w['zycie'], w['zloto'], w['wygrana'])\n"
+        ) % (str(KORZEN / "build"), str(DANE / "%s.json"))
+
+        import os
+        import subprocess
+        odciski = set()
+        for ziarno in ("0", "1", "2"):
+            srodowisko = dict(os.environ, PYTHONHASHSEED=ziarno)
+            wynik = subprocess.run([sys.executable, "-c", skrypt],
+                                   capture_output=True, text=True, env=srodowisko, check=True)
+            odciski.add(wynik.stdout.strip())
+        self.assertEqual(len(odciski), 1,
+                         f"przykład zmienia się zależnie od PYTHONHASHSEED: {odciski}")
+
     def test_rozne_seedy_daja_rozne_mapy(self):
         a = dungeon.generuj(seed=1)
         b = dungeon.generuj(seed=2)
@@ -596,6 +625,29 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         for r in rodzaje:
             self.assertIn(f'"{r}"', zine_j2,
                           f"szablon mini-mapy nie zna zawartości „{r}”")
+
+    def test_zdolnosci_bossow_nie_uzywaja_pojec_tylko_z_rpg(self):
+        """Bossowie stoją na mapach wszystkich systemów — ich opisy muszą być wspólne.
+
+        „Bonus broni", mana, wiara, PD i atrybuty istnieją wyłącznie w Pełnej Wyprawie.
+        Zdolność bossa, która się do nich odwołuje, jest nie do rozpatrzenia w Szybkim
+        Lochu i u dzieci — a te same tabele bossów drukujemy na wszystkich mapach.
+        """
+        import re
+        tylko_rpg = re.compile(
+            r"bonus\w*\s+broni|racj\w*|\bman[aęy]\b|\bwiar[aęy]\b|\bPD\b"
+            r"|atrybut\w*|\bSIŁA\b|\bZRĘCZNOŚĆ\b|\bUMYSŁ\b", re.IGNORECASE)
+        bossy = self.d["potwory"]["bossy"]
+        teksty = (bossy["zdolnosci"] + bossy["odpornosci"] + bossy["fazy_finalowe"]
+                  + [bossy["powrot_do_bossa"]])
+        for z in teksty:
+            self.assertIsNone(tylko_rpg.search(z),
+                              f"zdolność bossa odwołuje się do zasady spoza Szybkiego Lochu: {z}")
+        # w łupach dopuszczamy jawny dopisek „(w Pełnej Wyprawie)"
+        for z in bossy["lup"] + [bossy["lup_finalowy"]]:
+            if "Pełnej Wyprawie" in z:
+                continue
+            self.assertIsNone(tylko_rpg.search(z), f"łup bossa spoza Szybkiego Lochu: {z}")
 
     def test_tabele_nie_mowia_o_racjach_poza_pelna_wyprawa(self):
         """Racje to zasada wyłącznie Pełnej Wyprawy, a tabele są wspólne.

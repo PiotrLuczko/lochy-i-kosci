@@ -37,8 +37,12 @@ def bohater_dla(system: str, dane: dict) -> dict:
     if system != "rpg":
         return dict(BOHATER)
     k = next(k for k in dane["klasy"]["rpg"] if k["nazwa"] == "Wojownik")
-    # ten sam wzór, co na arkuszu: bonus broni + połowa atrybutu (w dół)
-    atak = k["bron_bonus"] + k["atrybuty"][k["atak_atrybut"]] // 2
+    # ten sam wzór i to samo rozdanie 2 punktów startowych, co w symulatorze —
+    # inaczej arkusz pokazywałby ATAK, którego nie da się uzyskać wg zasad
+    atr = dict(k["atrybuty"])
+    for nazwa, ile in k.get("rozdanie_startowe", {}).items():
+        atr[nazwa] += ile
+    atak = k["bron_bonus"] + atr[k["atak_atrybut"]] // 2
     return {"nazwa": BOHATER["nazwa"], "klasa": k["nazwa"],
             "zycie_max": k["zycie_baza"], "atak": atak, "obrona": k["obrona"]}
 
@@ -48,8 +52,12 @@ def pole(x: int, y: int) -> str:
 
 
 def _sasiedzi(loch, p):
+    # sorted(), bo `wyjscia` to zbiór stringów, a kolejność iteracji zbioru zależy
+    # od PYTHONHASHSEED. Bez tego BFS wybierał raz jedną, raz drugą równie krótką
+    # drogę i arkusz „przykładowa rozgrywka" wychodził inny przy każdym buildzie
+    # (19 tur i 29 złota albo 22 tury i 33 złota). Ten sam powód, co w dungeon.py.
     x, y = p
-    for kier in loch.k(x, y).wyjscia:
+    for kier in sorted(loch.k(x, y).wyjscia):
         dx, dy = DELTA[kier]
         nx, ny = x + dx, y + dy
         if 0 <= nx < loch.szer and 0 <= ny < loch.wys:
