@@ -213,6 +213,29 @@ def _rozstaw_rozproszone(kandydaci, dist_fn, ile):
     return wybrane
 
 
+def _rozstaw_ogniska(kandydaci, dist_fn, ile):
+    """Ogniska rozrzucone po planszy, ale pierwsze z nich blisko wejścia.
+
+    Ognisko jest punktem kontrolnym: dopóki bohater do żadnego nie dotrze, śmierć
+    kończy całą wyprawę. Zwykły farthest-point stawiał pierwsze ognisko *najdalej*
+    od wejścia, więc początek lochu był loterią — w Szybkim Lochu 20-42 % partii
+    kończyło się śmiercią przed pierwszym odpoczynkiem, i to ta loteria, a nie
+    projektowana trudność, decydowała o wyniku mapy. Jedno ognisko w bliższej
+    połowie planszy zdejmuje loterię, nie ruszając reszty rozkładu.
+    """
+    pula = list(kandydaci)
+    if not pula or ile <= 0:
+        return []
+    prog = max(dist_fn(p) for p in pula) * 0.5
+    blisko = [p for p in pula if dist_fn(p) <= prog]
+    if not blisko:
+        return _rozstaw_rozproszone(pula, dist_fn, ile)
+    # najdalsze z tych bliskich — żeby nie wypadło tuż obok wejścia
+    pierwsze = max(blisko, key=lambda p: (dist_fn(p), p))
+    pula.remove(pierwsze)
+    return [pierwsze] + _rozstaw_rozproszone(pula, dist_fn, ile - 1)
+
+
 def generuj(
     seed: int,
     szer: int = 7,
@@ -289,7 +312,7 @@ def generuj(
         if ile <= 0:
             continue
         if rodzaj == "ognisko":
-            wybor = _rozstaw_rozproszone(wolne, lambda p: dist.get(p, 0), ile)
+            wybor = _rozstaw_ogniska(wolne, lambda p: dist.get(p, 0), ile)
         elif rodzaj in ("skarb", "klejnot", "zloto"):
             # łupy chowamy w ślepych zaułkach — zbaczanie z trasy ma się opłacać,
             # ale rozrzucone po planszy, żeby nie zrobił się jeden róg pełen skrzyń

@@ -33,7 +33,8 @@
     <p class="lead" style="margin:0">
       Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
       Po wyborze rozdziel jeszcze <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maksimum 5 w jednym atrybucie).
-      <b>ATAK</b> = SIŁA + bonus broni; Łotrzyk może liczyć ZRĘCZNOŚĆ zamiast SIŁY.
+      <b>ATAK</b> = bonus broni + <b>połowa SIŁY</b> (w dół); Łotrzyk liczy ZRĘCZNOŚĆ zamiast SIŁY.
+      Przy statystykach startowych daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
     </p>
   </div>
 
@@ -115,17 +116,15 @@
 
     <div class="panel" style="grid-column: span 2">
       <h2>Zdolności bossów — z czym się mierzysz</h2>
-      <table class="roll">
-        <thead><tr><th>Nr mapy</th><th>Zdolność strażnika</th></tr></thead>
-        <tbody>
-          {% for z in potwory.bossy.zdolnosci %}
-          <tr><td class="d">{{ loop.index }}, {{ loop.index + 6 }}, {{ loop.index + 12 }}, {{ loop.index + 18 }}</td><td>{{ z }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="grid g2" style="gap:2mm 4mm">
+        {% for z in potwory.bossy.zdolnosci %}
+        <div class="tiny" style="line-height:1.3">• {{ z }}</div>
+        {% endfor %}
+      </div>
       <p class="tiny" style="margin:2mm 0 0">
-        Zdolność bossa jest też wypisana na każdej mapie — ta tabela przydaje się przy planowaniu,
-        gdy chcesz wiedzieć, co czeka dalej. <b>Władcy Wypraw</b> (mapy 6, 12, 18, 24) mają dodatkowo dwie fazy
+        Każdy strażnik ma jedną z tych zdolności — <b>wypisaną na jego mapie</b>, więc nie musisz
+        niczego wyszukiwać. Ta lista jest po to, żebyś wiedział, co potrafi się trafić.
+        <b>Władcy Wypraw</b> (mapy 6, 12, 18, 24) mają dodatkowo <b>dwie fazy</b>
         i odporność na jeden typ ataku.
       </p>
     </div>

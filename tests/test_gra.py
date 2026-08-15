@@ -97,11 +97,48 @@ class TestDane(unittest.TestCase):
         self.assertLess(sr("poziom1", "atak"), sr("poziom3", "atak"))
 
     def test_boss_finalowy_jest_najtrudniejszy(self):
-        """Finał wyprawy nie może być łatwiejszy niż strażnik piątej mapy."""
-        zw = self.d["potwory"]["bossy"]["zwykly"]
-        fin = self.d["potwory"]["bossy"]["finalowy"]
-        self.assertGreater(fin["zycie"], max(zw["zycie"][:5]))
-        self.assertGreaterEqual(fin["atak"], max(zw["atak"][:5]))
+        """Finał wyprawy nie może być łatwiejszy niż strażnik piątej mapy.
+
+        Drabinka musi też rosnąć na każdym kroku: mapa 5 i mapa 6 miały kiedyś
+        dokładnie tego samego bossa (9 życia, ATAK +3), a bohater rósł dalej —
+        przez co finał wychodził w symulacji ŁATWIEJSZY od przedostatniej mapy.
+        """
+        for system, staty in self.d["potwory"]["bossy"]["systemy"].items():
+            zw, fin = staty["zwykly"], staty["finalowy"]
+            if system == "dzieci":
+                # u dzieci każdy boss ma te same 3 serca i nie atakuje — celowo,
+                # bo cała trudność siedzi w rzucie k6 i niczym więcej
+                self.assertEqual({*zw["zycie"], fin["zycie"]}, {3}, system)
+                continue
+            self.assertGreater(fin["zycie"], max(zw["zycie"][:5]), system)
+            self.assertGreaterEqual(fin["atak"], max(zw["atak"][:5]), system)
+            for i in range(4):
+                self.assertLessEqual(zw["zycie"][i], zw["zycie"][i + 1],
+                                     f"{system}: życie bossa spada na mapie {i + 2}")
+                self.assertLessEqual(zw["atak"][i], zw["atak"][i + 1],
+                                     f"{system}: ATAK bossa spada na mapie {i + 2}")
+
+    def test_statystyki_bossow_sa_dopasowane_do_systemu(self):
+        """Boss musi być do pokonania bohaterem TEGO systemu, nie dowolnym.
+
+        Wspólny boss 9 życia / ATAK +3 dawał w Szybkim Lochu 29 % przejść i średnio
+        48 powrotów do ogniska na mapę: bohater z ATAK 2 potrzebował ~32 rund, a ginął
+        po ~14. Sprawdzamy, że najtwardszy boss każdego systemu przegrywa wyścig
+        na rundy z typowym bohaterem tego systemu.
+        """
+        # Bohater tak, jak faktycznie staje przed finałem: po pięciu mapach zbierania
+        # (zmierzone symulacją wyprawy — crawl ~ATAK 3, RPG ~ATAK 5 z bonusów ze skrzyń).
+        typowy = {"crawl": (3, 7, 2), "rpg": (5, 15, 3)}   # ATAK, ŻYCIE, OBRONA
+        for system, (atak_b, zycie_b, obrona_b) in typowy.items():
+            staty = self.d["potwory"]["bossy"]["systemy"][system]
+            fin = staty["finalowy"]
+            wygrana = sum(1 for x in range(1, 7) for y in range(1, 7) if x + atak_b > y + fin["atak"]) / 36
+            strata = sum(1 for x in range(1, 7) for y in range(1, 7) if y + fin["atak"] > x + atak_b) / 36
+            rund_na_bossa = fin["zycie"] / wygrana if wygrana else 1e9
+            rund_do_smierci = (zycie_b + obrona_b) / strata if strata else 1e9
+            self.assertLess(rund_na_bossa, rund_do_smierci * 2.5,
+                            f"{system}: boss finałowy {fin['zycie']}/+{fin['atak']} wymaga "
+                            f"~{rund_na_bossa:.0f} rund, a bohater ginie po ~{rund_do_smierci:.0f}")
 
     def test_kampanie_maja_komplet_map(self):
         k = self.d["kampanie"]
@@ -265,15 +302,45 @@ class TestBalans(unittest.TestCase):
                 self.assertGreater(p, 5.0, f"[{system}] mapa {loch.numer} „{loch.nazwa}”: tylko {p:.1f} % zwycięstw")
 
     def test_trudnosc_faktycznie_rosnie(self):
-        """Ostatnia mapa wyprawy musi być wyraźnie trudniejsza od pierwszej."""
+        """Finał wyprawy musi kosztować wyraźnie więcej niż jej początek.
+
+        Mierzymy koszt, nie odsetek zwycięstw. Symulator prowadzi jedną postać przez
+        całą wyprawę — tak, jak każą zasady („postać przechodzi przez całą wyprawę,
+        rośnie w siłę, ale i loch robi się trudniejszy"). Bohater wchodzi więc na mapę 6
+        z dorobkiem pięciu map, a na mapę 1 zupełnie goły, i sam odsetek zwycięstw
+        porównuje wtedy dwie różne postacie, a nie dwie mapy. Rosnąć ma wysiłek:
+        liczba walk, rund i powrotów do ogniska.
+        """
         for system in ("crawl", "rpg"):
             lochy, na_mape, _ = self.wyniki[system]
             pierwsze = [w for l in lochy if l.trudnosc == 1 for w in na_mape[l.numer]]
             ostatnie = [w for l in lochy if l.trudnosc == 6 for w in na_mape[l.numer]]
+            for pole, nazwa in (("walki", "walk"), ("smierci", "powrotów do ogniska")):
+                s1 = symulacja.sredn(pierwsze, pole)
+                s6 = symulacja.sredn(ostatnie, pole)
+                self.assertGreater(s6, s1 * 1.15,
+                                   f"{system}: mapa 6 wymaga {s6:.1f} {nazwa} wobec {s1:.1f} "
+                                   f"na mapie 1 — finał nie jest trudniejszy")
+            # i nie może być odwrotnie: finał ma być najrzadziej wygrywaną mapą wyprawy
             p1 = symulacja.proc(pierwsze, "wygrana")
             p6 = symulacja.proc(ostatnie, "wygrana")
-            self.assertGreater(p1 - p6, 15.0,
-                               f"{system}: mapa 1 {p1:.1f} % vs mapa 6 {p6:.1f} % — za płaska krzywa")
+            self.assertLess(p6, p1 + 2.0,
+                            f"{system}: mapa 6 ({p6:.1f} %) wychodzi łatwiej niż mapa 1 ({p1:.1f} %)")
+
+    def test_finalowy_boss_nie_jest_do_zamielenia(self):
+        """Finał ma być walką, nie maratonem powrotów do ogniska.
+
+        Przy bossie, który leczył się do pełna po każdej twojej śmierci, mapa 6
+        Szybkiego Lochu wymagała średnio 48 powrotów — bohater wracał z połową życia
+        na przeciwnika z pełnym i przegrywał w kółko. Zasada „rany bossa zostają"
+        (odzyskuje tylko 2 życia) sprowadziła to do kilku podejść.
+        """
+        for system in ("crawl", "rpg"):
+            lochy, na_mape, _ = self.wyniki[system]
+            ostatnie = [w for l in lochy if l.trudnosc == 6 for w in na_mape[l.numer]]
+            powroty = symulacja.sredn(ostatnie, "smierci")
+            self.assertLess(powroty, 15.0,
+                            f"{system}: finał wymaga średnio {powroty:.1f} powrotów do ogniska")
 
     def test_zadna_klasa_nie_jest_bezuzyteczna(self):
         for system in self.PROGI:
@@ -346,7 +413,7 @@ class TestWalkiSaDoWygrania(unittest.TestCase):
         Liczymy więc bohatera z realnym dorobkiem: +2 ATAK i +1 OBRONA ze skrzyń.
         Świeży Wojownik ma przeciw niemu ok. 4 % i tak ma być — finał wymaga przygotowania.
         """
-        fin = self.potwory["bossy"]["finalowy"]
+        fin = self.potwory["bossy"]["systemy"]["crawl"]["finalowy"]
         self.G_ATAK, self.G_OBRONA = 4, 2
         s = self.szansa(fin["zycie"], fin["atak"])
         self.G_ATAK, self.G_OBRONA = 2, 1
@@ -413,12 +480,117 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
                         for p in (KORZEN / "templates").glob("*.j2")}
 
     def test_wzor_ataku_rpg_zgadza_sie_z_arkuszami(self):
+        """Arkusze muszą opisywać wzór, którym naprawdę liczy się ATAK.
+
+        Kiedyś trzy arkusze drukowały „ATAK = SIŁA + bonus broni", a dane i symulator
+        liczyły „bonus broni + połowa atrybutu". Dla Wojownika to różnica 3 kontra 5,
+        czyli 58 % zamiast 83 % szans na wygranie rundy — cały strojony balans RPG
+        rozjeżdżał się względem tego, co gracz ma na papierze. Test grepował wtedy
+        samą frazę „bonus broni", więc tego nie widział.
+        """
         for k in self.d["klasy"]["rpg"]:
             self.assertIn("bron_bonus", k, f"{k['nazwa']}: brak bonusu broni")
             self.assertIn(k["atak_atrybut"], k["atrybuty"])
-        tresc = self.szablony["zasady_rpg.html.j2"]
-        self.assertIn("bonus broni", tresc,
-                      "arkusz zasad RPG nie opisuje aktualnego wzoru na ATAK")
+
+        # arkusze muszą mówić o połowie atrybutu, a nie o samym atrybucie
+        for nazwa in ("zasady_rpg.html.j2", "klasy_czary.html.j2", "zine_rpg.html.j2"):
+            tresc = self.szablony[nazwa].replace("\n", " ")
+            self.assertIn("połowa SIŁY", tresc,
+                          f"{nazwa}: opis ATAK-u nie mówi o połowie atrybutu")
+            self.assertNotRegex(
+                tresc, r"ATAK</b>\s*=\s*SIŁA",
+                f"{nazwa}: został stary wzór „ATAK = SIŁA + broń”",
+            )
+
+        # i sam wzór z danych musi się zgadzać z tym, co liczy symulator.
+        # Symulator rozdaje 2 punkty startowe, bo zasady tego wymagają i bohater
+        # bez nich nie istnieje — dlatego liczymy ATAK po rozdaniu.
+        for b, k in zip(symulacja.bohaterowie("rpg", self.d["klasy"]), self.d["klasy"]["rpg"]):
+            atr = dict(k["atrybuty"])
+            rozdane = k.get("rozdanie_startowe", {})
+            self.assertEqual(sum(rozdane.values()), 2, f"{k['nazwa']}: rozdanie ≠ 2 punkty")
+            for nazwa, ile in rozdane.items():
+                atr[nazwa] += ile
+                self.assertLessEqual(atr[nazwa], 5, f"{k['nazwa']}: {nazwa} ponad limit 5")
+            oczek = k["bron_bonus"] + atr[k["atak_atrybut"]] // 2
+            self.assertEqual(b.atak, oczek, f"{k['nazwa']}: symulator liczy ATAK inaczej")
+
+    def test_limit_slotow_zgadza_sie_z_arkuszami(self):
+        """Liczba slotów z danych musi być tą samą, którą drukują zasady.
+
+        Limit slotów był wcześniej tylko na papierze — symulator go nie znał i bohater
+        dochodził do finału z 28 miksturami, przez co żaden boss nie stanowił zagrożenia
+        (98 % przejść w Pełnej Wyprawie).
+        """
+        oczek = {"crawl": (3, "zasady_crawl.html.j2", "3 SLOTY"),
+                 "rpg": (8, "zasady_rpg.html.j2", "8 slotów")}
+        for grupa, (ile, szablon, fraza) in oczek.items():
+            for k in self.d["klasy"][grupa]:
+                self.assertEqual(k["sloty"], ile, f"{grupa}/{k['nazwa']}: inna liczba slotów")
+                self.assertLess(k["sloty_na_start"], k["sloty"],
+                                f"{grupa}/{k['nazwa']}: sam ekwipunek startowy zapycha plecak")
+            self.assertIn(fraza, self.szablony[szablon],
+                          f"{szablon} nie drukuje limitu {ile} slotów")
+
+    def test_bossowie_jednej_wyprawy_nie_powtarzaja_zdolnosci(self):
+        """Zdolność i łup bierze się z seeda mapy, nie z jej numeru w wyprawie.
+
+        Przy indeksie „(numer mapy − 1) % 6" wszyscy czterej Władcy Wypraw mieli
+        identyczną zdolność i identyczny łup, a bossowie pierwszych map też.
+        """
+        bossy = self.d["potwory"]["bossy"]
+        for pole in ("zdolnosci", "lup"):
+            self.assertGreaterEqual(len(bossy[pole]), 12,
+                                    f"za mało pozycji {pole} — 24 bossów będzie się powtarzać")
+        for system in ("crawl", "rpg"):
+            lochy = dungeon.zbuduj_zestaw(system, self.d["kampanie"])
+            finalowe = [l for l in lochy if l.finalowy]
+            mix = lambda s: (s // 11 + s) % len(bossy["zdolnosci"])  # noqa: E731
+            indeksy = {mix(l.seed) for l in finalowe}
+            self.assertEqual(len(indeksy), len(finalowe),
+                             f"{system}: Władcy Wypraw powtarzają zdolności {sorted(indeksy)}")
+            for mapy in (lochy[i:i + 6] for i in range(0, len(lochy), 6)):
+                uzyte = [mix(l.seed) for l in mapy]
+                self.assertEqual(len(set(uzyte)), len(uzyte),
+                                 f"{system}: zdolność powtarza się w jednej wyprawie")
+
+    def test_tor_ran_bossa_miesci_najtwardszego(self):
+        """Arkusz wyprawy musi mieć dość kratek na życie najtwardszego bossa."""
+        self.assertIn("zycie_najtwardszego", self.szablony["arkusz_wyprawy.html.j2"],
+                      "tor ran bossa jest wpisany na sztywno zamiast liczony z danych")
+
+    def test_szablony_map_kieszonkowych_znaja_wszystkie_komnaty(self):
+        """Mini-mapy w książeczce mają własny słownik ikon — też musi być kompletny.
+
+        `IKONY[k.tresc]` przy StrictUndefined wywala cały build, a `_kwoty(kieszonkowy=True)`
+        generuje inny zestaw komnat niż mapy A4, których pilnuje test obok.
+        """
+        rodzaje = set()
+        for system in ("dzieci", "crawl", "rpg"):
+            for loch in dungeon.zbuduj_kieszonkowe(system, self.d["kampanie"]):
+                rodzaje |= {k.tresc for k in loch.wszystkie()}
+        zine_j2 = self.szablony["zine_gra.html.j2"]
+        for r in rodzaje:
+            self.assertIn(f'"{r}"', zine_j2,
+                          f"szablon mini-mapy nie zna zawartości „{r}”")
+
+    def test_tabele_nie_mowia_o_racjach_poza_pelna_wyprawa(self):
+        """Racje to zasada wyłącznie Pełnej Wyprawy, a tabele są wspólne.
+
+        Kupiec sprzedawał racje, ognisko je znajdowało, a wejście do lochu je zabierało —
+        wszystko to drukowało się także w Szybkim Lochu, który nie ma toru racji.
+        """
+        wspolne = [
+            *self.d["skarby"]["kupiec"],
+            *[w for w in self.d["wydarzenia"]["ognisko"] if "d" in w],
+            *self.d["wydarzenia"]["wejscie_lochu"],
+        ]
+        for w in wspolne:
+            tekst = " ".join(str(v) for v in w.values())
+            if "Pełnej Wyprawie" in tekst:      # jawny dopisek „tylko w RPG" jest OK
+                continue
+            self.assertNotRegex(tekst, r"[Rr]acj",
+                                f"tabela wspólna dla wszystkich systemów mówi o racjach: {tekst}")
 
     def test_testy_atrybutow_uzywaja_jednej_notacji(self):
         """W tabelach próg to liczba dla rzutu k6 + atrybut, nie 'atrybut ≥ N'."""

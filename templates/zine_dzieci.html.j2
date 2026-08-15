@@ -26,8 +26,8 @@
        To ściana!</p>
     <p><b>3.</b> Zobacz obrazek w polu i zrób, co mówi.</p>
     <p><b>4.</b> Zamaluj kółeczko w rogu.</p>
-    <p style="margin-top:auto"><b>Zaczynasz z 5 sercami.</b></p>
-    <div class="serca-mini">{% for i in range(5) %}<span></span>{% endfor %}</div>
+    <p style="margin-top:auto"><b>Ile masz serc?</b> Tyle, co twój bohater:<br>
+       {% for b in klasy.dzieci %}{{ b.nazwa }} <b>{{ b.serca }}</b>{{ "" if loop.last else " · " }}{% endfor %}</p>
   {% endcall %}
 
   {% call z.strona(3, "Potwory") %}
@@ -37,7 +37,8 @@
        <b style="font-size:11pt">3 4 5 6</b><br>wygrywasz!</p>
     <p style="text-align:center;border:1.2pt solid var(--ink-faint);border-radius:1.5mm;padding:2mm;margin-top:1.5mm">
        <b style="font-size:11pt">1 2</b><br>tracisz jedno serce<br>i rzucasz jeszcze raz</p>
-    <p style="margin-top:auto">Pokonany potwór już nie wraca.</p>
+    <p style="margin-top:auto"><b>Większy potwór ★★</b> ma <b>2 serca</b> — rzucasz tak samo,
+       ale musisz trafić dwa razy. Pokonany potwór już nie wraca.</p>
   {% endcall %}
 
   {% call z.strona(4, "Boss!") %}
@@ -80,20 +81,21 @@
   {% call z.strona(8, "Moja karta") %}
     <h3>Jak mam na imię</h3>
     <div style="border-bottom:1pt solid var(--ink-faint);height:6mm"></div>
-    <h3>Moje serca</h3>
+    <h3>Moje serca <span style="font-weight:normal;font-size:6pt">(4 albo 5 — zamaluj zbędne)</span></h3>
     <div class="serca-mini" style="justify-content:flex-start">
-      {% for i in range(5) %}<span></span>{% endfor %}
+      {% for i in range(klasy.dzieci | map(attribute="serca") | max) %}<span></span>{% endfor %}
     </div>
     <h3>Moje klejnoty</h3>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm">
-      {% for i in range(18) %}
+      {% for i in range(24) %}
       <span style="aspect-ratio:1;border:1pt solid var(--skarb);border-radius:0.8mm"></span>
       {% endfor %}
     </div>
-    <h3>Pokonane bossy</h3>
-    <div style="display:flex;gap:1.5mm">
-      {% for i in range(5) %}
-      <span style="width:6mm;height:6mm;border:1.2pt solid var(--boss);border-radius:1mm"></span>
+    {% set ile_map = dane.kampanie.dzieci.wyprawy | map(attribute="mapy") | map("length") | sum %}
+    <h3>Pokonane bossy ({{ ile_map }})</h3>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm">
+      {% for i in range(ile_map) %}
+      <span style="aspect-ratio:1;border:1.2pt solid var(--boss);border-radius:1mm"></span>
       {% endfor %}
     </div>
   {% endcall %}

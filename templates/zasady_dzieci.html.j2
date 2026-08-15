@@ -35,7 +35,9 @@
   <div class="panel accent-leczenie" style="margin-bottom:4mm">
     <p class="lead" style="margin:0; font-size:11pt; text-align:center">
       Jesteś bohaterem! Wejdź do lochu, zbierz klejnoty, znajdź <b>klucz</b>,
-      otwórz <b>drzwi</b> i pokonaj <b>bossa</b>. Zaczynasz z <b>5 sercami</b>.
+      otwórz <b>drzwi</b> i pokonaj <b>bossa</b>.
+      Serc masz tyle, ile ma <b>twój bohater z karty</b>:
+      {% for b in klasy.dzieci %}{{ b.nazwa }} <b>{{ b.serca }}</b>{{ "" if loop.last else " · " }}{% endfor %}.
     </p>
   </div>
 
@@ -63,8 +65,14 @@
 
       <div class="wiersz-ikona i-potwor">
         <svg viewBox="0 0 64 64"><use href="#ik-potwor1"/></svg>
-        <div class="opis"><b>Potwór</b>Rzuć kostką. <b>3, 4, 5 lub 6</b> — wygrywasz!
+        <div class="opis"><b>Mały potwór ★</b>Rzuć kostką. <b>3, 4, 5 lub 6</b> — wygrywasz!
         <b>1 lub 2</b> — tracisz jedno serce i próbujesz jeszcze raz.</div>
+      </div>
+
+      <div class="wiersz-ikona i-potwor">
+        <svg viewBox="0 0 64 64"><use href="#ik-potwor2"/></svg>
+        <div class="opis"><b>Większy potwór ★★</b>Ma <b>2 serca</b>. Rzucasz tak samo:
+        <b>3-6</b> zabierasz mu jedno serce, <b>1-2</b> tracisz swoje. Wygrywasz, gdy straci oba.</div>
       </div>
 
       <div class="wiersz-ikona i-boss">

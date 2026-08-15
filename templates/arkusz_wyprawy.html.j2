@@ -17,7 +17,8 @@
 .wyprawa-karta {
   border: 2pt solid var(--line); border-radius: 2mm; padding: 3.5mm;
   display: flex; flex-direction: column; gap: 2.5mm; background: var(--parch);
-  height: {{ 117 if system == "dzieci" else 118 }}mm;
+  /* Dwie karty muszą się zmieścić nad stopką, która siedzi 10 mm od dołu. */
+  height: {{ 115 if system == "dzieci" else 116 }}mm;
 }
 .wyprawa-karta .naglowek {
   display: flex; align-items: baseline; gap: 3mm;
@@ -46,19 +47,22 @@
   grid-template-columns: repeat({{ szer }}, {{ kom }}mm);
   grid-auto-rows: {{ kom }}mm;
   outline: 1.6pt solid var(--line);
+  outline-offset: -1.6pt;   /* obrys do środka — poza pudełkiem wychodzi za margines */
   background: #fff;
 }
 .lustro .p { border: 0.5pt solid var(--ink-faint); }
 
-/* dwie kolumny po pięć rund — pięć w rzędzie nie mieści się w wąskiej kolumnie */
-.walka-rundy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2mm 3mm; }
-.walka-rundy .runda { display: flex; align-items: center; gap: 0.7mm; }
+/* Cztery kolumny po pięć rund. Dwie kolumny mieściły tylko dziesięć rund, a walka
+   z bossem finałowym (9 życia) trwa realnie 15-20 rund i kończyła się poza kartką.
+   Czterema kolumnami dwadzieścia rund zajmuje tyle samo wysokości, co wcześniej dziesięć. */
+.walka-rundy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm 1.6mm; }
+.walka-rundy .runda { display: flex; align-items: center; gap: 0.5mm; }
 .walka-rundy .nr {
-  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
-  width: 3.4mm; text-align: right;
+  font-size: 5pt; font-family: var(--f-mono); color: var(--ink-faint);
+  width: 3mm; text-align: right;
 }
 .walka-rundy .pole {
-  width: 5.5mm; height: 5.5mm;
+  width: 4.4mm; height: 4.4mm;
   border: 0.9pt solid var(--ink-faint); border-radius: 0.8mm; background: #fff;
 }
 .walka-rundy .vs { font-size: 6pt; color: var(--ink-faint); }
@@ -109,9 +113,11 @@
        inaczej tory wychodzą na sąsiednią kolumnę #}
     <div class="kol" style="flex:0 0 52mm">
       {% if dziecko %}
+      {# tor na maksimum z klas — Zwiadowca i Czarodziejka mają 4, więc skreślają ostatnie #}
       <div>
-        <div class="et-mini">Moje serca</div>
-        {{ m.tor(5, "serce", "k5") }}
+        <div class="et-mini">Moje serca — {{ klasy.dzieci | map(attribute="serca") | min }} albo
+          {{ klasy.dzieci | map(attribute="serca") | max }}</div>
+        {{ m.tor(klasy.dzieci | map(attribute="serca") | max, "serce", "k5") }}
       </div>
       <div>
         <div class="et-mini">Zebrane klejnoty</div>
@@ -133,15 +139,17 @@
         {{ m.tor(20 if system == "rpg" else 10, "serce", "small k10") }}
       </div>
       {% if system == "rpg" %}
-      <div style="display:flex; gap:3mm">
-        <div>
-          <div class="et-mini">Mana / wiara</div>
-          {{ m.tor(6, none, "small") }}
-        </div>
-        <div>
-          <div class="et-mini">Racje</div>
-          {{ m.tor(8, none, "small") }}
-        </div>
+      {# Mag/Kapłan startują z many = UMYSŁ (do 5) i dostają +1 na każdym z czterech
+         awansów — na 5 poziomie to 9 punktów, więc tor ma dziesięć kratek.
+         Mana i racje muszą stać jedna pod drugą: dwa tory k10 obok siebie nie mieszczą
+         się w 52 mm i racje zawijały się w pionową kolumnę na sąsiednią sekcję. #}
+      <div>
+        <div class="et-mini">Mana / wiara</div>
+        {{ m.tor(10, none, "small k10") }}
+      </div>
+      <div>
+        <div class="et-mini">Racje</div>
+        {{ m.tor(10, none, "small k10") }}
       </div>
       {% endif %}
       <div>
@@ -161,21 +169,26 @@
 
     {# --- kolumna 3: walka z bossem i łup --- #}
     <div class="kol" style="flex:1 1 auto">
+      {# Tor liczony z danych, a nie wpisany na sztywno — inaczej po każdym
+         przestrojeniu bossów kratek brakuje i rany nie mają gdzie się zmieścić. #}
+      {% set st = potwory.bossy.systemy[system] %}
+      {% set zycie_najtwardszego = [st.finalowy.zycie, st.zwykly.zycie | max] | max %}
       {% if dziecko %}
       <div>
         <div class="et-mini" style="color:var(--boss)">Serca bossa — skreślaj, gdy trafisz</div>
-        {{ m.tor(3, "boss", "") }}
+        {{ m.tor(zycie_najtwardszego, "boss", "") }}
       </div>
       {% else %}
       <div>
-        {# najtwardszy boss w zestawie ma 9 życia — tor musi je pomieścić #}
         <div class="et-mini" style="color:var(--boss)">Życie bossa — skreślaj rany</div>
-        {{ m.tor(9, "boss", "small") }}
+        {{ m.tor(zycie_najtwardszego, "boss", "small k10") }}
       </div>
       <div>
         <div class="et-mini" style="color:var(--boss)">Walka z bossem — rzuty (ty : boss)</div>
+        {# Boss finałowy ma 9 życia, a przy ~58 % szans na trafienie walka trwa
+           realnie 15-20 rund — na dziesięciu kratkach kończyła się w połowie. #}
         <div class="walka-rundy">
-          {% for r in range(1, 11) %}
+          {% for r in range(1, 21) %}
           <div class="runda">
             <span class="nr">{{ r }}</span><span class="pole"></span>
             <span class="vs">:</span><span class="pole"></span>

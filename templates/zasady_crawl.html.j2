@@ -1,6 +1,14 @@
 {% extends "base.html.j2" %}
 {% import "_makra.html.j2" as m %}
 
+{% set css_extra %}
+/* Wszystkie zasady Szybkiego Lochu mieszczą się na jednej stronie i sięgają
+   niemal do stopki — bez zwężenia odstępów dolny panel przecinał napis „Arkusz 01”. */
+.page > .grid { gap: 2.6mm; }
+.panel { padding: 2.4mm 3mm; }
+.rule-list { line-height: 1.38; }
+{% endset %}
+
 {% block content %}
 <div class="page">
   {{ m.head("Szybki Loch", "Zasady na jednej stronie · 1-4 graczy · k6") }}
@@ -86,16 +94,17 @@
         <li><b>Kupiec</b> — rzuć k6, żeby zobaczyć, co ma na sprzedaż. Skupuje twoje łupy za <b>połowę</b> wartości.</li>
         <li><b>Zamknięte drzwi</b> — przechodzisz tylko z <b>kluczem</b> albo wytrychem. Bez tego zawracasz.</li>
         <li><b>Klucz</b> zawsze leży po tej samej stronie drzwi co wejście — da się go znaleźć.</li>
+        <li><b>Rany bossa zostają</b> — wracając, odzyskuje tylko 2 życia.</li>
       </ul>
     </div>
 
-    <div class="panel" style="grid-column: span 2">
+    <div class="panel" style="grid-column: span 2; padding-bottom:2mm">
       <h2>Warianty</h2>
-      <div class="grid g3" style="gap:3mm">
+      <div class="grid g3" style="gap:3mm; font-size:6.6pt; line-height:1.28">
         <div>
           <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">2-4 GRACZY</h3>
-          <p class="tiny">Każdy ma pionek i kartę, ruszacie się po kolei. Złoto wspólne, ekwipunek osobny.
-          Razem w komnacie: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
+          <p class="tiny">Każdy ma pionek i kartę, ruszacie się po kolei. Złoto wspólne,
+          ekwipunek osobny. Razem: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
         </div>
         <div>
           <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">CZYSTY LOS</h3>
@@ -104,8 +113,8 @@
         </div>
         <div>
           <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">TRYB HARDCORE</h3>
-          <p class="tiny">Bez powrotu do ogniska: utrata życia kończy wyprawę. Za to każdy boss daje
-          +1 ATAK na stałe. Dla tych, którzy przeszli wszystkie 24 mapy.</p>
+          <p class="tiny">Bez powrotu do ogniska: utrata życia kończy wyprawę. Za to każdy boss
+          daje +1 ATAK na stałe.</p>
         </div>
       </div>
     </div>

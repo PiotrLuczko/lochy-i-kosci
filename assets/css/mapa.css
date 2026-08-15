@@ -70,7 +70,11 @@
 .siatka {
   display: grid;
   background: var(--tlo);
+  /* outline-offset ujemny, bo outline rysuje się NA ZEWNĄTRZ pudełka i nie wchodzi
+     do układu: bez tego gruby obrys siatki wychodził 3 pt (1,06 mm) poza 10-milimetrowy
+     margines strony i mapy schodziły do 8,9 mm od krawędzi kartki. */
   outline: 3pt solid var(--line);
+  outline-offset: -3pt;
 }
 
 /* Wyłom w zewnętrznym murze naprzeciw komnaty startowej — biały pasek przykrywa

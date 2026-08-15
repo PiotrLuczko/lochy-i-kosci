@@ -5,7 +5,8 @@
 {{ css_mapa }}
 .przyklad-gora { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 4mm; }
 .p-siatka { display: grid; grid-template-columns: repeat(6, 14mm); grid-auto-rows: 14mm;
-  outline: 2.5pt solid var(--line); background: var(--tlo); flex: 0 0 auto; }
+  outline: 2.5pt solid var(--line); outline-offset: -2.5pt;
+  background: var(--tlo); flex: 0 0 auto; }
 .p-siatka .komnata .glowna { width: 46%; height: 46%; }
 .p-siatka .komnata .ptak { display: none; }
 .p-siatka .komnata .moc { font-size: 5pt; }
@@ -32,7 +33,7 @@ table.dziennik-p tr:nth-child(even) td { background: var(--parch); }
 table.dziennik-p td.nr { font-family: var(--f-mono); font-weight: bold; width: 5mm; text-align: right; }
 table.dziennik-p td.ruch { font-family: var(--f-mono); width: 15mm; white-space: nowrap; }
 table.dziennik-p td.zz { font-family: var(--f-mono); width: 11mm; white-space: nowrap; text-align: right; }
-table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
+table.dziennik-p tr.finalowa td { background: #f7e2e0; font-weight: bold; }
 .dwie-kolumny-log { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
 {% endset %}
 
@@ -81,7 +82,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
         <p class="lead" style="margin:0">
           <b>{{ przyklad.bohater.nazwa }}</b>, {{ przyklad.bohater.klasa }} —
           ŻYCIE {{ przyklad.bohater.zycie_max }} · ATAK +{{ przyklad.bohater.atak }} ·
-          OBRONA {{ przyklad.bohater.obrona }}. Mapa <b>„{{ przyklad.loch.nazwa }}"</b>
+          OBRONA {{ przyklad.bohater.obrona }}. Mapa <b>„{{ przyklad.loch.nazwa }}”</b>
           z książeczki kieszonkowej (6×8 komnat).
         </p>
         <p class="tiny" style="margin:1.5mm 0 0">
@@ -113,7 +114,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
           {% if przyklad.koniec.wygrana %}
           Boss <b>{{ przyklad.loch.boss_nazwa }}</b> pokonany w turze {{ przyklad.kroki | length }}.
           Zostało <b>{{ przyklad.koniec.zycie }} życia</b> i <b>{{ przyklad.koniec.zloto }} złota</b>,
-          w plecaku {{ przyklad.koniec.mikstury }} {{ 'mikstura' if przyklad.koniec.mikstury == 1 else 'mikstur' }}.
+          w plecaku {{ przyklad.koniec.mikstury }} {{ 'mikstura' if przyklad.koniec.mikstury == 1 else ('mikstury' if przyklad.koniec.mikstury in (2, 3, 4) else 'mikstur') }}.
           {% else %}
           Bohater padł w turze {{ przyklad.kroki | length }} — tak też bywa. Wracasz do ostatniego
           ogniska z połową życia.
@@ -130,7 +131,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
       <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
       <tbody>
         {% for k in czesc %}
-        <tr{% if k.tresc == "boss" %} class="finał"{% endif %}>
+        <tr{% if k.tresc == "boss" %} class="finalowa"{% endif %}>
           <td class="nr">{{ k.nr }}</td>
           <td class="ruch">k6={{ k.rzut }}<br>{{ k.skad }}→{{ k.dokad }}</td>
           <td>{{ k.opis | safe }}</td>
@@ -160,7 +161,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
         <li>Rzut k6 to <b>maksimum</b>, nie obowiązek — możesz przejść mniej pól i zatrzymać się,
             gdzie chcesz.</li>
         <li>Nie musisz iść cały czas w tę samą stronę. W jednej turze możesz skręcać dowolnie.</li>
-        <li><b>Wariant „czysty los":</b> k6 daje kierunek i przechodzisz <b>jedno</b> pole.
+        <li><b>Wariant „czysty los”:</b> k6 daje kierunek i przechodzisz <b>jedno</b> pole.
             Jeśli w tę stronę jest ściana, przesuwasz się o jedno pole w dowolnym otwartym kierunku.</li>
         <li>Do komnaty startowej możesz wracać. Nic w niej nie ma.</li>
       </ul>
@@ -175,6 +176,8 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
             a potwór przy następnym wejściu ma <b>pełne życie</b> — ale rzucasz na niego od nowa,
             więc może być inny.</li>
         <li><b>Z bossem nie da się uciec.</b> Wchodzisz do niego świadomie.</li>
+        <li><b>Rany bossa zostają między próbami.</b> Padniesz i wrócisz — boss odzyskuje
+            tylko 2 życia, więc na torze ran zmazujesz dwa skreślenia, a nie wszystkie.</li>
         <li>OBRONA odnawia się <b>przed każdą walką</b>, nie raz na loch.</li>
         <li>Jeśli potwór ma zdolność sprzeczną z twoją sytuacją (np. odporność na łuk,
             którego nie masz) — po prostu ją pomiń.</li>
@@ -186,7 +189,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
       <ul class="rule-list">
         <li><b>Klucz zostaje z tobą do końca lochu</b> — także po śmierci i powrocie do ogniska.
             Nie zajmuje slotu.</li>
-        <li>Bonusy „na stałe" (+1 ATAK, +1 OBRONA) działają <b>do końca wyprawy</b>, nie tylko lochu.</li>
+        <li>Bonusy „na stałe” (+1 ATAK, +1 OBRONA) działają <b>do końca wyprawy</b>, nie tylko lochu.</li>
         <li>Sprzedanie przedmiotu kupcowi <b>kasuje jego bonus</b> — nie da się mieć jednego i drugiego.</li>
         <li>Masz komplet slotów i znalazłeś coś lepszego? Możesz wyrzucić dowolny przedmiot
             i zostawić go w tej komnacie. Wraca się po niego kiedy chcesz.</li>
@@ -197,7 +200,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
     <div class="panel accent-magia">
       <h2>Testy, zagadki, pułapki</h2>
       <ul class="rule-list">
-        <li>Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8"</b> = rzuć k6 i dodaj atrybut,
+        <li>Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8”</b> = rzuć k6 i dodaj atrybut,
             potrzebujesz co najmniej 8.</li>
         <li><b>W Szybkim Lochu i u dzieci nie ma atrybutów</b> — każdy taki test zamieniasz na
             zwykły rzut k6: <b>4 lub więcej</b> to sukces. Dotyczy to zarówno pułapek, jak i zagadek.</li>
@@ -220,7 +223,7 @@ table.dziennik-p tr.finał td { background: #f7e2e0; font-weight: bold; }
             kończy wyprawę. Później możesz wracać <b>dowolnie wiele razy</b> — przegrywasz
             wtedy czas i złoto, nie postać.</li>
         <li><b>Wariant z ryzykiem:</b> tylko <b>dwa powroty</b> na loch, trzecia śmierć kończy
-            wyprawę. Sprawdzone symulacją — obniża szansę przejścia z ok. 70 % do ok. 35 %,
+            wyprawę. Sprawdzone symulacją — obniża szansę przejścia mniej więcej <b>o połowę</b>,
             więc bierz go dopiero, gdy podstawowa wersja przestanie stawiać opór.</li>
       </ul>
     </div>

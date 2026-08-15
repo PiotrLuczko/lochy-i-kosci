@@ -101,8 +101,10 @@ def manifest(dane: dict) -> list[Dokument]:
     docs: list[Dokument] = []
     lochy = {s: dungeon.zbuduj_zestaw(s, dane["kampanie"]) for s in SYSTEMY}
     mini = {s: dungeon.zbuduj_kieszonkowe(s, dane["kampanie"]) for s in SYSTEMY}
-    # przykładowa rozgrywka: prawdziwa partia rozegrana botem, ta sama dla crawla i RPG
-    demo = przyklad.dane_do_szablonu("crawl", dane)
+    # Przykładowa rozgrywka: prawdziwa partia rozegrana botem. Każdy system dostaje
+    # własną — bohater, mapa i statystyki na arkuszu muszą pochodzić z tego systemu,
+    # inaczej komplet RPG pokazuje wojownika i mapę ze Szybkiego Lochu.
+    demo = {s: przyklad.dane_do_szablonu(s, dane) for s in ("crawl", "rpg")}
 
     # ---------------- DZIECI ----------------
     d = lochy["dzieci"]
@@ -141,13 +143,13 @@ def manifest(dane: dict) -> list[Dokument]:
         Dokument("05-kratkownica", "kratkownica.html.j2", "Rysuj własny loch",
                  "crawl", "a4", 4, {"system": "crawl"}),
         Dokument("06-tabele-losowe", "tabele.html.j2", "Tabele losowe",
-                 "crawl", "a4", 4, {"system": "crawl"}),
+                 "crawl", "a4", 5, {"system": "crawl"}),
         Dokument("07-arkusz-kampanii", "kampania.html.j2", "Dziennik wyprawy",
                  "crawl", "a4", 1, {"system": "crawl", "lochy": c}),
         Dokument("08-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
                  "crawl", "a4", 2, {"system": "crawl"}),
         Dokument("09-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
-                 "crawl", "a4", 2, {"system": "crawl", "przyklad": demo}),
+                 "crawl", "a4", 2, {"system": "crawl", "przyklad": demo["crawl"]}),
         Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
                  "crawl", "kieszonkowe", 2, {"lochy_mini": mini["crawl"]}, landscape=True),
         Dokument("zine-zasady", "zine_crawl.html.j2", "Zasady w kieszeni",
@@ -182,7 +184,7 @@ def manifest(dane: dict) -> list[Dokument]:
         Dokument("09-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
                  "rpg", "a4", 2, {"system": "rpg"}),
         Dokument("10-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
-                 "rpg", "a4", 2, {"system": "rpg", "przyklad": demo}),
+                 "rpg", "a4", 2, {"system": "rpg", "przyklad": demo["rpg"]}),
         Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
                  "rpg", "kieszonkowe", 2, {"lochy_mini": mini["rpg"]}, landscape=True),
         Dokument("zine-zasady", "zine_rpg.html.j2", "Zasady w kieszeni",

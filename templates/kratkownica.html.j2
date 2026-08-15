@@ -14,7 +14,10 @@
   background-size: 5mm 5mm, 5mm 5mm, 25mm 25mm, 25mm 25mm;
   background-position: 0 0;
 }
-.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+/* strona 1 mieści sześć paneli — bez zwężenia wierszy wchodzą na stopkę */
+.kolumny table.roll td { padding: 0.6mm 1.4mm; }
+.kolumny .rule-list { font-size: 7.8pt; line-height: 1.32; }
 .pasek-boczny { display: flex; gap: 3mm; margin-bottom: 3mm; }
 .pasek-boczny .panel { flex: 1 1 0; }
 .mini-legenda { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm 2mm; }
@@ -30,7 +33,7 @@
 
   <div class="panel accent-leczenie" style="margin-bottom:3mm">
     <h2>Jak to działa</h2>
-    <ol class="rule-list" style="columns:2; column-gap:5mm">
+    <ol class="rule-list" style="columns:2; column-gap:5mm; font-size:8pt; line-height:1.35">
       <li>Zacznij od <b>wejścia przy dolnej krawędzi</b> kratkownicy — narysuj strzałkę w górę.</li>
       <li>Rzuć <b>2k6</b> na <i>Kształt komnaty</i> i narysuj ją ołówkiem.</li>
       <li>Rzuć <b>2k6</b> na <i>Zawartość</i> i rozpatrz — walka, skarb, pułapka.</li>
@@ -86,7 +89,14 @@
       </table>
     </div>
 
-    <div class="panel accent-skarb" style="grid-column: span 2">
+    <div class="panel accent-magia">
+      <h2>Poziom lochu — im niżej, tym groźniej</h2>
+      <ul class="rule-list" style="margin-bottom:0">
+        {% for z in rysowanie.poziom_lochu %}<li>{{ z | safe }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel accent-skarb">
       <h2>Klucz, boss i koniec lochu</h2>
       <ul class="rule-list" style="margin-bottom:0">
         {% for z in rysowanie.klucz_i_koniec %}<li>{{ z | safe }}</li>{% endfor %}

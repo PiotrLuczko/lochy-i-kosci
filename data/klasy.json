@@ -7,7 +7,9 @@
       "zycie": 7,
       "atak": 2,
       "obrona": 1,
-      "zdolnosc": "Raz na loch: powtórz przegraną rundę walki."
+      "zdolnosc": "Raz na loch: powtórz przegraną rundę walki.",
+      "sloty": 3,
+      "sloty_na_start": 2
     },
     {
       "nazwa": "Łotrzyk",
@@ -15,7 +17,9 @@
       "zycie": 6,
       "atak": 2,
       "obrona": 0,
-      "zdolnosc": "Otwierasz zamknięte drzwi bez klucza, gdy wyrzucisz 5-6."
+      "zdolnosc": "Otwierasz zamknięte drzwi bez klucza, gdy wyrzucisz 5-6.",
+      "sloty": 3,
+      "sloty_na_start": 2
     },
     {
       "nazwa": "Mag",
@@ -23,7 +27,9 @@
       "zycie": 6,
       "atak": 1,
       "obrona": 1,
-      "zdolnosc": "Trzy razy na loch: zadaj 2 życia bez rzutu."
+      "zdolnosc": "Trzy razy na loch: zadaj 2 życia bez rzutu.",
+      "sloty": 3,
+      "sloty_na_start": 2
     },
     {
       "nazwa": "Kapłan",
@@ -31,7 +37,9 @@
       "zycie": 7,
       "atak": 1,
       "obrona": 1,
-      "zdolnosc": "Dwa razy na loch: odzyskaj 3 życia."
+      "zdolnosc": "Dwa razy na loch: odzyskaj 3 życia.",
+      "sloty": 3,
+      "sloty_na_start": 2
     }
   ],
   "rpg": [
@@ -62,7 +70,17 @@
       ],
       "awans": "Co poziom: +2 ŻYCIE, co drugi poziom +1 SIŁA.",
       "bron_bonus": 1,
-      "atak_atrybut": "sila"
+      "atak_atrybut": "sila",
+      "rozdanie_startowe": {
+        "zrecznosc": 1,
+        "umysl": 1
+      },
+      "awans_na_poziom": {
+        "zycie": 2,
+        "mana": 0
+      },
+      "sloty": 8,
+      "sloty_na_start": 3
     },
     {
       "nazwa": "Łotrzyk",
@@ -92,7 +110,17 @@
       ],
       "awans": "Co poziom: +1 ŻYCIE, co drugi poziom +1 ZRĘCZNOŚĆ.",
       "bron_bonus": 1,
-      "atak_atrybut": "zrecznosc"
+      "atak_atrybut": "zrecznosc",
+      "rozdanie_startowe": {
+        "sila": 1,
+        "umysl": 1
+      },
+      "awans_na_poziom": {
+        "zycie": 1,
+        "mana": 0
+      },
+      "sloty": 8,
+      "sloty_na_start": 4
     },
     {
       "nazwa": "Mag",
@@ -122,7 +150,16 @@
       ],
       "awans": "Co poziom: +1 ŻYCIE, +1 many, co drugi poziom nowy czar.",
       "bron_bonus": 1,
-      "atak_atrybut": "sila"
+      "atak_atrybut": "sila",
+      "rozdanie_startowe": {
+        "sila": 2
+      },
+      "awans_na_poziom": {
+        "zycie": 1,
+        "mana": 1
+      },
+      "sloty": 8,
+      "sloty_na_start": 4
     },
     {
       "nazwa": "Kapłan",
@@ -151,7 +188,17 @@
       ],
       "awans": "Co poziom: +2 ŻYCIE, +1 wiary, co drugi poziom nowy czar.",
       "bron_bonus": 1,
-      "atak_atrybut": "sila"
+      "atak_atrybut": "sila",
+      "rozdanie_startowe": {
+        "sila": 1,
+        "umysl": 1
+      },
+      "awans_na_poziom": {
+        "zycie": 2,
+        "mana": 1
+      },
+      "sloty": 8,
+      "sloty_na_start": 3
     }
   ],
   "dzieci": [
@@ -188,24 +235,26 @@
     },
     {
       "poziom": 2,
-      "pd": 20,
+      "pd": 40,
       "nagroda": "+ŻYCIE, nowa zdolność lub czar"
     },
     {
       "poziom": 3,
-      "pd": 50,
+      "pd": 100,
       "nagroda": "+ŻYCIE, +1 atrybut"
     },
     {
       "poziom": 4,
-      "pd": 90,
+      "pd": 190,
       "nagroda": "+ŻYCIE, nowa zdolność lub czar"
     },
     {
       "poziom": 5,
-      "pd": 140,
+      "pd": 320,
       "nagroda": "+ŻYCIE, +1 atrybut, tytuł Mistrza"
     }
   ],
-  "_wzor_ataku": "ATAK = bonus broni + połowa atrybutu ataku (w dół). Łotrzyk liczy ZRĘCZNOŚĆ, reszta SIŁĘ."
+  "_wzor_ataku": "ATAK = bonus broni + połowa atrybutu ataku (w dół). Łotrzyk liczy ZRĘCZNOŚĆ, reszta SIŁĘ.",
+  "_rozdanie_opis": "Domyślne rozdanie 2 punktów startowych — tak zbudowałby postać gracz, który chce ją prowadzić przez całą wyprawę. Symulator liczy balans na tych wartościach, bo bohater bez rozdanych punktów nie istnieje w grze.",
+  "_sloty_opis": "Ekwipunek: `sloty` to pojemność plecaka z arkusza zasad, `sloty_na_start` to miejsca zajęte przez startową broń i zbroję. Mikstury i zwoje mieszczą się po 3 na slot — bez tego limitu bohater dociąga wyprawę na zapasie mikstur i żaden boss nie stanowi zagrożenia."
 }

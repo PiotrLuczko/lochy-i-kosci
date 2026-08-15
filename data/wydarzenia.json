@@ -155,7 +155,7 @@
     },
     {
       "d": "4",
-      "tresc": "Wielki Pająk spada z sufitu (życie 3, atak 2)."
+      "tresc": "Wielki Pająk spada z sufitu (życie 3, atak 1)."
     },
     {
       "d": "5",
@@ -211,7 +211,7 @@
     },
     {
       "d": "5",
-      "tresc": "Znajdujesz zapasy: 1 racja i 2 życia."
+      "tresc": "Znajdujesz zapasy: 2 życia i suchary podróżne (jak u kupca)."
     },
     {
       "d": "6",
@@ -224,7 +224,7 @@
   "wejscie_lochu": [
     {
       "d": "1",
-      "tresc": "Deszcz i błoto — zaczynasz z −1 racją."
+      "tresc": "Deszcz i błoto — pierwsze ognisko leczy cię o 1 mniej."
     },
     {
       "d": "2",

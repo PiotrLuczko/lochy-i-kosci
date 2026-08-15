@@ -20,6 +20,9 @@
 .bohater .nazwa { font-size: 9pt; font-weight: bold; }
 .bohater .kolko { width: 5mm; height: 5mm; border: 1.4pt solid var(--line); border-radius: 50%; }
 .bohater .zd { font-size: 6.6pt; line-height: 1.2; color: var(--ink-soft); }
+/* serca startowe klasy — Zwiadowca i Czarodziejka mają po 4, reszta po 5 */
+.bohater .serca-klasy { display: flex; gap: 0.6mm; }
+.bohater .serca-klasy svg { width: 3.4mm; height: 3.4mm; fill: currentColor; }
 .etyk-d { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.2mm; }
 .klejnoty-tor { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5mm; }
 .klejnoty-tor .kk { aspect-ratio: 1; border: 1.2pt solid var(--skarb); border-radius: 1mm; background: #fff;
@@ -47,6 +50,9 @@
       <div class="bohater i-magia">
         <svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
         <div class="nazwa" style="color:var(--ink)">{{ b.nazwa }}</div>
+        <div class="serca-klasy i-potwor">
+          {% for i in range(b.serca) %}<svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>{% endfor %}
+        </div>
         <div class="kolko"></div>
         <div class="zd">{{ b.zdolnosc }}</div>
       </div>
@@ -73,9 +79,11 @@
   </div>
 
   <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
+    {# tyle bossów, ile map w kampanii dziecięcej — po jednym na mapę #}
+    {% set ile_map = dane.kampanie.dzieci.wyprawy | map(attribute="mapy") | map("length") | sum %}
     <div style="flex:1 1 auto">
-      <div class="etyk-d">Pokonane bossy</div>
-      {{ m.tor(6, "boss", "") }}
+      <div class="etyk-d">Pokonane bossy ({{ ile_map }})</div>
+      {{ m.tor(ile_map, "boss", "k6") }}
     </div>
     <div style="flex:2 1 auto">
       <div class="etyk-d">Moja przygoda</div>

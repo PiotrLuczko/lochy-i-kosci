@@ -13,6 +13,10 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
   border-left: 2.5pt solid var(--line); padding-left: 2.5mm; font-size: 7.5pt;
   line-height: 1.35; margin-bottom: 2mm;
 }
+/* Strona 2 mieści trzy tabele i sięgała 295 mm — treść wchodziła na stopkę.
+   Zagadki to jedenaście wierszy ciągłego tekstu, więc to one ustępują miejsca. */
+table.roll.zwarta td { padding: 0.55mm 1.5mm; }
+table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 {% endset %}
 
 {% macro tab_potwory(tytul, lista, klasa) %}
@@ -110,13 +114,16 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
 
     <div class="panel accent-magia" style="grid-column: span 2">
       <h2>Zagadki i dziwne komnaty — 2k6</h2>
-      <table class="roll">
+      <table class="roll zwarta">
         <tbody>
           {% for z in wydarzenia.zagadki %}
           <tr><td class="d">{{ z.suma }}</td><td>{{ z.tresc }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
+      <p class="tiny" style="margin:1mm 0 0">
+        Bez atrybutów (Szybki Loch): każdy test — <b>4+</b> na k6.
+      </p>
     </div>
 
   </div>
@@ -180,10 +187,11 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
   {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · łupy i komnaty") }}
 </div>
 
-{# ---------------------------------------------- STRONA 3: TYLKO RPG #}
-{% if system == "rpg" %}
+{# ---------------------------------------------- STRONA 5: BOHATER
+   Imiona są potrzebne obu systemom — karta postaci Szybkiego Lochu też
+   odsyła do tabeli imion. Panel z poziomami dokładamy tylko w RPG. #}
 <div class="page">
-  {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do Pełnej Wyprawy") }}
+  {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do " ~ nazwy_systemow[system]) }}
 
   <div class="kolumny kol2">
 
@@ -214,7 +222,7 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
       <p class="tiny" style="margin:1.5mm 0 0">Np. <i>Bral-mir Łamikość</i>. Możesz też po prostu wymyślić własne.</p>
     </div>
 
-    <div class="panel">
+    <div class="panel"{% if system != "rpg" %} style="grid-column: span 2"{% endif %}>
       <h2>Po co tam idziesz — k6</h2>
       <table class="roll">
         <tbody>
@@ -225,6 +233,7 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
       </table>
     </div>
 
+    {% if system == "rpg" %}
     <div class="panel accent-magia">
       <h2>Poziomy doświadczenia</h2>
       <table class="roll">
@@ -239,6 +248,7 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
         PD zapisujesz po każdej wygranej walce — wartość jest wypisana przy ikonie potwora na mapie.
       </p>
     </div>
+    {% endif %}
 
     <div class="panel" style="grid-column: span 2">
       <h2>Nazwa własnego lochu — dwa k6</h2>
@@ -253,14 +263,13 @@ table.roll.szeroka td { padding: 0.7mm 1.2mm; }
         </tbody>
       </table>
       <p class="tiny" style="margin:1.5mm 0 0">
-        Przydaje się przy arkuszu <b>„Rysuj własny loch"</b> — 2 i 4 dają np. <i>Zatopiony Labirynt</i>.
+        Przydaje się przy arkuszu <b>„Rysuj własny loch”</b> — 2 i 4 dają np. <i>Zatopiony Labirynt</i>.
       </p>
     </div>
 
   </div>
 
-  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Tabele · bohater i wyprawa") }}
+  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · bohater i wyprawa") }}
 </div>
-{% endif %}
 
 {% endblock %}

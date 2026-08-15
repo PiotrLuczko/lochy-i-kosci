@@ -28,6 +28,21 @@ BOHATER = {"nazwa": "Bral-mir Łamikość", "klasa": "Wojownik",
            "zycie_max": 7, "atak": 2, "obrona": 1}
 
 
+def bohater_dla(system: str, dane: dict) -> dict:
+    """Bohater przykładu — z klasy tego systemu, nie na sztywno.
+
+    Arkusz RPG pokazywał wcześniej wojownika ze Szybkiego Lochu (Ż7 A+2 O1),
+    czyli postać, której w Pełnej Wyprawie nie da się stworzyć.
+    """
+    if system != "rpg":
+        return dict(BOHATER)
+    k = next(k for k in dane["klasy"]["rpg"] if k["nazwa"] == "Wojownik")
+    # ten sam wzór, co na arkuszu: bonus broni + połowa atrybutu (w dół)
+    atak = k["bron_bonus"] + k["atrybuty"][k["atak_atrybut"]] // 2
+    return {"nazwa": BOHATER["nazwa"], "klasa": k["nazwa"],
+            "zycie_max": k["zycie_baza"], "atak": atak, "obrona": k["obrona"]}
+
+
 def pole(x: int, y: int) -> str:
     return f"{KOLUMNY[x]}{y + 1}"
 
@@ -60,10 +75,12 @@ def _sciezka(loch, start, cel, przez_drzwi):
     return None
 
 
-def rozegraj(seed_gry: int, loch, dane: dict) -> dict | None:
+def rozegraj(seed_gry: int, loch, dane: dict, boh: dict | None = None,
+             system: str = "crawl") -> dict | None:
     """Jedna partia. Zwraca dziennik albo None, jeśli przebieg nie nadaje się na przykład."""
     rng = random.Random(seed_gry)
-    zycie, zloto, klucz = BOHATER["zycie_max"], 0, False
+    boh = boh or BOHATER
+    zycie, zloto, klucz = boh["zycie_max"], 0, False
     mikstury = 0
     rozpatrzone = {loch.start}
     ogniska_uzyte = set()
@@ -122,13 +139,13 @@ def rozegraj(seed_gry: int, loch, dane: dict) -> dict | None:
             poziom = int(tresc[-1])
             suma = rng.randint(1, 6) + rng.randint(1, 6)
             m = next(w for w in dane["potwory"][f"poziom{poziom}"] if w["suma"] == suma)
-            zycie_m, tarcza, rundy = m["zycie"], BOHATER["obrona"], []
+            zycie_m, tarcza, rundy = m["zycie"], boh["obrona"], []
             while zycie_m > 0 and zycie > 0 and len(rundy) < 12:
                 a, b = rng.randint(1, 6), rng.randint(1, 6)
-                rundy.append(f"{a + BOHATER['atak']}:{b + m['atak']}")
-                if a + BOHATER["atak"] > b + m["atak"]:
+                rundy.append(f"{a + boh['atak']}:{b + m['atak']}")
+                if a + boh["atak"] > b + m["atak"]:
                     zycie_m -= 1
-                elif b + m["atak"] > a + BOHATER["atak"]:
+                elif b + m["atak"] > a + boh["atak"]:
                     if tarcza:
                         tarcza -= 1
                     else:
@@ -147,18 +164,23 @@ def rozegraj(seed_gry: int, loch, dane: dict) -> dict | None:
             else:
                 opis = f"2k6={suma} → <b>{m['nazwa']}</b>. Rundy {', '.join(rundy)}. Padasz."
         elif tresc == "boss":
-            zycie_b, tarcza, rundy = 5, BOHATER["obrona"], []
-            while zycie_b > 0 and zycie > 0 and len(rundy) < 14:
+            staty = dane["potwory"]["bossy"]["systemy"][system]
+            zycie_b = (staty["finalowy"]["zycie"] if loch.finalowy
+                       else staty["zwykly"]["zycie"][loch.trudnosc - 1])
+            atak_b = (staty["finalowy"]["atak"] if loch.finalowy
+                      else staty["zwykly"]["atak"][loch.trudnosc - 1])
+            zycie_b0, tarcza, rundy = zycie_b, boh["obrona"], []
+            while zycie_b > 0 and zycie > 0 and len(rundy) < 24:
                 a, b = rng.randint(1, 6), rng.randint(1, 6)
-                rundy.append(f"{a + BOHATER['atak']}:{b + 1}")
-                if a + BOHATER["atak"] > b + 1:
+                rundy.append(f"{a + boh['atak']}:{b + atak_b}")
+                if a + boh["atak"] > b + atak_b:
                     zycie_b -= 1
-                elif b + 1 > a + BOHATER["atak"]:
+                elif b + atak_b > a + boh["atak"]:
                     if tarcza:
                         tarcza -= 1
                     else:
                         zycie -= 1
-            opis = (f"<b>{loch.boss_nazwa}</b> (Ż5 A+1). Rundy {', '.join(rundy)}. "
+            opis = (f"<b>{loch.boss_nazwa}</b> (Ż{zycie_b0} A+{atak_b}). Rundy {', '.join(rundy)}. "
                     + ("<b>Loch zaliczony!</b>" if zycie_b <= 0 else "Padasz przed bossem."))
         elif tresc == "skarb":
             suma = rng.randint(1, 6) + rng.randint(1, 6)
@@ -179,9 +201,9 @@ def rozegraj(seed_gry: int, loch, dane: dict) -> dict | None:
             opis = f"k6={r} → <b>{w['nazwa']}</b>. {w['efekt']} Chowasz na potem."
         elif tresc == "ognisko":
             r = rng.randint(1, 6)
-            odzysk = {1: 1, 2: 2, 3: 2, 4: 3, 5: 2, 6: BOHATER["zycie_max"]}[r]
+            odzysk = {1: 1, 2: 2, 3: 2, 4: 3, 5: 2, 6: boh["zycie_max"]}[r]
             przed = zycie
-            zycie = min(BOHATER["zycie_max"], zycie + odzysk)
+            zycie = min(boh["zycie_max"], zycie + odzysk)
             ogniska_uzyte.add(poz)
             opis = f"k6={r} → odpoczynek, {przed} → {zycie} życia. Ognisko wypalone."
         elif tresc == "pulapka":
@@ -231,9 +253,10 @@ def rozegraj(seed_gry: int, loch, dane: dict) -> dict | None:
 def znajdz_przyklad(system: str, dane: dict) -> tuple:
     """Szuka partii, która nadaje się na arkusz: wygrana, sensowna długość, jest ognisko."""
     loch = dungeon.zbuduj_kieszonkowe(system, dane["kampanie"])[0]
+    boh = bohater_dla(system, dane)
     najlepsza = None
     for seed in range(1, 4000):
-        wynik = rozegraj(seed, loch, dane)
+        wynik = rozegraj(seed, loch, dane, boh, system)
         if not wynik or not wynik["wygrana"]:
             continue
         tresci = {k["tresc"] for k in wynik["kroki"]}
@@ -247,7 +270,7 @@ def znajdz_przyklad(system: str, dane: dict) -> tuple:
             continue
         najlepsza = (loch, wynik, seed)
         break
-    return najlepsza or (loch, rozegraj(1, loch, dane), 1)
+    return najlepsza or (loch, rozegraj(1, loch, dane, boh, system), 1)
 
 
 def dane_do_szablonu(system: str, dane: dict) -> dict:
@@ -266,12 +289,12 @@ def dane_do_szablonu(system: str, dane: dict) -> dict:
             "objasnienia": {"stop": stop_na_ikonie, "przejscie": przejscie, "walka": walka},
             "koniec": {"zycie": wynik["zycie"], "zloto": wynik["zloto"],
                        "wygrana": wynik["wygrana"], "mikstury": wynik["mikstury"]},
-            "bohater": BOHATER, "seed_partii": seed}
+            "bohater": bohater_dla(system, dane), "seed_partii": seed}
 
 
 def main() -> int:
     dane = {n: json.loads((DANE / f"{n}.json").read_text(encoding="utf-8"))
-            for n in ("potwory", "skarby", "wydarzenia", "kampanie")}
+            for n in ("potwory", "skarby", "wydarzenia", "kampanie", "klasy")}
     loch, w, seed = znajdz_przyklad("crawl", dane)
     print(f"Mapa: {loch.nazwa} (seed {loch.seed}), partia seed {seed}")
     print(f"Tur: {len(w['kroki'])}, koniec: życie {w['zycie']}, złoto {w['zloto']}, "

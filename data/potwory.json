@@ -105,7 +105,7 @@
       "zycie": 3,
       "atak": 2,
       "pd": 5,
-      "zd": "Im mniej ma życia, tym silniejszy: +1 ATAK za każde stracone życie."
+      "zd": "Im mniej ma życia, tym silniejszy: +1 ATAK za pierwsze stracone życie (i tylko za nie)."
     },
     {
       "suma": 4,
@@ -153,7 +153,7 @@
       "zycie": 2,
       "atak": 2,
       "pd": 5,
-      "zd": "Trafiasz go tylko wtedy, gdy na twojej kości wypadnie 5 lub 6."
+      "zd": "Mglisty: pierwsze dwa trafienia w walce nie zabierają mu życia."
     },
     {
       "suma": 10,
@@ -271,37 +271,107 @@
     }
   ],
   "bossy": {
-    "_opis": "Statystyki bossa strażnika zależą od numeru mapy w wyprawie (1-6). Boss finałowy ma własne, mocniejsze wartości i dwie fazy.",
-    "zwykly": {
-      "zycie": [
-        5,
-        5,
-        6,
-        6,
-        7,
-        8
-      ],
-      "atak": [
-        1,
-        1,
-        2,
-        2,
-        2,
-        3
-      ],
-      "pd": [
-        6,
-        7,
-        8,
-        9,
-        10,
-        11
-      ]
-    },
-    "finalowy": {
-      "zycie": 9,
-      "atak": 3,
-      "pd": 20
+    "_opis": "Statystyki bossa zależą od systemu i od numeru mapy w wyprawie (1-6). Boss finałowy ma własne, mocniejsze wartości i dwie fazy. Wartości muszą być osobne dla każdego systemu, bo bohaterowie różnią się o rząd wielkości: w Szybkim Lochu mają ATAK 1-2 i 6-7 życia, w Pełnej Wyprawie ATAK 2-3 i 7-11 życia. Wspólny boss 9/+3 dawał w Szybkim Lochu 29 % przejść i średnio 48 powrotów do ogniska na jedną mapę.",
+    "systemy": {
+      "dzieci": {
+        "zwykly": {
+          "zycie": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "atak": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "pd": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "finalowy": {
+          "zycie": 3,
+          "atak": 0,
+          "pd": 0
+        }
+      },
+      "crawl": {
+        "zwykly": {
+          "zycie": [
+            4,
+            5,
+            5,
+            6,
+            6,
+            7
+          ],
+          "atak": [
+            0,
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "pd": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "finalowy": {
+          "zycie": 8,
+          "atak": 2,
+          "pd": 20
+        }
+      },
+      "rpg": {
+        "zwykly": {
+          "zycie": [
+            6,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "atak": [
+            2,
+            3,
+            4,
+            4,
+            4,
+            4
+          ],
+          "pd": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "finalowy": {
+          "zycie": 16,
+          "atak": 4,
+          "pd": 20
+        }
+      }
     },
     "zdolnosci": [
       "Twarda skóra: pierwsze trafienie w walce nie zabiera mu życia.",
@@ -309,7 +379,13 @@
       "Raz na walkę przyzywa Szkielet Sługi (życie 2, atak 1). Dopóki szkielet żyje, masz −1 do rzutów.",
       "Zatruty cios: gdy wyrzuci 6, tracisz dodatkowo 1 życie.",
       "Odbija ciosy: przy jego 6 tracisz 1 życie mimo wygranej rundy.",
-      "Cofa się i leczy 2 życia, gdy wyrzucisz dwie 1 z rzędu."
+      "Cofa się i leczy 2 życia, gdy wyrzucisz dwie 1 z rzędu.",
+      "Rozbija broń: po twoim pierwszym trafieniu krytycznym tracisz bonus broni do końca walki.",
+      "Nie do ruszenia: pierwsze dwie rundy walczy z +1, potem opada z sił.",
+      "Krzyk: raz na walkę, gdy wyrzuci 5-6, opuszczasz następną rundę.",
+      "Kradnie łup: przy każdej swojej 6 zabiera ci 3 złota (albo klejnot, jeśli nie masz złota).",
+      "Druga skóra: przy połowie życia zrzuca pancerz — od tej chwili ma +1 ATAK, ale ty trafiasz go przy remisie.",
+      "Gasi pochodnie: przez pierwsze trzy rundy masz −1 do rzutu."
     ],
     "fazy_finalowe": [
       "FAZA I — walczy normalnie, dopóki nie straci połowy życia.",
@@ -321,7 +397,13 @@
       "Skrzynia strażnika: rzuć 2k6 na tabelę skrzyni.",
       "2k6 złota + wybierz: +1 ATAK albo +1 OBRONA do końca wyprawy.",
       "Skrzynia (2k6) + k6 złota.",
-      "Skrzynia (2k6) + klejnot (k6) + pełne życie po walce."
+      "Skrzynia (2k6) + klejnot (k6) + pełne życie po walce.",
+      "3k6 złota — strażnik zbierał je od dawna.",
+      "Klejnot (k6) + dwie mikstury (rzuć k6 dwa razy).",
+      "Skrzynia (2k6) + pełne życie po walce.",
+      "k6 złota + zwój: jednorazowo zadaj 3 życia bez rzutu.",
+      "2k6 złota + klucz zapasowy (otwiera jedne dowolne drzwi).",
+      "Skrzynia (2k6) + k6 złota + racja na drogę (w Pełnej Wyprawie)."
     ],
     "lup_finalowy": "SKARBIEC WYPRAWY: 3k6 złota, skrzynia (2k6) i klejnot (k6). Od tej pory masz +1 do rzutów przeciw potworom tego motywu.",
     "odpornosci": [
@@ -329,6 +411,8 @@
       "Odporny na MAGIĘ — czary nie działają, licz się z gołą stalą.",
       "Odporny na STAL — tylko czary i magiczna broń go ranią.",
       "Odporny na TRUCIZNĘ — jad i pułapki go nie ruszają."
-    ]
+    ],
+    "_wybor_opis": "Zdolność i łup bossa bierze się z seeda mapy, nie z jej numeru. Wcześniej indeks liczył się jako (numer mapy − 1) % 6, więc wszyscy czterej Władcy Wypraw mieli identyczną zdolność, a bossowie „mapy 1” wszystkich wypraw też. Przy 24 mapach i 12 pozycjach seed daje różne wyniki w każdej wyprawie.",
+    "powrot_do_bossa": "Rany bossa zostają — wracając po śmierci zastajesz go z ranami, odzyskuje tylko <b>2 życia</b>."
   }
 }

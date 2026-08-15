@@ -107,7 +107,9 @@ html, body {
   position: absolute;
   left: var(--safe);
   right: var(--safe);
-  bottom: 4mm;
+  /* 10 mm to minimum, poniżej którego typowe drukarki domowe ucinają treść —
+     stopka siedziała wcześniej na 4 mm i bywała przycinana */
+  bottom: var(--safe);
   display: flex;
   justify-content: space-between;
   font-size: 7pt;

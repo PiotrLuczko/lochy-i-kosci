@@ -64,8 +64,13 @@
     <p>Każde pole to <b>dwa rzuty</b> zapisane obok siebie, np. <b style="font-family:var(--f-mono)">35</b>:</p>
     <ul>
       <li>Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).</li>
+      {# Wyprawy Malucha nie mają ani jednej tabeli na 2k6 — nie ma po co uczyć sumowania #}
+      {% if system != "dzieci" %}
       <li>Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).</li>
       <li>Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.</li>
+      {% else %}
+      <li>Drugiej cyfry <b>nie potrzebujesz</b> — w tej grze rzucasz zawsze jedną kostką.</li>
+      {% endif %}
     </ul>
     <h3>Kolejność</h3>
     <p>Czytasz <b>wierszami, od lewej do prawej</b>, blok po bloku: A → B → C → D.
@@ -98,6 +103,20 @@
   {% endfor %}
 
   {% call z.strona(8, "Kiedy czym rzucasz") %}
+    {# Wyprawy Malucha nie mają żadnej tabeli na 2k6 — cała gra chodzi na jednym k6,
+       więc lista rzutów musi być inna niż w Szybkim Lochu i Pełnej Wyprawie. #}
+    {% if system == "dzieci" %}
+    <table class="roll"><tbody>
+      <tr><td class="d">k6</td><td>Ruch — tyle pól przechodzisz</td></tr>
+      <tr><td class="d">k6</td><td>Walka z potworem i z bossem</td></tr>
+      <tr><td class="d">k6</td><td>Zagadka (4-6 — klejnot)</td></tr>
+    </tbody></table>
+    <h3>Bierz tylko pierwszą cyfrę</h3>
+    <p>W tej grze <b>nigdy nie sumujesz</b> dwóch kostek. Z każdego pola czytasz
+       <b>pierwszą cyfrę</b> i przechodzisz do następnego pola.</p>
+    <h3>Zapas</h3>
+    <p>600 pól starczy na <b>kilka map</b>. Gdy się skończą, zacznij od bloku A.</p>
+    {% else %}
     <table class="roll"><tbody>
       <tr><td class="d">k6</td><td>Ruch — tyle komnat przechodzisz</td></tr>
       <tr><td class="d">k6</td><td>Runda walki (twoja i przeciwnika — bierz obie cyfry z pola)</td></tr>
@@ -112,8 +131,9 @@
     <p>Jedno pole tabeli obsługuje <b>całą rundę</b>: pierwsza cyfra to twój rzut,
        druga rzut przeciwnika. Dodajcie swoje ATAKI i porównajcie.</p>
     <h3>Zapas</h3>
-    <p>600 pól to około <b>trzech pełnych map</b>. Gdy się skończą, zacznij od bloku A —
+    <p>600 pól to około <b>dwóch pełnych map</b>. Gdy się skończą, zacznij od bloku A —
        przy innym punkcie startu ciąg zachowa się inaczej niż poprzednio.</p>
+    {% endif %}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
       Lochy i Kości · {{ nazwy_systemow[system] }}</p>
   {% endcall %}

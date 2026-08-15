@@ -33,6 +33,7 @@ KORZEN = Path(__file__).resolve().parent.parent
 DANE = KORZEN / "data"
 
 MAKS_TUR = 300           # zabezpieczenie przed nieskończoną partią
+REGENERACJA_BOSSA = 2    # ile życia boss odzyskuje, zanim wrócisz do niego po śmierci
 PROG_LECZENIA = 0.45     # poniżej tylu % życia bot szuka ogniska
 
 LUP_SREDNI = {"zloto": 3.5, "skarb": 6.0, "klejnot": 9.8, "kupiec": 0.0}
@@ -54,6 +55,15 @@ class Bohater:
     system: str
     atrybuty: dict = field(default_factory=lambda: {"sila": 0, "zrecznosc": 0, "umysl": 0})
     mana: int = 0
+    czary: tuple[str, ...] = ()   # znane czary (Mag/Kapłan) — patrz CZARY_STARTOWE
+    awans: dict = field(default_factory=dict)   # co daje jeden poziom
+    # wartości startowe, do których wraca się przy tworzeniu nowej postaci
+    zycie_bazowe: int = 0
+    mana_bazowa: int = 0
+    sloty_zajete_start: int = 0
+    poziom: int = 1
+    sloty: int = 99          # pojemność plecaka z arkusza zasad
+    sloty_zajete: int = 0    # broń, zbroja i zdobyte przedmioty stałe
 
     zycie: int = 0
     zloto: float = 0.0
@@ -72,15 +82,29 @@ class Bohater:
     premia_pierwszej_rundy: int = 0
 
     def reset(self) -> None:
-        self.zycie = self.zycie_max
+        """Nowa postać — początek wyprawy albo bohater po ostatecznej śmierci."""
+        self.zycie_max = self.zycie_bazowe
         self.zloto = 0.0
         self.pd = 0
-        self.klucz = False
-        self.mikstury = 0
-        self.mana_akt = self.mana
+        self.poziom = 1
+        self.mana = self.mana_bazowa
         self.atak_akt = self.atak
         self.obrona_akt = self.obrona
+        self.mikstury = 0
         self.zwoje = 0
+        self.sloty_zajete = self.sloty_zajete_start
+        self.reset_mapy()
+
+    def reset_mapy(self) -> None:
+        """Nowa mapa tej samej wyprawy.
+
+        Zasady: „Między mapami: pełne życie, pełna mana, awans jeśli zebrałeś PD".
+        Bonusy „na stałe" (+ATAK, +OBRONA), złoto i ekwipunek zostają — dlatego
+        atak_akt, obrona_akt, zloto, mikstury i zwoje NIE są tu czyszczone.
+        """
+        self.zycie = self.zycie_max
+        self.klucz = False
+        self.mana_akt = self.mana
         self.leczenia = 2 if self.nazwa == "Kapłan" and self.system == "crawl" else 0
         self.ciosy_magiczne = 3 if self.nazwa == "Mag" and self.system == "crawl" else 0
         self.powtorki = 1 if self.nazwa == "Wojownik" else 0
@@ -90,23 +114,77 @@ class Bohater:
             else 0
         )
 
+    @property
+    def limit_mikstur(self) -> int:
+        """Mikstury i zwoje mieszczą się po 3 na wolny slot (zasada z arkusza)."""
+        return max(0, (self.sloty - self.sloty_zajete) * 3)
+
+    def doloz_mikstury(self, ile: int = 1) -> None:
+        """Dokłada mikstury, ale tylko tyle, ile mieści się w plecaku.
+
+        Bez tego limitu bohater dochodził do mapy 6 z 28 miksturami i żaden boss
+        nie stanowił dla niego zagrożenia — wyprawa wychodziła na 98 % przejść.
+        """
+        self.mikstury = min(self.limit_mikstur, self.mikstury + ile)
+
+    def awansuj(self, poziomy: list[dict], awans: dict) -> None:
+        """Awans przy ognisku między mapami — tyle poziomów, ile pozwala PD."""
+        while True:
+            nastepny = next((p for p in poziomy if p["poziom"] == self.poziom + 1), None)
+            if nastepny is None or self.pd < nastepny["pd"]:
+                break
+            self.poziom += 1
+            self.zycie_max += awans.get("zycie", 0)
+            self.mana += awans.get("mana", 0)
+
+
+# Zasady mówią „na start znasz 3 czary", a arkusz podpowiada „rzuć k6 trzy razy".
+# Bierzemy więc trzy pierwsze pozycje z tabeli każdej klasy i modelujemy je naprawdę.
+# Wcześniej mana była generycznym „wylecz 3 albo zadaj 3", przez co Mag dostawał
+# leczenie, którego nie ma, a Kapłan obrażenia, których nie ma — i obie klasy wychodziły
+# w raporcie słabiej, niż grają w rzeczywistości.
+CZARY_STARTOWE = {
+    "Mag":    ("ognista_strzala", "tarcza_arkanow", "sen"),
+    "Kapłan": ("uzdrowienie", "blogoslawienstwo", "odpedzenie_zla"),
+}
+
+
+def _domknij(b: Bohater) -> Bohater:
+    """Zapamiętuje wartości startowe, żeby reset() umiał do nich wrócić."""
+    b.zycie_bazowe = b.zycie_max
+    b.mana_bazowa = b.mana
+    b.sloty_zajete = b.sloty_zajete_start
+    return b
+
 
 def bohaterowie(system: str, klasy: dict) -> list[Bohater]:
     if system == "crawl":
         return [
-            Bohater(k["nazwa"], k["zycie"], k["atak"], k["obrona"], system)
+            _domknij(Bohater(k["nazwa"], k["zycie"], k["atak"], k["obrona"], system,
+                             sloty=k["sloty"], sloty_zajete_start=k["sloty_na_start"]))
             for k in klasy["crawl"]
         ]
     if system == "rpg":
         out = []
         for k in klasy["rpg"]:
-            atr = k["atrybuty"]
+            # Zasady każą rozdać 2 punkty startowe, więc bohater bez nich nie istnieje.
+            # Liczenie balansu na gołych atrybutach zaniżało ATAK Maga (1 zamiast 2)
+            # i Kapłana (1 zamiast 2), czyli akurat tych klas, które w raporcie
+            # wychodziły najsłabiej.
+            atr = dict(k["atrybuty"])
+            for nazwa, ile in k.get("rozdanie_startowe", {}).items():
+                atr[nazwa] += ile
             atak = k["bron_bonus"] + atr[k["atak_atrybut"]] // 2
-            out.append(Bohater(k["nazwa"], k["zycie_baza"], atak, k["obrona"], system,
-                               atrybuty=dict(atr), mana=atr["umysl"] if k["nazwa"] in ("Mag", "Kapłan") else 0))
+            out.append(_domknij(Bohater(
+                k["nazwa"], k["zycie_baza"], atak, k["obrona"], system,
+                atrybuty=atr,
+                mana=atr["umysl"] if k["nazwa"] in ("Mag", "Kapłan") else 0,
+                czary=CZARY_STARTOWE.get(k["nazwa"], ()),
+                awans=k.get("awans_na_poziom", {}),
+                sloty=k["sloty"], sloty_zajete_start=k["sloty_na_start"])))
         return out
     # dzieci: jeden uproszczony profil na klasę
-    return [Bohater(k["nazwa"], k["serca"], 0, 0, system) for k in klasy["dzieci"]]
+    return [_domknij(Bohater(k["nazwa"], k["serca"], 0, 0, system)) for k in klasy["dzieci"]]
 
 
 # ---------------------------------------------------------------- walka
@@ -118,22 +196,50 @@ def wybierz_potwora(rng: random.Random, potwory: dict, poziom: int) -> dict:
     return next(p for p in tabela if p["suma"] == suma)
 
 
-def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec: bool = True) -> tuple[bool, int]:
-    """Zwraca (czy wygrana, ile rund). Bohater traci życie w miejscu.
+def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec: bool = True,
+          boss: bool = False, dwie_fazy: bool = False, zadane_wczesniej: int = 0,
+          zycie_pelne: int | None = None) -> tuple[bool, int, int]:
+    """Zwraca (czy wygrana, ile rund, ile życia łącznie zabrano przeciwnikowi).
 
-    Modeluje też zasoby, które realny gracz ma do dyspozycji: OBRONĘ, zwoje,
-    ładunki zdolności klasowych i mikstury wypijane w ostatniej chwili.
+    `zadane_wczesniej` i `zycie_pelne` służą bossom, którzy nie leczą się między
+    twoimi podejściami: `zycie_p` to życie, jakie im zostało, a próg drugiej fazy
+    liczy się od pełnej puli.
+
+    Modeluje zasoby, które realny gracz ma do dyspozycji: OBRONĘ, zwoje, ładunki
+    zdolności klasowych, mikstury wypijane w ostatniej chwili i — dla Maga oraz
+    Kapłana — konkretne czary z ich listy startowej, każdy za punkt many/wiary.
     """
     tarcze = b.obrona_akt
     powtorki = b.powtorki
+    blogoslawienstwo = 0     # +2 do rzutów do końca tej walki (Kapłan)
     rundy = 0
+    # Boss finałowy ma dwie fazy opisane w danych: po zejściu do połowy życia wpada
+    # w szał (+2 ATAK), ale od tej chwili trafiasz go już przy remisie. Symulator
+    # tego nie znał, więc finał wychodził łatwiejszy od przedostatniej mapy.
+    zycie_startowe = zycie_pelne if zycie_pelne is not None else zycie_p
+    zadane = zadane_wczesniej
+    faza_ii = dwie_fazy and zadane * 2 >= zycie_startowe
+
+    # --- czary rzucane na wejściu, przed pierwszą rundą ---
+    if b.mana_akt > 0 and zycie_p >= 3:
+        if "blogoslawienstwo" in b.czary:
+            b.mana_akt -= 1
+            blogoslawienstwo = 2
+        elif "tarcza_arkanow" in b.czary:
+            b.mana_akt -= 1
+            tarcze += 1
+    # Odpędzenie Zła: bossowi zabiera 2 życia (nieumarłych nie modelujemy z osobna)
+    if boss and "odpedzenie_zla" in b.czary and b.mana_akt > 0:
+        b.mana_akt -= 1
+        zycie_p -= 2
+
     while zycie_p > 0 and b.zycie > 0 and rundy < 60:
         rundy += 1
 
         # ucieczka, gdy zostało jedno życie i przeciwnik wciąż silny
         if moze_uciec and b.zycie <= 1 and zycie_p >= 2 and not (b.mikstury or b.leczenia):
             if rng.randint(1, 6) >= 4:
-                return False, rundy
+                return False, rundy, zadane
             b.zycie -= 1
             continue
 
@@ -147,7 +253,8 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
                 b.leczenia -= 1
                 b.zycie = min(b.zycie_max, b.zycie + 3)
                 continue
-            if b.mana_akt > 0 and b.system == "rpg":
+            # leczyć czarem umie tylko Kapłan — Mag nie ma na liście nic takiego
+            if b.mana_akt > 0 and "uzdrowienie" in b.czary:
                 b.mana_akt -= 1
                 b.zycie = min(b.zycie_max, b.zycie + 3)
                 continue
@@ -162,16 +269,22 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
                 b.ciosy_magiczne -= 1
                 zycie_p -= 2
                 continue
-            if b.mana_akt > 0 and b.system == "rpg":
+            # bić czarem umie tylko Mag (Ognista Strzała, 3 życia bez rzutu)
+            if b.mana_akt > 0 and "ognista_strzala" in b.czary:
                 b.mana_akt -= 1
                 zycie_p -= 3
                 continue
 
-        premia = b.premia_pierwszej_rundy if rundy == 1 else 0
+        if dwie_fazy and not faza_ii and zadane * 2 >= zycie_startowe:
+            faza_ii = True      # szał: +2 ATAK bossa, ale remis liczy się dla ciebie
+
+        premia = (b.premia_pierwszej_rundy if rundy == 1 else 0) + blogoslawienstwo
         mj = rng.randint(1, 6) + b.atak_akt + premia
-        mp = rng.randint(1, 6) + atak_p
-        if mj > mp:
-            zycie_p -= 2 if mj - mp >= 4 else 1
+        mp = rng.randint(1, 6) + atak_p + (2 if faza_ii else 0)
+        if mj > mp or (faza_ii and mj == mp):
+            obrazenia = 2 if mj - mp >= 4 else 1
+            zycie_p -= obrazenia
+            zadane += obrazenia
         elif mp > mj:
             if tarcze > 0:
                 tarcze -= 1
@@ -179,7 +292,7 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
                 powtorki -= 1
             else:
                 b.zycie -= 2 if mp - mj >= 4 else 1
-    return zycie_p <= 0 and b.zycie > 0, rundy
+    return zycie_p <= 0 and b.zycie > 0, rundy, zadane
 
 
 def walka_dzieci(rng: random.Random, b: Bohater, serca_p: int) -> bool:
@@ -247,11 +360,11 @@ class Wynik:
 def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
     system = b.system
     dziecko = system == "dzieci"
-    b.reset()
     w = Wynik()
 
     rozpatrzone: set[tuple[int, int]] = {loch.start}
     ogniska_uzyte: set[tuple[int, int]] = set()
+    rany_bossa = 0          # rany bossa zostają między twoimi próbami (poza REGENERACJA)
     ostatnie_ognisko: tuple[int, int] | None = None
     poz = loch.start
     bossy = dane["potwory"]["bossy"]
@@ -310,9 +423,15 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
             if dziecko:
                 wygral = walka_dzieci(rng, b, poziom)
                 w.walki += 1
+            # Sen: potwór poziomu 1-2 zasypia i mijasz go bez walki. Nie ma z tego
+            # ani łupu, ani PD, więc bot sięga po czar tylko wtedy, gdy jest poobijany.
+            elif ("sen" in b.czary and poziom <= 2 and b.mana_akt > 0
+                  and b.zycie <= b.zycie_max * PROG_LECZENIA):
+                b.mana_akt -= 1
+                wygral = True
             else:
                 p = wybierz_potwora(rng, dane["potwory"], poziom)
-                wygral, rundy = walka(rng, b, p["zycie"], p["atak"])
+                wygral, rundy, _ = walka(rng, b, p["zycie"], p["atak"])
                 w.walki += 1
                 w.rundy_walk += rundy
                 if wygral:
@@ -322,13 +441,30 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
                 rozpatrzone.discard(poz)  # uciekł — potwór wciąż tam jest
 
         elif tresc == "boss":
+            # Przed bossem gracz się przygotowuje: wypija, co ma, bo z walki nie ma
+            # odwrotu. Bez tego bot wracał po śmierci z połową życia (czyli tuż nad
+            # progiem leczenia), szedł prosto na bossa i ginął w kółko — na mapie 6
+            # Pełnej Wyprawy wychodziło z tego 27 powrotów do ogniska na partię.
+            while b.zycie < b.zycie_max and b.mikstury > 0:
+                b.mikstury -= 1
+                b.zycie = min(b.zycie_max, b.zycie + 2)
             w.zycie_przed_bossem = b.zycie
             if dziecko:
                 wygral = walka_dzieci(rng, b, 3)
             else:
-                zyc = bossy["finalowy"]["zycie"] if loch.finalowy else bossy["zwykly"]["zycie"][loch.trudnosc - 1]
-                atk = bossy["finalowy"]["atak"] if loch.finalowy else bossy["zwykly"]["atak"][loch.trudnosc - 1]
-                wygral, rundy = walka(rng, b, zyc, atk, moze_uciec=False)
+                staty = bossy["systemy"][system]
+                zyc = staty["finalowy"]["zycie"] if loch.finalowy else staty["zwykly"]["zycie"][loch.trudnosc - 1]
+                atk = staty["finalowy"]["atak"] if loch.finalowy else staty["zwykly"]["atak"][loch.trudnosc - 1]
+                # Rany zadane w poprzednim podejściu zostają — bez tego każda kolejna
+                # próba była trudniejsza od poprzedniej (ty wracasz z połową życia,
+                # boss z pełnym) i finał zamieniał się w loterię na 20-30 powrotów.
+                # Boss podlizuje rany między twoimi podejściami, ale nie wraca do pełni:
+                # bez żadnej regeneracji finał był do zamęczenia bez ryzyka, a z pełną —
+                # każda kolejna próba była gorsza od poprzedniej (20-30 powrotów na mapę).
+                rany_bossa = max(0, rany_bossa - REGENERACJA_BOSSA if w.smierci else rany_bossa)
+                wygral, rundy, rany_bossa = walka(
+                    rng, b, zyc - rany_bossa, atk, moze_uciec=False, boss=True,
+                    dwie_fazy=loch.finalowy, zadane_wczesniej=rany_bossa, zycie_pelne=zyc)
                 w.rundy_walk += rundy
             w.walki += 1
             if wygral:
@@ -342,14 +478,16 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
             suma = rng.randint(1, 6) + rng.randint(1, 6)
             if suma == 2:
                 b.atak_akt += 2
+                b.sloty_zajete += 1     # Miecz Runiczny zajmuje slot
             elif suma == 3:
                 b.zwoje += 1
             elif suma == 4:
                 b.obrona_akt += 1
+                b.sloty_zajete += 1     # Kolczuga Krasnoludów zajmuje slot
             elif suma == 5:
                 b.zloto += 8
             elif suma == 6:
-                b.mikstury += 2
+                b.doloz_mikstury(2)
             elif suma == 7:
                 b.zloto += 5
             elif suma == 8:
@@ -367,11 +505,11 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
         elif tresc in ("zloto", "klejnot"):
             b.zloto += LUP_SREDNI[tresc]
         elif tresc == "mikstura":
-            b.mikstury += 1
+            b.doloz_mikstury()
         elif tresc == "kupiec":
-            if b.zloto >= 6:
+            if b.zloto >= 6 and b.mikstury < b.limit_mikstur:
                 b.zloto -= 6
-                b.mikstury += 1
+                b.doloz_mikstury()
         elif tresc == "ognisko":
             ogniska_uzyte.add(poz)
             ostatnie_ognisko = poz
@@ -430,20 +568,42 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
 
 
 def symuluj(system: str, powtorzen: int, dane: dict, seed: int = 12345):
+    """Rozgrywa całe wyprawy, nie pojedyncze mapy.
+
+    Wcześniej każda mapa dostawała świeżą postać na 1. poziomie, więc raport mierzył
+    „jak trudna jest mapa 6 dla nowicjusza" — a zasady mówią wprost, że postać
+    przechodzi całą wyprawę i rośnie w siłę razem z lochem. Przy świeżej postaci
+    mapa 6 Szybkiego Lochu wychodziła na 29 % przejść, bo bohater stawał przed
+    finałowym bossem bez ani jednego bonusu zebranego po drodze.
+    """
     lochy = dungeon.zbuduj_zestaw(system, dane["kampanie"])
     postacie = bohaterowie(system, dane["klasy"])
+    poziomy = dane["klasy"].get("poziomy_rpg", [])
     rng = random.Random(seed)
 
-    na_mape: dict[int, list[Wynik]] = {}
+    # mapy pogrupowane w wyprawy, w kolejności rozgrywania
+    wyprawy: dict[str, list] = {}
+    for loch in lochy:
+        wyprawy.setdefault(loch.wyprawa, []).append(loch)
+
+    na_mape: dict[int, list[Wynik]] = {loch.numer: [] for loch in lochy}
     na_klase: dict[str, list[Wynik]] = {b.nazwa: [] for b in postacie}
 
-    for loch in lochy:
-        na_mape[loch.numer] = []
+    for mapy in wyprawy.values():
         for b in postacie:
             for _ in range(powtorzen):
-                wyn = zagraj(rng, loch, b, dane)
-                na_mape[loch.numer].append(wyn)
-                na_klase[b.nazwa].append(wyn)
+                b.reset()
+                for loch in mapy:
+                    b.reset_mapy()
+                    if system == "rpg":
+                        b.awansuj(poziomy, b.awans)
+                    wyn = zagraj(rng, loch, b, dane)
+                    na_mape[loch.numer].append(wyn)
+                    na_klase[b.nazwa].append(wyn)
+                    # bohater poległ ostatecznie — dalszą część wyprawy bierze nowy,
+                    # tak jak każe arkusz zasad („nowy bohater zaczyna o poziom niżej")
+                    if wyn.porazka_calkowita:
+                        b.reset()
     return lochy, na_mape, na_klase
 
 

@@ -52,7 +52,7 @@
   ],
 
   "kupiec": [
-    { "d": "1", "nazwa": "Racje żywnościowe ×2", "cena": "2 złota", "efekt": "Odpoczynek przy ognisku leczy o 1 więcej." },
+    { "d": "1", "nazwa": "Suchary podróżne ×2", "cena": "2 złota", "efekt": "Zjedz przy ognisku: odpoczynek leczy o 1 więcej. W Pełnej Wyprawie liczą się jako racje." },
     { "d": "2", "nazwa": "Mikstura Leczenia",    "cena": "4 złota", "efekt": "Przywraca 2 życia." },
     { "d": "3", "nazwa": "Ostrzałka",            "cena": "5 złota", "efekt": "+1 ATAK do końca lochu." },
     { "d": "4", "nazwa": "Puklerz",              "cena": "6 złota", "efekt": "+1 OBRONA na stałe." },
