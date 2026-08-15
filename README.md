@@ -152,7 +152,9 @@ i mają zły rozmiar strony — potem przebuduj zwykłym `make all`.
 make sprawdz-tresc
 ```
 
-Sprawdza coś innego: czy **treść z `data/*.json` faktycznie doszła do PDF-u**. Pomiar
+Sprawdza dwie rzeczy: czy **treść z `data/*.json` faktycznie doszła do PDF-u** i czy pliki
+mają ustalone metadane (build jest powtarzalny co do bajtu — dwa przebiegi na tych samych
+danych dają identyczne pliki, więc `git status` po `make all` zostaje czysty). Pomiar
 tuszu nie widzi tekstu połkniętego wewnątrz `overflow: hidden` — panel książeczki potrafi
 uciąć trzy ostatnie wiersze tabeli i nie wyjść poza stronę. Ta kontrola bierze ostatnie
 pozycje tabel i szuka ich w gotowych plikach. Uruchamiaj po `make all`.

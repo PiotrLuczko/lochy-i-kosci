@@ -2,7 +2,11 @@
 {% import "_makra.html.j2" as m %}
 
 {% set css_extra %}
-.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; align-content: start; }
+/* Obie strony zasad są wypełnione po brzegi — bez zwężenia odstępów dolny panel
+   schodzi na stopkę (zajmuje 284-286 mm). */
+.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.8mm; align-content: start; }
+.panel { padding: 2.4mm 3mm; }
+.rule-list { font-size: 8.2pt; line-height: 1.4; }
 .wzor {
   border: 1.6pt solid var(--line); border-radius: 1.5mm; background: #fff;
   padding: 2mm 3mm; text-align: center; font-size: 10pt; font-family: var(--f-title);
@@ -33,7 +37,7 @@
       <ol class="rule-list">
         <li>Wybierz jedną z <b>czterech klas</b> (arkusz 04) — dostajesz jej atrybuty startowe, życie i ekwipunek.</li>
         <li>Rozdziel dodatkowo <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maks. 5 w jednym).</li>
-        <li>Zapisz <b>ŻYCIE</b> = wartość klasy, <b>OBRONA</b> = wartość klasy.</li>
+        <li>Zapisz <b>ŻYCIE</b> = wartość klasy, <b>OBRONA</b> = wartość klasy, <b>ZŁOTO</b> = 0.</li>
         <li><b>ATAK</b> = bonus broni + <b>połowa SIŁY</b> (zaokrąglij w dół).
             Łotrzyk liczy ZRĘCZNOŚĆ zamiast SIŁY.</li>
         <li>Mag i Kapłan wybierają <b>3 czary</b>. Punktów many/wiary masz tyle, ile UMYSŁU.</li>

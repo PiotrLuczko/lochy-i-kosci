@@ -17,7 +17,7 @@
       "zycie": 6,
       "atak": 2,
       "obrona": 0,
-      "zdolnosc": "Otwierasz zamknięte drzwi bez klucza, gdy wyrzucisz 5-6.",
+      "zdolnosc": "Raz na komnatę z drzwiami: rzuć k6. Przy 5-6 otwierasz je bez klucza.",
       "sloty": 3,
       "sloty_na_start": 2
     },
@@ -101,7 +101,7 @@
       "zdolnosci": [
         {
           "nazwa": "Wytrych",
-          "opis": "Otwierasz zamknięte drzwi bez klucza przy rzucie 4+."
+          "opis": "Raz na komnatę z drzwiami: rzuć k6. Przy <b>4+</b> otwierasz je bez klucza."
         },
         {
           "nazwa": "Cios w plecy",

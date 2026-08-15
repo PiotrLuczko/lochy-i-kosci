@@ -224,6 +224,35 @@ def zbuduj_srodowisko(ink: str, dane: dict, diagnostyka: bool = False) -> Enviro
     return env
 
 
+# Chrome wpisuje do PDF-a moment renderu, więc dwa przebiegi na niezmienionych danych
+# dawały pliki różne co do bajtu przy identycznej treści. Ponieważ `out/` jest w repo,
+# każdy `make all` brudził wszystkie 40 plików i commit tonął w szumie (.git urósł do
+# 132 MB). Data ma stałą długość, więc podmieniamy ją w miejscu — offsety w tablicy
+# xref zostają nienaruszone, a build staje się powtarzalny co do bajtu.
+DATA_STALA = b"D:20000101000000+00'00'"
+# pdfunite dokłada do trailera losowe /ID, więc sklejone komplety różniły się
+# nawet po ustaleniu daty. /ID jest informacyjne (służy aktualizacjom przyrostowym
+# i szyfrowaniu), więc bezpiecznie je ustalamy. Forma szesnastkowa nie wymaga
+# escapowania, dzięki czemu plik ma zawsze tę samą długość.
+ID_STALE = b"/ID [<" + b"0" * 32 + b"> <" + b"0" * 32 + b">]"
+
+
+def ustal_metadane(pdf: Path) -> None:
+    """Zeruje znaczniki czasu i /ID, żeby build był powtarzalny co do bajtu."""
+    d = pdf.read_bytes()
+    nowe = re.sub(rb"(/(?:CreationDate|ModDate)\s*\()[^)]*(\))",
+                  lambda m: m.group(1) + DATA_STALA + m.group(2), d)
+    # Tylko /ID z trailera. Łańcuch PDF-a może zawierać escapowane nawiasy — pdfunite
+    # zapisuje ID jako 16 losowych bajtów, więc co kilkanaście buildów trafiał się bajt
+    # `)` zapisany jako `\)`. Wzorzec `\([^)]*\)` urywał się na nim i akurat ten plik
+    # zostawał z losowym ID, psując powtarzalność raz na jakiś czas.
+    lancuch = rb"\((?:[^()\\]|\\.)*\)|<[0-9A-Fa-f]*>"
+    nowe = re.sub(rb"/ID\s*\[\s*(?:" + lancuch + rb")\s*(?:" + lancuch + rb")\s*\]",
+                  ID_STALE, nowe)
+    if nowe != d:
+        pdf.write_bytes(nowe)
+
+
 def do_pdf(dok: Dokument, profil: Path) -> tuple[Dokument, bool, str]:
     dok.sciezka_pdf.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
@@ -241,6 +270,7 @@ def do_pdf(dok: Dokument, profil: Path) -> tuple[Dokument, bool, str]:
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     if not dok.sciezka_pdf.exists():
         return dok, False, (p.stderr or "Chrome nie wygenerował pliku")[-400:]
+    ustal_metadane(dok.sciezka_pdf)
     return dok, True, ""
 
 
@@ -309,6 +339,7 @@ def sklej_komplety(docs: list[Dokument], systemy: list[str]) -> None:
             continue
         cel = OUT / system / "a4" / f"KOMPLET-{system}.pdf"
         subprocess.run(["pdfunite", *pliki, str(cel)], check=True)
+        ustal_metadane(cel)
         stron = subprocess.run(
             ["pdfinfo", str(cel)], capture_output=True, text=True
         ).stdout

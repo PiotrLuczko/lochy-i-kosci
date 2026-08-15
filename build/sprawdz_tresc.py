@@ -101,12 +101,35 @@ def oczekiwane() -> dict[str, list[tuple[str, str]]]:
     }
 
 
+def sprawdz_powtarzalnosc(pdf: Path) -> str | None:
+    """Czy plik ma ustalone metadane — bez nich każdy build brudzi repo.
+
+    Chrome wpisuje moment renderu, a pdfunite losowe /ID, więc dwa przebiegi na
+    niezmienionych danych dawały pliki różne co do bajtu. `out/` jest w repo, więc
+    każdy `make all` brudził wszystkie 40 plików.
+    """
+    d = pdf.read_bytes()
+    # pdfunite nie zapisuje dat w sklejonym komplecie — sprawdzamy tylko to,
+    # co plik faktycznie zawiera; każde takie pole musi być ustalone.
+    if re.search(rb"/CreationDate", d) and re.search(rb"/CreationDate\s*\(D:20000101000000", d) is None:
+        return "niezerowana data utworzenia"
+    if re.search(rb"/ModDate", d) and re.search(rb"/ModDate\s*\(D:20000101000000", d) is None:
+        return "niezerowana data modyfikacji"
+    if re.search(rb"/ID\s*\[", d) and re.search(rb"/ID \[<0{32}> <0{32}>\]", d) is None:
+        return "nieustalone /ID"
+    return None
+
+
 def main() -> int:
     if not OUT.exists():
         print("Brak out/ — najpierw `make all`.", file=sys.stderr)
         return 2
 
     braki: list[str] = []
+    for pdf in sorted(OUT.glob("*/*/*.pdf")):
+        problem = sprawdz_powtarzalnosc(pdf)
+        if problem:
+            braki.append(f"{pdf.relative_to(OUT)}: {problem} — build nie jest powtarzalny")
     sprawdzonych = 0
     for wzorzec, pozycje in oczekiwane().items():
         pliki = sorted(OUT.glob(wzorzec))
