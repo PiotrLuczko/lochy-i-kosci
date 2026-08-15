@@ -34,7 +34,17 @@
       Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
       Po wyborze rozdziel jeszcze <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maksimum 5 w jednym atrybucie).
       <b>ATAK</b> = bonus broni + <b>połowa SIŁY</b> (w dół); Łotrzyk liczy ZRĘCZNOŚĆ zamiast SIŁY.
-      Przy statystykach startowych daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
+      Bez rozdanych punktów daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
+    </p>
+    {# nazwy atrybutów po polsku — w JSON-ie klucze są bez ogonków (sila, zrecznosc) #}
+    {% set NAZWY_ATR = {"sila": "SIŁA", "zrecznosc": "ZRĘCZNOŚĆ", "umysl": "UMYSŁ"} %}
+    <p class="tiny" style="margin:1.5mm 0 0">
+      <b>Nie wiesz, gdzie rozdać te 2 punkty?</b> ATAK liczy się z <i>połowy</i> atrybutu,
+      więc opłaca się dobić go do liczby parzystej. Propozycja:
+      {% for k in klasy.rpg %}<b>{{ k.nazwa }}</b>&nbsp;{% for a, ile in k.rozdanie_startowe |
+        dictsort %}{{ NAZWY_ATR[a] }}{{ " ×2" if ile > 1 }}{{ " + " if not loop.last }}{% endfor
+        %}{{ "" if loop.last else " · " }}{% endfor %}.
+      Na tych wartościach policzone są tabele bossów.
     </p>
   </div>
 

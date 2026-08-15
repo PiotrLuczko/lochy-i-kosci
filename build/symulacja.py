@@ -65,10 +65,14 @@ class Bohater:
     # wartości startowe, do których wraca się przy tworzeniu nowej postaci
     zycie_bazowe: int = 0
     mana_bazowa: int = 0
+    atak_bazowy: int = 0
+    atrybuty_bazowe: dict = field(default_factory=dict)
     sloty_zajete_start: int = 0
     poziom: int = 1
     sloty: int = 99          # pojemność plecaka z arkusza zasad
     sloty_zajete: int = 0    # broń, zbroja i zdobyte przedmioty stałe
+    atak_atrybut: str = ""   # który atrybut wchodzi do ATAK-u (rośnie przy awansie)
+    bron_bonus: int = 0
 
     zycie: int = 0
     zloto: float = 0.0
@@ -85,9 +89,12 @@ class Bohater:
     ciosy_magiczne: int = 0   # jednorazowe 2 obrażenia (Mag)
     powtorki: int = 0         # anulowanie przegranej rundy (Wojownik)
     premia_pierwszej_rundy: int = 0
+    premia_z_zaskoczenia: int = 0   # Cios w plecy — tylko po udanym rzucie 4+
 
     def reset(self) -> None:
         """Nowa postać — początek wyprawy albo bohater po ostatecznej śmierci."""
+        self.atrybuty = dict(self.atrybuty_bazowe)
+        self.atak = self.atak_bazowy
         self.zycie_max = self.zycie_bazowe
         self.zloto = 0.0
         self.pd = 0
@@ -113,11 +120,11 @@ class Bohater:
         self.leczenia = 2 if self.nazwa == "Kapłan" and self.system == "crawl" else 0
         self.ciosy_magiczne = 3 if self.nazwa == "Mag" and self.system == "crawl" else 0
         self.powtorki = 1 if self.nazwa == "Wojownik" else 0
-        self.premia_pierwszej_rundy = (
-            2 if (self.nazwa == "Wojownik" and self.system == "rpg")
-            else 3 if (self.nazwa == "Łotrzyk" and self.system == "rpg")
-            else 0
-        )
+        # Rozpęd Wojownika działa zawsze (wejście na ikonę kończy ruch, więc bijesz
+        # prosto z korytarza). Cios w plecy Łotrzyka wymaga rzutu 4+ — gra jest bez
+        # Mistrza Gry, więc warunek „potwór, który cię nie widział" nie miał arbitra.
+        self.premia_pierwszej_rundy = 2 if (self.nazwa == "Wojownik" and self.system == "rpg") else 0
+        self.premia_z_zaskoczenia = 3 if (self.nazwa == "Łotrzyk" and self.system == "rpg") else 0
 
     @property
     def limit_mikstur(self) -> int:
@@ -133,7 +140,13 @@ class Bohater:
         self.mikstury = min(self.limit_mikstur, self.mikstury + ile)
 
     def awansuj(self, poziomy: list[dict], awans: dict) -> None:
-        """Awans przy ognisku między mapami — tyle poziomów, ile pozwala PD."""
+        """Awans przy ognisku między mapami — tyle poziomów, ile pozwala PD.
+
+        Poziomy oznaczone `atrybut` podnoszą atrybut ataku, więc co drugi awans
+        daje +1 ATAK. Arkusz klas obiecywał ten przyrost od początku, ale dane go
+        nie niosły i symulator prowadził przez całą wyprawę bohatera z ATAK-iem
+        z pierwszego poziomu.
+        """
         while True:
             nastepny = next((p for p in poziomy if p["poziom"] == self.poziom + 1), None)
             if nastepny is None or self.pd < nastepny["pd"]:
@@ -141,6 +154,11 @@ class Bohater:
             self.poziom += 1
             self.zycie_max += awans.get("zycie", 0)
             self.mana += awans.get("mana", 0)
+            if nastepny.get("atrybut") and self.atak_atrybut:
+                self.atrybuty[self.atak_atrybut] += 1
+                nowy = self.bron_bonus + self.atrybuty[self.atak_atrybut] // 2
+                self.atak_akt += nowy - self.atak
+                self.atak = nowy
 
 
 # Zasady mówią „na start znasz 3 czary", a arkusz podpowiada „rzuć k6 trzy razy".
@@ -158,6 +176,8 @@ def _domknij(b: Bohater) -> Bohater:
     """Zapamiętuje wartości startowe, żeby reset() umiał do nich wrócić."""
     b.zycie_bazowe = b.zycie_max
     b.mana_bazowa = b.mana
+    b.atak_bazowy = b.atak
+    b.atrybuty_bazowe = dict(b.atrybuty)
     b.sloty_zajete = b.sloty_zajete_start
     return b
 
@@ -186,6 +206,7 @@ def bohaterowie(system: str, klasy: dict) -> list[Bohater]:
                 mana=atr["umysl"] if k["nazwa"] in ("Mag", "Kapłan") else 0,
                 czary=CZARY_STARTOWE.get(k["nazwa"], ()),
                 awans=k.get("awans_na_poziom", {}),
+                atak_atrybut=k["atak_atrybut"], bron_bonus=k["bron_bonus"],
                 sloty=k["sloty"], sloty_zajete_start=k["sloty_na_start"])))
         return out
     # dzieci: jeden uproszczony profil na klasę
@@ -221,6 +242,9 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
     # Boss finałowy ma dwie fazy opisane w danych: po zejściu do połowy życia wpada
     # w szał (+2 ATAK), ale od tej chwili trafiasz go już przy remisie. Symulator
     # tego nie znał, więc finał wychodził łatwiejszy od przedostatniej mapy.
+    pierwsza_runda = b.premia_pierwszej_rundy
+    if b.premia_z_zaskoczenia and rng.randint(1, 6) >= 4:
+        pierwsza_runda += b.premia_z_zaskoczenia
     zycie_startowe = zycie_pelne if zycie_pelne is not None else zycie_p
     zadane = zadane_wczesniej
     faza_ii = dwie_fazy and zadane * 2 >= zycie_startowe
@@ -290,7 +314,7 @@ def walka(rng: random.Random, b: Bohater, zycie_p: int, atak_p: int, moze_uciec:
         if dwie_fazy and not faza_ii and zadane * 2 >= zycie_startowe:
             faza_ii = True      # szał: +2 ATAK bossa, ale remis liczy się dla ciebie
 
-        premia = (b.premia_pierwszej_rundy if rundy == 1 else 0) + blogoslawienstwo
+        premia = (pierwsza_runda if rundy == 1 else 0) + blogoslawienstwo
         mj = rng.randint(1, 6) + b.atak_akt + premia
         mp = rng.randint(1, 6) + atak_p + (2 if faza_ii else 0)
         if mj > mp or (faza_ii and mj == mp):
@@ -533,8 +557,8 @@ def zagraj(rng: random.Random, loch, b: Bohater, dane: dict) -> Wynik:
             ostatnie_ognisko = poz
             b.zycie = min(b.zycie_max, b.zycie + (2 if dziecko else rng.choice([1, 2, 2, 3, 2, b.zycie_max])))
             b.mana_akt = b.mana
-            if b.system == "crawl" and b.nazwa == "Kapłan":
-                b.leczenia = max(b.leczenia, 1)
+            # Mana wraca przy ognisku (tak mówią zasady RPG), ale zdolność Kapłana
+            # ze Szybkiego Lochu jest „dwa razy NA LOCH" — ognisko jej nie odnawia.
         elif tresc == "pulapka":
             if dziecko:
                 b.zycie -= 1

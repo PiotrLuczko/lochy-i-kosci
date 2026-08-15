@@ -5,7 +5,7 @@ PY      := python3
 BUILD   := $(PY) build/build.py
 PODGLAD := out/_podglad
 
-.PHONY: all dzieci crawl rpg low check test symulacja sprawdz-uklad preview clean help
+.PHONY: all dzieci crawl rpg low check test symulacja sprawdz-uklad sprawdz-tresc preview clean help
 
 help:
 	@echo "make all       - buduje wszystkie PDF-y (dzieci + crawl + rpg)"
@@ -16,6 +16,7 @@ help:
 	@echo "make check     - walidacja 60 map i tabeli liczb losowych"
 	@echo "make test      - pełny zestaw testów (dane, mapy, balans)"
 	@echo "make sprawdz-uklad - wykrywa strony, na których treść jest ucinana"
+	@echo "make sprawdz-tresc - sprawdza, czy tabele z data/ faktycznie doszły do PDF-ów"
 	@echo "make symulacja - raport balansu: bot rozgrywa setki partii"
 	@echo "make preview   - rendery PNG do obejrzenia przed drukiem"
 	@echo "make clean     - kasuje out/ i pośredni HTML"
@@ -44,6 +45,11 @@ low:
 check:
 	@$(PY) build/dungeon.py --check-all
 	@$(PY) build/losowe.py --sprawdz
+
+# Czy treść z data/*.json doszła do PDF-u. Uzupełnia sprawdz-uklad: tamten mierzy,
+# dokąd sięga tusz, więc nie widzi tekstu połkniętego wewnątrz `overflow: hidden`.
+sprawdz-tresc:
+	@$(PY) build/sprawdz_tresc.py
 
 # wyłącza przycinanie stron — treść, która się nie mieści, tworzy dodatkową stronę
 sprawdz-uklad:

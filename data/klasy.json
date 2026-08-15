@@ -65,10 +65,10 @@
         },
         {
           "nazwa": "Rozpęd",
-          "opis": "Gdy wchodzisz do komnaty z potworem prosto z korytarza, masz +2 w pierwszej rundzie."
+          "opis": "Wchodzisz do komnaty i od razu bijesz: masz <b>+2</b> w pierwszej rundzie każdej walki."
         }
       ],
-      "awans": "Co poziom: +2 ŻYCIE, co drugi poziom +1 SIŁA.",
+      "awans": "Co poziom +2 ŻYCIE. Na 3. i 5. poziomie +1 SIŁA (czyli co drugi awans +1 ATAK).",
       "bron_bonus": 1,
       "atak_atrybut": "sila",
       "rozdanie_startowe": {
@@ -105,10 +105,10 @@
         },
         {
           "nazwa": "Cios w plecy",
-          "opis": "Pierwsza runda przeciw potworowi, który cię nie widział: +3."
+          "opis": "Przed walką rzuć k6. Przy <b>4+</b> zaskakujesz potwora i masz <b>+3</b> w pierwszej rundzie."
         }
       ],
-      "awans": "Co poziom: +1 ŻYCIE, co drugi poziom +1 ZRĘCZNOŚĆ.",
+      "awans": "Co poziom +1 ŻYCIE. Na 3. i 5. poziomie +1 ZRĘCZNOŚĆ.",
       "bron_bonus": 1,
       "atak_atrybut": "zrecznosc",
       "rozdanie_startowe": {
@@ -148,7 +148,7 @@
           "opis": "+2 do zagadek i odczytywania napisów."
         }
       ],
-      "awans": "Co poziom: +1 ŻYCIE, +1 many, co drugi poziom nowy czar.",
+      "awans": "Co poziom +1 ŻYCIE i +1 many. Na 3. i 5. poziomie +1 SIŁA, na 2. i 4. nowy czar.",
       "bron_bonus": 1,
       "atak_atrybut": "sila",
       "rozdanie_startowe": {
@@ -186,7 +186,7 @@
           "opis": "Nieumarli mają −2 do rzutów przeciw tobie."
         }
       ],
-      "awans": "Co poziom: +2 ŻYCIE, +1 wiary, co drugi poziom nowy czar.",
+      "awans": "Co poziom +2 ŻYCIE i +1 wiary. Na 3. i 5. poziomie +1 SIŁA, na 2. i 4. nowy czar.",
       "bron_bonus": 1,
       "atak_atrybut": "sila",
       "rozdanie_startowe": {
@@ -231,27 +231,37 @@
     {
       "poziom": 1,
       "pd": 0,
-      "nagroda": "start"
+      "nagroda": "start",
+      "atrybut": false,
+      "czar": false
     },
     {
       "poziom": 2,
       "pd": 40,
-      "nagroda": "+ŻYCIE, nowa zdolność lub czar"
+      "nagroda": "+ŻYCIE, nowa zdolność lub czar",
+      "atrybut": false,
+      "czar": true
     },
     {
       "poziom": 3,
       "pd": 100,
-      "nagroda": "+ŻYCIE, +1 atrybut"
+      "nagroda": "+ŻYCIE, +1 atrybut",
+      "atrybut": true,
+      "czar": false
     },
     {
       "poziom": 4,
       "pd": 190,
-      "nagroda": "+ŻYCIE, nowa zdolność lub czar"
+      "nagroda": "+ŻYCIE, nowa zdolność lub czar",
+      "atrybut": false,
+      "czar": true
     },
     {
       "poziom": 5,
       "pd": 320,
-      "nagroda": "+ŻYCIE, +1 atrybut, tytuł Mistrza"
+      "nagroda": "+ŻYCIE, +1 atrybut, tytuł Mistrza",
+      "atrybut": true,
+      "czar": false
     }
   ],
   "_wzor_ataku": "ATAK = bonus broni + połowa atrybutu ataku (w dół). Łotrzyk liczy ZRĘCZNOŚĆ, reszta SIŁĘ.",

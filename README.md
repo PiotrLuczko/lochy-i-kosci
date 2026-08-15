@@ -148,6 +148,15 @@ tusz; wszystko powyżej 297 mm (210 mm dla książeczek) jest zgłaszane.
 **Uruchamiaj po każdej zmianie w `templates/`.** PDF-y z tego przebiegu są tymczasowe
 i mają zły rozmiar strony — potem przebuduj zwykłym `make all`.
 
+```bash
+make sprawdz-tresc
+```
+
+Sprawdza coś innego: czy **treść z `data/*.json` faktycznie doszła do PDF-u**. Pomiar
+tuszu nie widzi tekstu połkniętego wewnątrz `overflow: hidden` — panel książeczki potrafi
+uciąć trzy ostatnie wiersze tabeli i nie wyjść poza stronę. Ta kontrola bierze ostatnie
+pozycje tabel i szuka ich w gotowych plikach. Uruchamiaj po `make all`.
+
 ## Balans
 
 ```bash
