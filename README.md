@@ -184,29 +184,15 @@ z różnych wypraw. Szybsze niż otwieranie czterdziestu plików.
 make clean       # kasuje out/ i pośredni HTML
 ```
 
-## Gdzie co siedzi
+## Zmiany w treści
 
-```
-build/dungeon.py     generator lochów (seedowany, z walidacją przechodzalności)
-build/losowe.py      tabela liczb losowych — kostka na papierze
-build/przyklad.py    bot rozgrywa jedną partię -> arkusz „przykładowa rozgrywka"
-build/symulacja.py   bot rozgrywający partie; mierzy balans
-build/build.py       manifest + jinja2 -> HTML -> Chrome -> PDF -> pdfunite
-data/*.json          CAŁA treść gry: potwory, skarby, klasy, czary, kampanie
-templates/*.j2       układ arkuszy; base + _makra + _zine to wspólne szkielety
-assets/css/          print.css (wspólne), mapa.css, zine.css
-assets/svg/ikony.svg sprite <symbol> — zero zależności od fontów
-out/<system>/<format>/  wynikowe PDF-y
-```
+Treść gry mieszka w `data/*.json`, a szablony w `templates/` tylko układają ją na stronie. Nowy potwór, czar czy
+skarb to edycja JSON-a i `make all`.
 
-**Treść gry mieszka w `data/*.json`, nie w szablonach.** Nowy potwór, czar czy skarb
-to edycja JSON-a i `make all`. Szablony tylko układają dane na stronie.
+Ikony rysuj w `assets/svg/ikony.svg` jako `<symbol id="ik-nazwa">`, bez emoji i fontów ikonowych, żeby wydruk
+wyglądał tak samo na każdej maszynie.
 
-**Ikony rysuj w `assets/svg/ikony.svg` jako `<symbol id="ik-nazwa">`** — bez emoji
-i fontów ikonowych, żeby wydruk wyglądał tak samo na każdej maszynie.
-
-**Nie zmieniaj `seed_bazowy` w `data/kampanie.json` bez potrzeby** — unieważnia to
-wszystkie już wydrukowane mapy.
+Nie zmieniaj `seed_bazowy` w `data/kampanie.json` bez potrzeby: unieważnia to wszystkie już wydrukowane mapy.
 
 Reguły projektowe, progi balansu i pułapki druku przez Chrome: [`CLAUDE.md`](CLAUDE.md).
 Historia decyzji i porzuconych kierunków: [`SESJA.md`](SESJA.md) — to dziennik pisany
