@@ -24,6 +24,9 @@ same data and templates, translated through the catalog in `i18n/en.json`.
 
 ## Where to start
 
+The ready PDFs can be downloaded from the [latest release](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest): one `KIT-*.pdf`
+per system, or a zip with every sheet as a separate file. The same files are in `out/en/`.
+
 Choose a system and print its kit:
 
 | Folder | For whom | Session | Pages |

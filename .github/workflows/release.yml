@@ -1,0 +1,49 @@
+name: release
+
+# Pushing a tag such as v1.0.0 builds every PDF from that commit and publishes them
+# as a GitHub release. Running the workflow by hand builds the same files as an
+# artifact, without a release, to try the build first.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdfs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # google-chrome is already on the runner; the sheets are set in Liberation and DejaVu.
+      - run: sudo apt-get update && sudo apt-get install --yes poppler-utils fonts-liberation fonts-dejavu-core
+      - run: pip install jinja2 pillow
+      - run: make all
+      - run: make check-content
+
+      - name: Pack the kits and one zip per language
+        run: |
+          mkdir -p dist/dungeons-and-dice-en dist/lochy-i-kosci-pl
+          cp out/en/*/a4/KIT-*.pdf out/pl/*/a4/KOMPLET-*.pdf dist/
+          rsync -a --exclude _preview out/en/ dist/dungeons-and-dice-en/
+          rsync -a --exclude _preview out/pl/ dist/lochy-i-kosci-pl/
+          cd dist
+          zip -qr dungeons-and-dice-en.zip dungeons-and-dice-en
+          zip -qr lochy-i-kosci-pl.zip lochy-i-kosci-pl
+          rm -r dungeons-and-dice-en lochy-i-kosci-pl
+          ls -l
+
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: dist/
+
+      - if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes

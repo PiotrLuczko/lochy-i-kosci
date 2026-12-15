@@ -24,6 +24,9 @@ Gra powstała po polsku. Ten sam komplet buduje się też po angielsku jako *Dun
 
 ## Od czego zacząć
 
+Gotowe PDF-y można pobrać z [najnowszego wydania](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest): jeden `KOMPLET-*.pdf`
+na system albo zip z każdym arkuszem w osobnym pliku. Te same pliki leżą w `out/pl/`.
+
 Wybierz system i wydrukuj jego komplet:
 
 | Folder | Dla kogo | Sesja | Stron |
