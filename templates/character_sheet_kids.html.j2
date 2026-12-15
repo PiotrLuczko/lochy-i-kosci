@@ -40,12 +40,12 @@
 {% macro card() %}
 <div class="card-kids">
   <div class="header">
-    <h2>Moje imię</h2>
+    <h2>{{ _("Moje imię") }}</h2>
     <span class="hero-name"></span>
   </div>
 
   <div>
-    <div class="tag-kids">Kim jestem? Zamaluj kółko</div>
+    <div class="tag-kids">{{ _("Kim jestem? Zamaluj kółko") }}</div>
     <div class="heroes">
       {% for b in classes.kids %}
       <div class="hero i-magic">
@@ -65,13 +65,13 @@
      on the single-use Quest sheet, so that this card can be laminated. #}
   <div class="info-bar">
     <div class="item i-monster"><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg>
-      <span class="txt">Serca liczysz na <b>Arkuszu wyprawy</b></span></div>
+      {% trans %}<span class="txt">Serca liczysz na <b>Arkuszu wyprawy</b></span>{% endtrans %}</div>
     <div class="item i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-key"/></svg>
-      <span class="txt">Klucz i mikstura — tam samo</span></div>
+      {% trans %}<span class="txt">Klucz i mikstura — tam samo</span>{% endtrans %}</div>
   </div>
 
   <div>
-    <div class="tag-kids">Moje klejnoty — zamaluj każdy zdobyty</div>
+    <div class="tag-kids">{{ _("Moje klejnoty — zamaluj każdy zdobyty") }}</div>
     <div class="gem-track">
       {% for i in range(24) %}
       <div class="gem-box"><svg viewBox="0 0 64 64"><use href="#icon-gem"/></svg></div>
@@ -83,11 +83,11 @@
     {# as many bosses as there are maps in the kids' campaign: one per map #}
     {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
     <div style="flex:1 1 auto">
-      <div class="tag-kids">Pokonane bossy ({{ map_count }})</div>
+      <div class="tag-kids">{% trans %}Pokonane bossy ({{ map_count }}){% endtrans %}</div>
       {{ m.track(map_count, "boss", "k6") }}
     </div>
     <div style="flex:2 1 auto">
-      <div class="tag-kids">Moja przygoda</div>
+      <div class="tag-kids">{{ _("Moja przygoda") }}</div>
       {{ m.lines(2) }}
     </div>
   </div>
@@ -96,10 +96,10 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Karta bohatera", "Wyprawy Malucha · przetnij po kropkach · można zalaminować") }}
+  {{ m.head(_("Karta bohatera"), _("Wyprawy Malucha · przetnij po kropkach · można zalaminować")) }}
   {{ card() }}
   <div class="cut-line"></div>
   {{ card() }}
-  {{ m.foot("Lochy i Kości · Wyprawy Malucha", "Arkusz 02 · karta bohatera") }}
+  {{ m.foot(_("Lochy i Kości · Wyprawy Malucha"), _("Arkusz 02 · karta bohatera")) }}
 </div>
 {% endblock %}

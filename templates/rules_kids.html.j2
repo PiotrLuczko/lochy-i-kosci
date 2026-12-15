@@ -30,23 +30,24 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Wyprawy Malucha", "Zasady · potrzebujesz jednej kostki i ołówka") }}
+  {{ m.head(_("Wyprawy Malucha"), _("Zasady · potrzebujesz jednej kostki i ołówka")) }}
 
   <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0; font-size:11pt; text-align:center">
-      Jesteś bohaterem! Wejdź do lochu, zbierz klejnoty, znajdź <b>klucz</b>,
+      {% trans %}Jesteś bohaterem! Wejdź do lochu, zbierz klejnoty, znajdź <b>klucz</b>,
       otwórz <b>drzwi</b> i pokonaj <b>bossa</b>.
-      Serc masz tyle, ile ma <b>twój bohater z karty</b>:
-      {% for b in classes.kids %}{{ b.name }} <b>{{ b.hearts }}</b>{{ "" if loop.last else " · " }}{% endfor %}.
+      Serc masz tyle, ile ma <b>twój bohater z karty</b>:{% endtrans %}
+      {# a space of its own: trim_blocks eats the line break after {% endtrans %} #}
+      {{ " " }}{% for b in classes.kids %}{{ b.name }} <b>{{ b.hearts }}</b>{{ "" if loop.last else " · " }}{% endfor %}.
     </p>
   </div>
 
   <div class="panel accent-magic" style="margin-bottom:4mm; padding:2mm 3mm">
     <p class="tiny" style="margin:0; font-size:8.5pt; line-height:1.35">
-      <b>Pierwsza taka gra?</b> Potrzebujesz jednej <b>kostki</b> — tej zwykłej, sześciennej,
+      {% trans %}<b>Pierwsza taka gra?</b> Potrzebujesz jednej <b>kostki</b> — tej zwykłej, sześciennej,
       z kropkami od 1 do 6. Za każdym razem, gdy zasady mówią „rzuć kostką”, rzucasz ją raz
       i patrzysz, ile kropek wypadło na wierzchu. Czasem zobaczysz skrót <b>k6</b> — to znaczy
-      dokładnie to samo: rzuć kostką.
+      dokładnie to samo: rzuć kostką.{% endtrans %}
     </p>
   </div>
 
@@ -54,83 +55,83 @@
     <div class="step-large">
       <div class="number">1</div>
       <svg class="i-magic" viewBox="0 0 64 64"><use href="#icon-die"/></svg>
-      <p><b>Rzuć kostką.</b><br>Tyle pól możesz przejść.</p>
+      <p>{% trans %}<b>Rzuć kostką.</b><br>Tyle pól możesz przejść.{% endtrans %}</p>
     </div>
     <div class="step-large">
       <div class="number">2</div>
       <svg class="i-healing" viewBox="0 0 64 64"><use href="#icon-arrows"/></svg>
-      <p><b>Idź w bok, w górę albo w dół.</b><br>Ale nie przez grubą czarną kreskę — to ściana!</p>
+      <p>{% trans %}<b>Idź w bok, w górę albo w dół.</b><br>Ale nie przez grubą czarną kreskę — to ściana!{% endtrans %}</p>
     </div>
     <div class="step-large">
       <div class="number">3</div>
       <svg class="i-treasure" viewBox="0 0 64 64"><use href="#icon-treasure"/></svg>
-      <p><b>Zobacz, co jest w polu.</b><br>Obrazek mówi, co się dzieje. Potem zamaluj kółeczko.</p>
+      <p>{% trans %}<b>Zobacz, co jest w polu.</b><br>Obrazek mówi, co się dzieje. Potem zamaluj kółeczko.{% endtrans %}</p>
     </div>
   </div>
 
   <div class="panel" style="margin-bottom:4mm">
-    <h2>Co znaczą obrazki</h2>
+    <h2>{{ _("Co znaczą obrazki") }}</h2>
     <div class="what-you-see">
 
       <div class="row-icon i-monster">
         <svg viewBox="0 0 64 64"><use href="#icon-monster1"/></svg>
-        <div class="description"><b>Mały potwór ★</b>Rzuć kostką. <b>3, 4, 5 lub 6</b> — wygrywasz!
-        <b>1 lub 2</b> — tracisz jedno serce i próbujesz jeszcze raz.</div>
+        <div class="description">{% trans %}<b>Mały potwór ★</b>Rzuć kostką. <b>3, 4, 5 lub 6</b> — wygrywasz!
+        <b>1 lub 2</b> — tracisz jedno serce i próbujesz jeszcze raz.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-monster">
         <svg viewBox="0 0 64 64"><use href="#icon-monster2"/></svg>
-        <div class="description"><b>Większy potwór ★★</b>Ma <b>2 serca</b>. Rzucasz tak samo:
-        <b>3-6</b> zabierasz mu jedno serce, <b>1-2</b> tracisz swoje. Wygrywasz, gdy straci oba.</div>
+        <div class="description">{% trans %}<b>Większy potwór ★★</b>Ma <b>2 serca</b>. Rzucasz tak samo:
+        <b>3-6</b> zabierasz mu jedno serce, <b>1-2</b> tracisz swoje. Wygrywasz, gdy straci oba.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-boss">
         <svg viewBox="0 0 64 64"><use href="#icon-boss"/></svg>
-        <div class="description"><b>Boss</b>Ma <b>3 serca</b>. Walczysz tak samo jak z potworem,
-        aż zabierzesz mu wszystkie trzy. Wtedy wygrywasz całą mapę!</div>
+        <div class="description">{% trans %}<b>Boss</b>Ma <b>3 serca</b>. Walczysz tak samo jak z potworem,
+        aż zabierzesz mu wszystkie trzy. Wtedy wygrywasz całą mapę!{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-treasure">
         <svg viewBox="0 0 64 64"><use href="#icon-treasure"/></svg>
-        <div class="description"><b>Skrzynia</b>Zamaluj <b>dwa</b> klejnoty na swojej karcie.</div>
+        <div class="description">{% trans %}<b>Skrzynia</b>Zamaluj <b>dwa</b> klejnoty na swojej karcie.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-treasure">
         <svg viewBox="0 0 64 64"><use href="#icon-gem"/></svg>
-        <div class="description"><b>Klejnot</b>Zamaluj <b>jeden</b> klejnot na karcie.</div>
+        <div class="description">{% trans %}<b>Klejnot</b>Zamaluj <b>jeden</b> klejnot na karcie.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-healing">
         <svg viewBox="0 0 64 64"><use href="#icon-campfire"/></svg>
-        <div class="description"><b>Ognisko</b>Odpocznij: wracają ci <b>2 serca</b>.
-        Każde ognisko działa tylko raz.</div>
+        <div class="description">{% trans %}<b>Ognisko</b>Odpocznij: wracają ci <b>2 serca</b>.
+        Każde ognisko działa tylko raz.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-healing">
         <svg viewBox="0 0 64 64"><use href="#icon-potion"/></svg>
-        <div class="description"><b>Mikstura</b>Wypij i odzyskaj <b>1 serce</b>.</div>
+        <div class="description">{% trans %}<b>Mikstura</b>Wypij i odzyskaj <b>1 serce</b>.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-trap">
         <svg viewBox="0 0 64 64"><use href="#icon-trap"/></svg>
-        <div class="description"><b>Pułapka</b>Ojej! Tracisz <b>1 serce</b> i idziesz dalej.</div>
+        <div class="description">{% trans %}<b>Pułapka</b>Ojej! Tracisz <b>1 serce</b> i idziesz dalej.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-magic">
         <svg viewBox="0 0 64 64"><use href="#icon-riddle"/></svg>
-        <div class="description"><b>Zagadka</b>Rzuć kostką. <b>4, 5, 6</b> — zgadłeś, weź klejnot.
-        <b>1, 2, 3</b> — nic się nie dzieje.</div>
+        <div class="description">{% trans %}<b>Zagadka</b>Rzuć kostką. <b>4, 5, 6</b> — zgadłeś, weź klejnot.
+        <b>1, 2, 3</b> — nic się nie dzieje.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-treasure">
         <svg viewBox="0 0 64 64"><use href="#icon-key"/></svg>
-        <div class="description"><b>Klucz</b>Zabierz go! Bez niego nie wejdziesz do bossa.</div>
+        <div class="description">{% trans %}<b>Klucz</b>Zabierz go! Bez niego nie wejdziesz do bossa.{% endtrans %}</div>
       </div>
 
       <div class="row-icon i-trap">
         <svg viewBox="0 0 64 64"><use href="#icon-door"/></svg>
-        <div class="description"><b>Zamknięte drzwi</b>Masz klucz? Wchodzisz.
-        Nie masz? Zawracasz i szukasz klucza.</div>
+        <div class="description">{% trans %}<b>Zamknięte drzwi</b>Masz klucz? Wchodzisz.
+        Nie masz? Zawracasz i szukasz klucza.{% endtrans %}</div>
       </div>
 
     </div>
@@ -138,17 +139,17 @@
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
     <div class="panel accent-healing">
-      <h2>Gdy stracisz wszystkie serca</h2>
-      <p class="lead" style="margin:0">Nic strasznego! Wracasz do <b>ostatniego ogniska</b>,
-      dostajesz <b>2 serca</b> i grasz dalej. W tej grze nie da się przegrać na zawsze.</p>
+      <h2>{{ _("Gdy stracisz wszystkie serca") }}</h2>
+      <p class="lead" style="margin:0">{% trans %}Nic strasznego! Wracasz do <b>ostatniego ogniska</b>,
+      dostajesz <b>2 serca</b> i grasz dalej. W tej grze nie da się przegrać na zawsze.{% endtrans %}</p>
     </div>
     <div class="panel accent-treasure">
-      <h2>Gracie we dwoje?</h2>
-      <p class="lead" style="margin:0">Rzucajcie na zmianę, każdy ma swój pionek i swoją kartę.
-      Klejnoty zbieracie wspólnie, a bossa możecie bić razem — wtedy każdy rzuca po kolei.</p>
+      <h2>{{ _("Gracie we dwoje?") }}</h2>
+      <p class="lead" style="margin:0">{% trans %}Rzucajcie na zmianę, każdy ma swój pionek i swoją kartę.
+      Klejnoty zbieracie wspólnie, a bossa możecie bić razem — wtedy każdy rzuca po kolei.{% endtrans %}</p>
     </div>
   </div>
 
-  {{ m.foot("Lochy i Kości · Wyprawy Malucha", "Arkusz 01 · zasady") }}
+  {{ m.foot(_("Lochy i Kości · Wyprawy Malucha"), _("Arkusz 01 · zasady")) }}
 </div>
 {% endblock %}

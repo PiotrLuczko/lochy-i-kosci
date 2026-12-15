@@ -5,70 +5,70 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Pełna Wyprawa", "Zasady w kieszeni", "sword") }}
+  {{ z.cover(1, _("Pełna Wyprawa"), _("Zasady w kieszeni"), "sword") }}
 
-  {% call z.page(2, "Bohater") %}
+  {% call z.page(2, _("Bohater")) %}
     <ol>
-      <li>Wybierz klasę: <b>Wojownik · Łotrzyk · Mag · Kapłan</b>.</li>
-      <li>Rozdziel <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maks. 5).</li>
-      <li><b>ATAK</b> = broń + <b>połowa SIŁY</b> (w dół). Łotrzyk liczy ZRĘCZNOŚĆ.</li>
-      <li>Mag i Kapłan wybierają <b>3 czary</b>; many/wiary tyle, ile UMYSŁU.</li>
+      <li>{% trans %}Wybierz klasę: <b>Wojownik · Łotrzyk · Mag · Kapłan</b>.{% endtrans %}</li>
+      <li>{% trans %}Rozdziel <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maks. 5).{% endtrans %}</li>
+      <li>{% trans %}<b>ATAK</b> = broń + <b>połowa SIŁY</b> (w dół). Łotrzyk liczy ZRĘCZNOŚĆ.{% endtrans %}</li>
+      <li>{% trans %}Mag i Kapłan wybierają <b>3 czary</b>; many/wiary tyle, ile UMYSŁU.{% endtrans %}</li>
     </ol>
-    <h3>Co robią atrybuty</h3>
-    <p><b>SIŁA</b> — walka wręcz, wyważanie.<br>
+    <h3>{{ _("Co robią atrybuty") }}</h3>
+    <p>{% trans %}<b>SIŁA</b> — walka wręcz, wyważanie.<br>
        <b>ZRĘCZNOŚĆ</b> — unik, pułapki, zamki, łuk.<br>
-       <b>UMYSŁ</b> — zagadki, magia, wiedza.</p>
-    <h3>Test</h3>
+       <b>UMYSŁ</b> — zagadki, magia, wiedza.{% endtrans %}</p>
+    <h3>{{ _("Test") }}</h3>
     <p style="text-align:center;border:1pt solid var(--line);padding:1.2mm;border-radius:1mm">
-       <b>k6 + atrybut ≥ próg</b></p>
-    <p>Próg <b>7</b> łatwy · <b>8</b> trudny · <b>9</b> bardzo trudny.
-       Wyrzucona <b>6</b> to zawsze sukces, <b>1</b> zawsze porażka.</p>
+       {% trans %}<b>k6 + atrybut ≥ próg</b>{% endtrans %}</p>
+    <p>{% trans %}Próg <b>7</b> łatwy · <b>8</b> trudny · <b>9</b> bardzo trudny.
+       Wyrzucona <b>6</b> to zawsze sukces, <b>1</b> zawsze porażka.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(3, "Ruch") %}
+  {% call z.page(3, _("Ruch")) %}
     <ol>
-      <li>Rzuć <b>k6</b> — tyle komnat przejdziesz.</li>
-      <li>↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.</li>
-      <li>Wejście na ikonę <b>kończy ruch</b> i uruchamia komnatę.</li>
-      <li>Rozpatrzoną komnatę zamaluj w rogu.</li>
+      <li>{% trans %}Rzuć <b>k6</b> — tyle komnat przejdziesz.{% endtrans %}</li>
+      <li>{% trans %}↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.{% endtrans %}</li>
+      <li>{% trans %}Wejście na ikonę <b>kończy ruch</b> i uruchamia komnatę.{% endtrans %}</li>
+      <li>{{ _("Rozpatrzoną komnatę zamaluj w rogu.") }}</li>
     </ol>
-    <h3>Zamknięte drzwi</h3>
-    <p>Otwiera je <b>klucz</b>, wytrych albo Łotrzyk (test ZRĘCZNOŚCI 7).
-       Klucz zawsze leży po tej samej stronie co wejście.</p>
-    <h3>Ekwipunek</h3>
-    <p><b>8 slotów.</b> Broń, zbroja i tarcza też zajmują slot. Mikstury i zwoje: 3 na slot.
-       Złoto i klejnoty nie zajmują nic.</p>
-    <p>Ponad 8 przedmiotów = <b>−1 do wszystkich rzutów</b>.</p>
+    <h3>{{ _("Zamknięte drzwi") }}</h3>
+    <p>{% trans %}Otwiera je <b>klucz</b>, wytrych albo Łotrzyk (test ZRĘCZNOŚCI 7).
+       Klucz zawsze leży po tej samej stronie co wejście.{% endtrans %}</p>
+    <h3>{{ _("Ekwipunek") }}</h3>
+    <p>{% trans %}<b>8 slotów.</b> Broń, zbroja i tarcza też zajmują slot. Mikstury i zwoje: 3 na slot.
+       Złoto i klejnoty nie zajmują nic.{% endtrans %}</p>
+    <p>{% trans %}Ponad 8 przedmiotów = <b>−1 do wszystkich rzutów</b>.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(4, "Walka") %}
-    <p>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami.</p>
+  {% call z.page(4, _("Walka")) %}
+    <p>{% trans %}Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami.{% endtrans %}</p>
     <p style="text-align:center;border:1pt solid var(--line);padding:1.2mm;border-radius:1mm">
-       ty <b>k6+ATAK</b> vs potwór <b>k6+ATAK</b></p>
+       {% trans %}ty <b>k6+ATAK</b> vs potwór <b>k6+ATAK</b>{% endtrans %}</p>
     <ul>
-      <li>Wyższy zabiera przeciwnikowi <b>1 ŻYCIE</b>, remis — nic.</li>
-      <li>Różnica <b>4+</b> to <b>krytyk</b>: 2 życia.</li>
-      <li><b>OBRONA</b> anuluje stratę tyle razy, ile ma punktów.</li>
-      <li><b>Ucieczka</b> zamiast rundy: test ZRĘCZNOŚCI 7.</li>
+      <li>{% trans %}Wyższy zabiera przeciwnikowi <b>1 ŻYCIE</b>, remis — nic.{% endtrans %}</li>
+      <li>{% trans %}Różnica <b>4+</b> to <b>krytyk</b>: 2 życia.{% endtrans %}</li>
+      <li>{% trans %}<b>OBRONA</b> anuluje stratę tyle razy, ile ma punktów.{% endtrans %}</li>
+      <li>{% trans %}<b>Ucieczka</b> zamiast rundy: test ZRĘCZNOŚCI 7.{% endtrans %}</li>
     </ul>
-    <h3>Czary</h3>
-    <p>Rzucasz <b>zamiast rundy</b>, bez rzutu. Koszt <b>1 punkt</b> (Rozpad, Wskrzeszenie: 2).
-       Punkty wracają przy każdym ognisku.</p>
-    <h3>Po wygranej</h3>
-    <p>Zapisz <b>PD</b> (liczba przy ikonie na mapie) i rzuć k6 na złoto.</p>
+    <h3>{{ _("Czary") }}</h3>
+    <p>{% trans %}Rzucasz <b>zamiast rundy</b>, bez rzutu. Koszt <b>1 punkt</b> (Rozpad, Wskrzeszenie: 2).
+       Punkty wracają przy każdym ognisku.{% endtrans %}</p>
+    <h3>{{ _("Po wygranej") }}</h3>
+    <p>{% trans %}Zapisz <b>PD</b> (liczba przy ikonie na mapie) i rzuć k6 na złoto.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(5, "Rozwój") %}
+  {% call z.page(5, _("Rozwój")) %}
     <table class="roll">
-      <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>
+      <thead><tr><th>{{ _("Poz.") }}</th><th>{{ _("PD") }}</th><th>{{ _("Co dostajesz") }}</th></tr></thead>
       <tbody>
         {% for p in classes.rpg_levels %}
         <tr><td class="d">{{ p.level }}</td><td class="d">{{ p.xp }}</td><td>{{ p.reward }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
-    <p>Awansujesz <b>przy ognisku</b>, nie w środku walki.</p>
-    <h3>Awans wg klasy</h3>
+    <p>{% trans %}Awansujesz <b>przy ognisku</b>, nie w środku walki.{% endtrans %}</p>
+    <h3>{{ _("Awans wg klasy") }}</h3>
     <table class="roll"><tbody>
       {% for k in classes.rpg %}
       <tr><td class="d" style="width:12mm">{{ k.name }}</td><td>{{ k.advancement }}</td></tr>
@@ -76,51 +76,51 @@
     </tbody></table>
   {% endcall %}
 
-  {% call z.page(6, "Ikony na mapie") %}
+  {% call z.page(6, _("Ikony na mapie")) %}
     {{ z.legend([
-      ("monster1", "i-monster",  "<b>★</b> potwór słaby — 2k6 poz. 1"),
-      ("monster2", "i-monster",  "<b>★★</b> groźny — poz. 2"),
-      ("monster3", "i-monster",  "<b>★★★</b> śmiertelny — poz. 3"),
-      ("boss",    "i-boss",    "<b>Boss</b> — cel mapy"),
-      ("key",   "i-treasure",   "<b>Klucz</b> · <b>drzwi</b> obok"),
-      ("treasure",   "i-treasure",   "<b>Skrzynia</b> 2k6 · <b>złoto</b> k6"),
-      ("campfire", "i-healing","<b>Ognisko</b> — k6, działa raz"),
-      ("potion","i-healing","<b>Mikstura</b> — k6"),
-      ("trap", "i-trap", "<b>Pułapka</b> — 2k6 + test"),
-      ("riddle", "i-magic",   "<b>Zagadka</b> — 2k6"),
-      ("altar",  "i-magic",   "<b>Ołtarz</b> — k6"),
-      ("merchant",  "i-treasure",   "<b>Kupiec</b> — cennik, k6 = towar dnia")
+      ("monster1", "i-monster",  _("<b>★</b> potwór słaby — 2k6 poz. 1")),
+      ("monster2", "i-monster",  _("<b>★★</b> groźny — poz. 2")),
+      ("monster3", "i-monster",  _("<b>★★★</b> śmiertelny — poz. 3")),
+      ("boss",    "i-boss",    _("<b>Boss</b> — cel mapy")),
+      ("key",   "i-treasure",   _("<b>Klucz</b> · <b>drzwi</b> obok")),
+      ("treasure",   "i-treasure",   _("<b>Skrzynia</b> 2k6 · <b>złoto</b> k6")),
+      ("campfire", "i-healing",_("<b>Ognisko</b> — k6, działa raz")),
+      ("potion","i-healing",_("<b>Mikstura</b> — k6")),
+      ("trap", "i-trap", _("<b>Pułapka</b> — 2k6 + test")),
+      ("riddle", "i-magic",   _("<b>Zagadka</b> — 2k6")),
+      ("altar",  "i-magic",   _("<b>Ołtarz</b> — k6")),
+      ("merchant",  "i-treasure",   _("<b>Kupiec</b> — cennik, k6 = towar dnia"))
     ]) }}
   {% endcall %}
 
-  {% call z.page(7, "Śmierć i wyprawa") %}
-    <p>Przy <b>0 ŻYCIA</b> wracasz do ostatniego ogniska z połową życia, tracisz połowę złota i <b>10 PD</b>.</p>
-    <p>Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Bohater ginie.</b> Nowy zaczyna
-       o poziom niżej (min. 1) i dziedziczy połowę złota.</p>
-    <p><b>Rany bossa zostają</b> — wracając, zastajesz go z ranami. Odzyskuje tylko 2 życia.</p>
-    <h3>Wyprawa</h3>
-    <p>Sześć map po kolei. Między mapami: <b>pełne życie i mana</b>, awans jeśli masz PD.
-       Możesz przerwać w każdej chwili — zapisz stan w dzienniku.</p>
-    <p>Po Władcy Wyprawy: <b>+1 do rzutów</b> przeciw potworom tego motywu, na stałe.</p>
-    <h3>Drużyna</h3>
-    <p>Każdy ma postać i pionek, ruch po kolei. W jednej komnacie biją razem: rzuca ten
-       z wyższym ATAKIEM, każdy dodatkowy daje <b>+1</b>.</p>
+  {% call z.page(7, _("Śmierć i wyprawa")) %}
+    <p>{% trans %}Przy <b>0 ŻYCIA</b> wracasz do ostatniego ogniska z połową życia, tracisz połowę złota i <b>10 PD</b>.{% endtrans %}</p>
+    <p>{% trans %}Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Bohater ginie.</b> Nowy zaczyna
+       o poziom niżej (min. 1) i dziedziczy połowę złota.{% endtrans %}</p>
+    <p>{% trans %}<b>Rany bossa zostają</b> — wracając, zastajesz go z ranami. Odzyskuje tylko 2 życia.{% endtrans %}</p>
+    <h3>{{ _("Wyprawa") }}</h3>
+    <p>{% trans %}Sześć map po kolei. Między mapami: <b>pełne życie i mana</b>, awans jeśli masz PD.
+       Możesz przerwać w każdej chwili — zapisz stan w dzienniku.{% endtrans %}</p>
+    <p>{% trans %}Po Władcy Wyprawy: <b>+1 do rzutów</b> przeciw potworom tego motywu, na stałe.{% endtrans %}</p>
+    <h3>{{ _("Drużyna") }}</h3>
+    <p>{% trans %}Każdy ma postać i pionek, ruch po kolei. W jednej komnacie biją razem: rzuca ten
+       z wyższym ATAKIEM, każdy dodatkowy daje <b>+1</b>.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(8, "Notatnik") %}
-    <h3>Bohater</h3>
+  {% call z.page(8, _("Notatnik")) %}
+    <h3>{{ _("Bohater") }}</h3>
     {% for i in range(3) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:4.6mm"></div>
     {% endfor %}
-    <h3>SIŁA · ZRĘCZ. · UMYSŁ · ŻYCIE · ATAK · OBRONA</h3>
+    <h3>{{ _("SIŁA · ZRĘCZ. · UMYSŁ · ŻYCIE · ATAK · OBRONA") }}</h3>
     {% for i in range(3) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:4.6mm"></div>
     {% endfor %}
-    <h3>PD i poziom</h3>
+    <h3>{{ _("PD i poziom") }}</h3>
     {% for i in range(2) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:4.6mm"></div>
     {% endfor %}
-    <h3>Notatki</h3>
+    <h3>{{ _("Notatki") }}</h3>
     {% for i in range(4) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:4.6mm"></div>
     {% endfor %}
@@ -128,5 +128,5 @@
 
 {% endcall %}
 
-{{ z.instructions("Pełna Wyprawa — zasady") }}
+{{ z.instructions(_("Pełna Wyprawa — zasady")) }}
 {% endblock %}

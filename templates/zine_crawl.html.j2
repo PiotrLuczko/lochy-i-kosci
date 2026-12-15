@@ -5,120 +5,120 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Szybki Loch", "Zasady w kieszeni", "die") }}
+  {{ z.cover(1, _("Szybki Loch"), _("Zasady w kieszeni"), "die") }}
 
-  {% call z.page(2, "Zanim zaczniesz") %}
-    <p><b>Potrzebujesz:</b> dwóch kostek k6, ołówka z gumką, karty postaci i mapy lochu.</p>
-    <p><b>Cel:</b> przejść loch, zebrać sprzęt i złoto, znaleźć <b>klucz</b>, otworzyć
-       <b>zamknięte drzwi</b> i pokonać <b>bossa</b> w najdalszej komnacie.</p>
-    <h3>Twoja postać</h3>
+  {% call z.page(2, _("Zanim zaczniesz")) %}
+    <p>{% trans %}<b>Potrzebujesz:</b> dwóch kostek k6, ołówka z gumką, karty postaci i mapy lochu.{% endtrans %}</p>
+    <p>{% trans %}<b>Cel:</b> przejść loch, zebrać sprzęt i złoto, znaleźć <b>klucz</b>, otworzyć
+       <b>zamknięte drzwi</b> i pokonać <b>bossa</b> w najdalszej komnacie.{% endtrans %}</p>
+    <h3>{{ _("Twoja postać") }}</h3>
     <ul>
-      <li><b>ŻYCIE</b> — spadnie do zera, wracasz do ogniska.</li>
-      <li><b>ATAK</b> — dodajesz do rzutów w walce.</li>
-      <li><b>OBRONA</b> — tyle razy na walkę anulujesz stratę życia.</li>
-      <li><b>ZŁOTO</b> — u kupca i na łapówki.</li>
-      <li><b>3 SLOTY</b> — tyle przedmiotów uniesiesz.</li>
+      <li>{% trans %}<b>ŻYCIE</b> — spadnie do zera, wracasz do ogniska.{% endtrans %}</li>
+      <li>{% trans %}<b>ATAK</b> — dodajesz do rzutów w walce.{% endtrans %}</li>
+      <li>{% trans %}<b>OBRONA</b> — tyle razy na walkę anulujesz stratę życia.{% endtrans %}</li>
+      <li>{% trans %}<b>ZŁOTO</b> — u kupca i na łapówki.{% endtrans %}</li>
+      <li>{% trans %}<b>3 SLOTY</b> — tyle przedmiotów uniesiesz.{% endtrans %}</li>
     </ul>
-    <p style="margin-top:auto">Sześć map = jedna wyprawa. Postać przechodzi między mapami
-       ze złotem i sprzętem.</p>
+    <p style="margin-top:auto">{% trans %}Sześć map = jedna wyprawa. Postać przechodzi między mapami
+       ze złotem i sprzętem.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(3, "Kolejka") %}
+  {% call z.page(3, _("Kolejka")) %}
     <ol>
-      <li>Rzuć <b>k6</b> — tyle komnat przejdziesz.</li>
-      <li>Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.</li>
-      <li>Wejście na komnatę z ikoną <b>kończy ruch</b> — rozpatrz ją.</li>
-      <li>Rozpatrzoną komnatę zamaluj w rogu. Drugi raz nic w niej nie ma.</li>
+      <li>{% trans %}Rzuć <b>k6</b> — tyle komnat przejdziesz.{% endtrans %}</li>
+      <li>{% trans %}Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.{% endtrans %}</li>
+      <li>{% trans %}Wejście na komnatę z ikoną <b>kończy ruch</b> — rozpatrz ją.{% endtrans %}</li>
+      <li>{% trans %}Rozpatrzoną komnatę zamaluj w rogu. Drugi raz nic w niej nie ma.{% endtrans %}</li>
     </ol>
-    <h3>Wariant „czysty los”</h3>
-    <p>Nie wybierasz kierunku, k6 decyduje:<br>
+    <h3>{{ _("Wariant „czysty los”") }}</h3>
+    <p>{% trans %}Nie wybierasz kierunku, k6 decyduje:<br>
        <b>1-2</b> → &nbsp; <b>3-4</b> ↓ &nbsp; <b>5</b> ← &nbsp; <b>6</b> ↑<br>
-       Ściana w tę stronę? Idź o jedno pole w dowolnym otwartym kierunku.</p>
-    <h3>Zamknięte drzwi</h3>
-    <p>Przejdziesz tylko z <b>kluczem</b> albo wytrychem. Klucz zawsze leży po tej samej
-       stronie drzwi co wejście — da się go znaleźć.</p>
+       Ściana w tę stronę? Idź o jedno pole w dowolnym otwartym kierunku.{% endtrans %}</p>
+    <h3>{{ _("Zamknięte drzwi") }}</h3>
+    <p>{% trans %}Przejdziesz tylko z <b>kluczem</b> albo wytrychem. Klucz zawsze leży po tej samej
+       stronie drzwi co wejście — da się go znaleźć.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(4, "Walka") %}
-    <p>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami przy ikonie.
-       Zapisz jego ŻYCIE i ATAK.</p>
-    <h3>Runda</h3>
+  {% call z.page(4, _("Walka")) %}
+    <p>{% trans %}Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami przy ikonie.
+       Zapisz jego ŻYCIE i ATAK.{% endtrans %}</p>
+    <h3>{{ _("Runda") }}</h3>
     <p style="text-align:center;border:1pt solid var(--line);padding:1.2mm;border-radius:1mm">
-       ty <b>k6+ATAK</b> vs potwór <b>k6+ATAK</b></p>
+       {% trans %}ty <b>k6+ATAK</b> vs potwór <b>k6+ATAK</b>{% endtrans %}</p>
     <ul>
-      <li>Wyższy wynik zabiera przeciwnikowi <b>1 ŻYCIE</b>.</li>
-      <li><b>Remis</b> — nic się nie dzieje.</li>
-      <li>Powtarzaj, aż ktoś padnie.</li>
-      <li><b>OBRONA</b> anuluje stratę życia — tyle razy, ile masz punktów.</li>
+      <li>{% trans %}Wyższy wynik zabiera przeciwnikowi <b>1 ŻYCIE</b>.{% endtrans %}</li>
+      <li>{% trans %}<b>Remis</b> — nic się nie dzieje.{% endtrans %}</li>
+      <li>{{ _("Powtarzaj, aż ktoś padnie.") }}</li>
+      <li>{% trans %}<b>OBRONA</b> anuluje stratę życia — tyle razy, ile masz punktów.{% endtrans %}</li>
     </ul>
-    <h3>Ucieczka</h3>
-    <p>Zamiast rundy rzuć k6. <b>4+</b> wracasz do poprzedniej komnaty. <b>1-3</b> potwór
-       trafia cię raz i zostajesz.</p>
-    <h3>Po wygranej</h3>
-    <p>Rzuć k6 na tabelę złota. Pokonany potwór nie wraca.</p>
+    <h3>{{ _("Ucieczka") }}</h3>
+    <p>{% trans %}Zamiast rundy rzuć k6. <b>4+</b> wracasz do poprzedniej komnaty. <b>1-3</b> potwór
+       trafia cię raz i zostajesz.{% endtrans %}</p>
+    <h3>{{ _("Po wygranej") }}</h3>
+    <p>{{ _("Rzuć k6 na tabelę złota. Pokonany potwór nie wraca.") }}</p>
   {% endcall %}
 
-  {% call z.page(5, "Ikony 1/2") %}
+  {% call z.page(5, _("Ikony 1/2")) %}
     {{ z.legend([
-      ("monster1", "i-monster",  "<b>Potwór ★</b> — 2k6 na tabelę poz. 1"),
-      ("monster2", "i-monster",  "<b>Potwór ★★</b> — poz. 2"),
-      ("monster3", "i-monster",  "<b>Potwór ★★★</b> — poz. 3"),
-      ("boss",    "i-boss",    "<b>Boss</b> — cel mapy, za drzwiami"),
-      ("key",   "i-treasure",   "<b>Klucz</b> — zabierz go"),
-      ("door",   "i-trap", "<b>Zamknięte drzwi</b> — potrzebny klucz"),
-      ("treasure",   "i-treasure",   "<b>Skrzynia</b> — 2k6"),
-      ("gold",   "i-treasure",   "<b>Sakwa złota</b> — k6"),
-      ("gem", "i-treasure",   "<b>Klejnot</b> — k6")
+      ("monster1", "i-monster",  _("<b>Potwór ★</b> — 2k6 na tabelę poz. 1")),
+      ("monster2", "i-monster",  _("<b>Potwór ★★</b> — poz. 2")),
+      ("monster3", "i-monster",  _("<b>Potwór ★★★</b> — poz. 3")),
+      ("boss",    "i-boss",    _("<b>Boss</b> — cel mapy, za drzwiami")),
+      ("key",   "i-treasure",   _("<b>Klucz</b> — zabierz go")),
+      ("door",   "i-trap", _("<b>Zamknięte drzwi</b> — potrzebny klucz")),
+      ("treasure",   "i-treasure",   _("<b>Skrzynia</b> — 2k6")),
+      ("gold",   "i-treasure",   _("<b>Sakwa złota</b> — k6")),
+      ("gem", "i-treasure",   _("<b>Klejnot</b> — k6"))
     ]) }}
-    <p style="margin-top:auto">Pełna legenda jest wydrukowana na każdej mapie, w prawym pasku —
-       nie musisz jej pamiętać.</p>
+    <p style="margin-top:auto">{% trans %}Pełna legenda jest wydrukowana na każdej mapie, w prawym pasku —
+       nie musisz jej pamiętać.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(6, "Ikony 2/2") %}
+  {% call z.page(6, _("Ikony 2/2")) %}
     {{ z.legend([
-      ("campfire",   "i-healing", "<b>Ognisko</b> — k6. Działa raz"),
-      ("potion",  "i-healing", "<b>Mikstura</b> — k6"),
-      ("trap",   "i-trap",  "<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz"),
-      ("riddle",   "i-magic",    "<b>Zagadka</b> — 2k6"),
-      ("altar",    "i-magic",    "<b>Ołtarz</b> — k6, pomoże albo ukarze"),
-      ("merchant",    "i-treasure",    "<b>Kupiec</b> — k6. Skupuje za połowę"),
-      ("water",      "i-water",     "<b>Woda</b> — k6"),
-      ("web", "i-trap",  "<b>Pajęczyna</b> — k6"),
-      ("skull",   "i-trap",  "<b>Kości</b> — k6"),
-      ("empty",     "",           "<b>Pusto</b> — idź dalej")
+      ("campfire",   "i-healing", _("<b>Ognisko</b> — k6. Działa raz")),
+      ("potion",  "i-healing", _("<b>Mikstura</b> — k6")),
+      ("trap",   "i-trap",  _("<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz")),
+      ("riddle",   "i-magic",    _("<b>Zagadka</b> — 2k6")),
+      ("altar",    "i-magic",    _("<b>Ołtarz</b> — k6, pomoże albo ukarze")),
+      ("merchant",    "i-treasure",    _("<b>Kupiec</b> — k6. Skupuje za połowę")),
+      ("water",      "i-water",     _("<b>Woda</b> — k6")),
+      ("web", "i-trap",  _("<b>Pajęczyna</b> — k6")),
+      ("skull",   "i-trap",  _("<b>Kości</b> — k6")),
+      ("empty",     "",           _("<b>Pusto</b> — idź dalej"))
     ]) }}
   {% endcall %}
 
-  {% call z.page(7, "Gdy padniesz") %}
-    <p>Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową maksymalnego życia
-       i tracisz <b>połowę złota</b> (w dół).</p>
-    <p>Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Wyprawa się kończy.</b>
-       Zacznij mapę od nowa nową postacią.</p>
-    <p><b>Rany bossa zostają</b> — wracając, zastajesz go z ranami. Odzyskuje tylko 2 życia.</p>
-    <h3>Ognisko</h3>
-    <p>Rzuć k6: <b>1</b> +1 życie · <b>2-3</b> +2 · <b>4</b> +3 · <b>5</b> +2 i suchary ·
-       <b>6</b> pełne życie i +1 do następnego rzutu. Każde ognisko działa raz.</p>
-    <h3>Kupiec</h3>
-    <p>Stały cennik — kupujesz, na co cię stać. Rzut k6 wskazuje <b>towar dnia</b>
-       za pół ceny. Skupuje łupy za połowę wartości.</p>
-    <h3>Kilku graczy</h3>
-    <p>Ruszacie się po kolei, każdy ma pionek i kartę. Złoto wspólne, sprzęt osobny.
-       Razem w komnacie: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
+  {% call z.page(7, _("Gdy padniesz")) %}
+    <p>{% trans %}Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową maksymalnego życia
+       i tracisz <b>połowę złota</b> (w dół).{% endtrans %}</p>
+    <p>{% trans %}Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Wyprawa się kończy.</b>
+       Zacznij mapę od nowa nową postacią.{% endtrans %}</p>
+    <p>{% trans %}<b>Rany bossa zostają</b> — wracając, zastajesz go z ranami. Odzyskuje tylko 2 życia.{% endtrans %}</p>
+    <h3>{{ _("Ognisko") }}</h3>
+    <p>{% trans %}Rzuć k6: <b>1</b> +1 życie · <b>2-3</b> +2 · <b>4</b> +3 · <b>5</b> +2 i suchary ·
+       <b>6</b> pełne życie i +1 do następnego rzutu. Każde ognisko działa raz.{% endtrans %}</p>
+    <h3>{{ _("Kupiec") }}</h3>
+    <p>{% trans %}Stały cennik — kupujesz, na co cię stać. Rzut k6 wskazuje <b>towar dnia</b>
+       za pół ceny. Skupuje łupy za połowę wartości.{% endtrans %}</p>
+    <h3>{{ _("Kilku graczy") }}</h3>
+    <p>{% trans %}Ruszacie się po kolei, każdy ma pionek i kartę. Złoto wspólne, sprzęt osobny.
+       Razem w komnacie: rzuca ten z wyższym ATAKIEM, drugi daje +1.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(8, "Notatnik") %}
-    <p style="font-size:6pt;color:var(--ink-soft)">Postać na szybko — pełna karta jest na arkuszu A4.</p>
-    <h3>Imię</h3>
+  {% call z.page(8, _("Notatnik")) %}
+    <p style="font-size:6pt;color:var(--ink-soft)">{{ _("Postać na szybko — pełna karta jest na arkuszu A4.") }}</p>
+    <h3>{{ _("Imię") }}</h3>
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:5mm"></div>
-    <h3>Życie · Atak · Obrona · Złoto</h3>
+    <h3>{{ _("Życie · Atak · Obrona · Złoto") }}</h3>
     {% for i in range(4) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:5mm"></div>
     {% endfor %}
-    <h3>Ekwipunek (3)</h3>
+    <h3>{{ _("Ekwipunek (3)") }}</h3>
     {% for i in range(3) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:5mm"></div>
     {% endfor %}
-    <h3>Notatki</h3>
+    <h3>{{ _("Notatki") }}</h3>
     {% for i in range(3) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:5mm"></div>
     {% endfor %}
@@ -126,5 +126,5 @@
 
 {% endcall %}
 
-{{ z.instructions("Szybki Loch — zasady") }}
+{{ z.instructions(_("Szybki Loch — zasady")) }}
 {% endblock %}

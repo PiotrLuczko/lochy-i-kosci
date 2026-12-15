@@ -14,7 +14,7 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Szybki Loch", "Zasady na jednej stronie · 1-4 graczy · k6") }}
+  {{ m.head(_("Szybki Loch"), _("Zasady na jednej stronie · 1-4 graczy · k6")) }}
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
@@ -23,126 +23,126 @@
        is a code: without this strip there is no way to start. #}
     <div class="panel accent-magic" style="grid-column: span 2; padding:2mm 3mm">
       <p class="tiny" style="margin:0; line-height:1.35">
-        <b>Nie grałeś nigdy w taką grę?</b> &nbsp;
+        {% trans %}<b>Nie grałeś nigdy w taką grę?</b> &nbsp;
         <b>k6</b> to zwykła kostka z kropkami 1-6 — „rzuć k6” znaczy: rzuć nią raz. &nbsp;
         <b>2k6</b> — rzuć dwa razy i <b>dodaj</b> wyniki (wyjdzie 2-12). &nbsp;
         <b>„Rzuć k6 na tabelę mikstur”</b> — rzuć, a potem w tej tabeli znajdź wiersz
         z twoją liczbą i zrób, co tam pisze. &nbsp;
-        <b>„+1 do rzutu”</b> — dodaj 1 do tego, co wypadło (wyrzuciłeś 4, liczy się 5).
+        <b>„+1 do rzutu”</b> — dodaj 1 do tego, co wypadło (wyrzuciłeś 4, liczy się 5).{% endtrans %}
       </p>
     </div>
 
     <div class="panel accent-healing">
-      <h2>Co jest potrzebne</h2>
+      <h2>{{ _("Co jest potrzebne") }}</h2>
       <ul class="rule-list">
-        <li>Jedna <b>kostka k6</b>, lepiej dwie. Papierową znajdziesz na arkuszu znaczników.</li>
-        <li><b>Ołówek i gumka</b> — mapy są wielorazowe, zamazane kółka się ściera.</li>
-        <li><b>Karta postaci</b> i wybrana <b>mapa lochu</b>.</li>
-        <li><b>Arkusz tabel losowych</b> — zaglądasz do niego, gdy staniesz na ikonie.</li>
+        <li>{% trans %}Jedna <b>kostka k6</b>, lepiej dwie. Papierową znajdziesz na arkuszu znaczników.{% endtrans %}</li>
+        <li>{% trans %}<b>Ołówek i gumka</b> — mapy są wielorazowe, zamazane kółka się ściera.{% endtrans %}</li>
+        <li>{% trans %}<b>Karta postaci</b> i wybrana <b>mapa lochu</b>.{% endtrans %}</li>
+        <li>{% trans %}<b>Arkusz tabel losowych</b> — zaglądasz do niego, gdy staniesz na ikonie.{% endtrans %}</li>
       </ul>
-      <p class="tiny" style="margin-bottom:0">Bez Mistrza Gry: mapa mówi, co jest w komnacie, tabele mówią, co się dzieje.</p>
+      <p class="tiny" style="margin-bottom:0">{% trans %}Bez Mistrza Gry: mapa mówi, co jest w komnacie, tabele mówią, co się dzieje.{% endtrans %}</p>
     </div>
 
     <div class="panel">
-      <h2>Cel gry</h2>
-      <p class="lead" style="margin-top:0">Wejdź do lochu, zbierz sprzęt i złoto, znajdź <b>klucz</b>,
-      otwórz <b>zamknięte drzwi</b> i pokonaj <b>bossa</b> w najdalszej komnacie.</p>
-      <p class="tiny">Sześć map tworzy jedną <b>wyprawę</b>. Postać przechodzi z mapy na mapę razem ze złotem
-      i ekwipunkiem — ostatnia mapa wyprawy kończy się walką z Władcą Wyprawy.</p>
+      <h2>{{ _("Cel gry") }}</h2>
+      <p class="lead" style="margin-top:0">{% trans %}Wejdź do lochu, zbierz sprzęt i złoto, znajdź <b>klucz</b>,
+      otwórz <b>zamknięte drzwi</b> i pokonaj <b>bossa</b> w najdalszej komnacie.{% endtrans %}</p>
+      <p class="tiny">{% trans %}Sześć map tworzy jedną <b>wyprawę</b>. Postać przechodzi z mapy na mapę razem ze złotem
+      i ekwipunkiem — ostatnia mapa wyprawy kończy się walką z Władcą Wyprawy.{% endtrans %}</p>
     </div>
 
     <div class="panel">
-      <h2>Twoja postać</h2>
+      <h2>{{ _("Twoja postać") }}</h2>
       <p class="tiny" style="margin:0 0 1.5mm">
-        Zacznij od <b>karty postaci</b> (arkusz 02): wybierz jedną z <b>czterech klas</b>
+        {% trans %}Zacznij od <b>karty postaci</b> (arkusz 02): wybierz jedną z <b>czterech klas</b>
         i przepisz jej ŻYCIE, ATAK i OBRONĘ. Złota masz na start <b>0</b> —
-        wszystko, co masz, zdobywasz w lochu.
+        wszystko, co masz, zdobywasz w lochu.{% endtrans %}
       </p>
       <ul class="rule-list">
-        <li><b>ŻYCIE</b> — spadnie do zera i wracasz do ogniska.</li>
-        <li><b>ATAK</b> — dodajesz do każdego rzutu w walce.</li>
-        <li><b>OBRONA</b> — tyle razy w jednej walce anulujesz stratę życia.</li>
-        <li><b>ZŁOTO</b> — kupujesz u kupca, przekupujesz zbójów.</li>
-        <li><b>3 SLOTY</b> — tyle przedmiotów uniesiesz. Broń i zbroja też zajmują slot.</li>
+        <li>{% trans %}<b>ŻYCIE</b> — spadnie do zera i wracasz do ogniska.{% endtrans %}</li>
+        <li>{% trans %}<b>ATAK</b> — dodajesz do każdego rzutu w walce.{% endtrans %}</li>
+        <li>{% trans %}<b>OBRONA</b> — tyle razy w jednej walce anulujesz stratę życia.{% endtrans %}</li>
+        <li>{% trans %}<b>ZŁOTO</b> — kupujesz u kupca, przekupujesz zbójów.{% endtrans %}</li>
+        <li>{% trans %}<b>3 SLOTY</b> — tyle przedmiotów uniesiesz. Broń i zbroja też zajmują slot.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel">
-      <h2>Kolejka</h2>
+      <h2>{{ _("Kolejka") }}</h2>
       <ol class="rule-list">
-        <li>Rzuć <b>k6</b> — tyle komnat możesz przejść.</li>
-        <li>Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Grubą kreską są ściany.</li>
-        <li>Możesz stanąć wcześniej, ale wejścia na ikonę <b>nie da się pominąć</b>.</li>
-        <li>Rozpatrz ikonę: rzuć na odpowiednią tabelę.</li>
-        <li>Zamaluj kółko w rogu komnaty — jest już rozpatrzona i przy kolejnym wejściu nic się nie dzieje.</li>
+        <li>{% trans %}Rzuć <b>k6</b> — tyle komnat możesz przejść.{% endtrans %}</li>
+        <li>{% trans %}Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Grubą kreską są ściany.{% endtrans %}</li>
+        <li>{% trans %}Możesz stanąć wcześniej, ale wejścia na ikonę <b>nie da się pominąć</b>.{% endtrans %}</li>
+        <li>{{ _("Rozpatrz ikonę: rzuć na odpowiednią tabelę.") }}</li>
+        <li>{% trans %}Zamaluj kółko w rogu komnaty — jest już rozpatrzona i przy kolejnym wejściu nic się nie dzieje.{% endtrans %}</li>
       </ol>
     </div>
 
     <div class="panel accent-monster" style="grid-column: span 2">
-      <h2>Walka</h2>
+      <h2>{{ _("Walka") }}</h2>
       <div class="grid g2" style="gap:3mm">
         <div>
           <ol class="rule-list">
-            <li>Rzuć <b>2k6</b> na tabelę potworów odpowiedniego poziomu (★ / ★★ / ★★★) i zapisz jego ŻYCIE i ATAK.</li>
-            <li><b>Runda:</b> ty rzucasz <span class="kbd">k6 + ATAK</span>, potwór <span class="kbd">k6 + jego ATAK</span>.</li>
-            <li>Kto ma <b>więcej</b>, zabiera przeciwnikowi <b>1 ŻYCIE</b>. <b>Remis</b> — nic się nie dzieje.</li>
-            <li>Powtarzaj rundy, aż ktoś straci całe życie.</li>
+            <li>{% trans %}Rzuć <b>2k6</b> na tabelę potworów odpowiedniego poziomu (★ / ★★ / ★★★) i zapisz jego ŻYCIE i ATAK.{% endtrans %}</li>
+            <li>{% trans %}<b>Runda:</b> ty rzucasz <span class="kbd">k6 + ATAK</span>, potwór <span class="kbd">k6 + jego ATAK</span>.{% endtrans %}</li>
+            <li>{% trans %}Kto ma <b>więcej</b>, zabiera przeciwnikowi <b>1 ŻYCIE</b>. <b>Remis</b> — nic się nie dzieje.{% endtrans %}</li>
+            <li>{{ _("Powtarzaj rundy, aż ktoś straci całe życie.") }}</li>
           </ol>
         </div>
         <div>
           <ul class="rule-list">
-            <li><b>OBRONA</b> anuluje stratę życia — tyle razy na walkę, ile masz punktów OBRONY.</li>
-            <li><b>Ucieczka:</b> zamiast rundy rzuć k6. Przy <b>4+</b> wracasz do poprzedniej komnaty.
-                Przy <b>1-3</b> potwór trafia cię raz i zostajesz.</li>
-            <li><b>Zwycięstwo:</b> potwór zostawia łup — rzuć k6 na tabelę złota.</li>
-            <li>Potwór, którego pokonałeś, <b>nie wraca</b> — zamaluj kółko.</li>
+            <li>{% trans %}<b>OBRONA</b> anuluje stratę życia — tyle razy na walkę, ile masz punktów OBRONY.{% endtrans %}</li>
+            <li>{% trans %}<b>Ucieczka:</b> zamiast rundy rzuć k6. Przy <b>4+</b> wracasz do poprzedniej komnaty.
+                Przy <b>1-3</b> potwór trafia cię raz i zostajesz.{% endtrans %}</li>
+            <li>{% trans %}<b>Zwycięstwo:</b> potwór zostawia łup — rzuć k6 na tabelę złota.{% endtrans %}</li>
+            <li>{% trans %}Potwór, którego pokonałeś, <b>nie wraca</b> — zamaluj kółko.{% endtrans %}</li>
           </ul>
         </div>
       </div>
     </div>
 
     <div class="panel accent-healing">
-      <h2>Gdy stracisz całe życie</h2>
-      <p class="lead" style="margin-top:0">Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową
-      maksymalnego życia i tracisz <b>połowę złota</b> (zaokrąglij w dół).</p>
-      <p class="tiny">Jeśli nie odpocząłeś jeszcze przy żadnym ognisku — wyprawa się kończy.
-      Zacznij tę mapę od nowa nową postacią. Poprzednia zostaje w dzienniku wyprawy jako poległa.</p>
+      <h2>{{ _("Gdy stracisz całe życie") }}</h2>
+      <p class="lead" style="margin-top:0">{% trans %}Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową
+      maksymalnego życia i tracisz <b>połowę złota</b> (zaokrąglij w dół).{% endtrans %}</p>
+      <p class="tiny">{% trans %}Jeśli nie odpocząłeś jeszcze przy żadnym ognisku — wyprawa się kończy.
+      Zacznij tę mapę od nowa nową postacią. Poprzednia zostaje w dzienniku wyprawy jako poległa.{% endtrans %}</p>
     </div>
 
     <div class="panel accent-treasure">
-      <h2>Ogniska, kupiec, drzwi</h2>
+      <h2>{{ _("Ogniska, kupiec, drzwi") }}</h2>
       <ul class="rule-list">
-        <li><b>Ognisko</b> — rzuć k6 na tabelę ognisk. Każde ognisko działa <b>tylko raz</b>.</li>
-        <li><b>Kupiec</b> — stały cennik, kupujesz co chcesz. Rzut k6 wskazuje <b>towar dnia</b>: dziś za pół ceny. Skupuje twoje łupy za połowę wartości.</li>
-        <li><b>Zamknięte drzwi</b> — przechodzisz tylko z <b>kluczem</b> albo wytrychem. Bez tego zawracasz.</li>
-        <li><b>Klucz</b> zawsze leży po tej samej stronie drzwi co wejście — da się go znaleźć.</li>
-        <li><b>Rany bossa zostają</b> — wracając, odzyskuje tylko 2 życia.</li>
+        <li>{% trans %}<b>Ognisko</b> — rzuć k6 na tabelę ognisk. Każde ognisko działa <b>tylko raz</b>.{% endtrans %}</li>
+        <li>{% trans %}<b>Kupiec</b> — stały cennik, kupujesz co chcesz. Rzut k6 wskazuje <b>towar dnia</b>: dziś za pół ceny. Skupuje twoje łupy za połowę wartości.{% endtrans %}</li>
+        <li>{% trans %}<b>Zamknięte drzwi</b> — przechodzisz tylko z <b>kluczem</b> albo wytrychem. Bez tego zawracasz.{% endtrans %}</li>
+        <li>{% trans %}<b>Klucz</b> zawsze leży po tej samej stronie drzwi co wejście — da się go znaleźć.{% endtrans %}</li>
+        <li>{% trans %}<b>Rany bossa zostają</b> — wracając, odzyskuje tylko 2 życia.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel" style="grid-column: span 2; padding-bottom:2mm">
-      <h2>Warianty</h2>
+      <h2>{{ _("Warianty") }}</h2>
       <div class="grid g3" style="gap:3mm; font-size:6.6pt; line-height:1.28">
         <div>
-          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">2-4 GRACZY</h3>
-          <p class="tiny">Każdy ma pionek i kartę, ruszacie się po kolei. Złoto wspólne,
-          ekwipunek osobny. Razem: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">{{ _("2-4 GRACZY") }}</h3>
+          <p class="tiny">{% trans %}Każdy ma pionek i kartę, ruszacie się po kolei. Złoto wspólne,
+          ekwipunek osobny. Razem: rzuca ten z wyższym ATAKIEM, drugi daje +1.{% endtrans %}</p>
         </div>
         <div>
-          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">CZYSTY LOS</h3>
-          <p class="tiny">Kierunek wybiera k6: <b>1-2</b> →, <b>3-4</b> ↓, <b>5</b> ←, <b>6</b> ↑.
-          Ściana w tę stronę? Idź o jedno pole w dowolnym otwartym kierunku.</p>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">{{ _("CZYSTY LOS") }}</h3>
+          <p class="tiny">{% trans %}Kierunek wybiera k6: <b>1-2</b> →, <b>3-4</b> ↓, <b>5</b> ←, <b>6</b> ↑.
+          Ściana w tę stronę? Idź o jedno pole w dowolnym otwartym kierunku.{% endtrans %}</p>
         </div>
         <div>
-          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">TRYB HARDCORE</h3>
-          <p class="tiny">Bez powrotu do ogniska: utrata życia kończy wyprawę. Za to każdy boss
-          daje +1 ATAK na stałe.</p>
+          <h3 class="tiny" style="font-weight:bold;letter-spacing:.1em;margin:0 0 1mm">{{ _("TRYB HARDCORE") }}</h3>
+          <p class="tiny">{% trans %}Bez powrotu do ogniska: utrata życia kończy wyprawę. Za to każdy boss
+          daje +1 ATAK na stałe.{% endtrans %}</p>
         </div>
       </div>
     </div>
 
   </div>
 
-  {{ m.foot("Lochy i Kości · Szybki Loch", "Arkusz 01 · zasady") }}
+  {{ m.foot(_("Lochy i Kości · Szybki Loch"), _("Arkusz 01 · zasady")) }}
 </div>
 {% endblock %}

@@ -17,82 +17,82 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Wyprawy Malucha", "Moja książeczka", "boss") }}
+  {{ z.cover(1, _("Wyprawy Malucha"), _("Moja książeczka"), "boss") }}
 
-  {% call z.page(2, "Jak grać") %}
+  {% call z.page(2, _("Jak grać")) %}
     <div class="large-icon i-magic"><svg viewBox="0 0 64 64"><use href="#icon-die"/></svg></div>
-    <p><b>1.</b> Rzuć kostką. Tyle pól idziesz.</p>
-    <p><b>2.</b> Idź w bok, w górę albo w dół — ale nigdy przez grubą czarną kreskę.
-       To ściana!</p>
-    <p><b>3.</b> Zobacz obrazek w polu i zrób, co mówi.</p>
-    <p><b>4.</b> Zamaluj kółeczko w rogu.</p>
-    <p style="margin-top:auto"><b>Ile masz serc?</b> Tyle, co twój bohater:<br>
+    <p>{% trans %}<b>1.</b> Rzuć kostką. Tyle pól idziesz.{% endtrans %}</p>
+    <p>{% trans %}<b>2.</b> Idź w bok, w górę albo w dół — ale nigdy przez grubą czarną kreskę.
+       To ściana!{% endtrans %}</p>
+    <p>{% trans %}<b>3.</b> Zobacz obrazek w polu i zrób, co mówi.{% endtrans %}</p>
+    <p>{% trans %}<b>4.</b> Zamaluj kółeczko w rogu.{% endtrans %}</p>
+    <p style="margin-top:auto">{% trans %}<b>Ile masz serc?</b> Tyle, co twój bohater:{% endtrans %}<br>
        {% for b in classes.kids %}{{ b.name }} <b>{{ b.hearts }}</b>{{ "" if loop.last else " · " }}{% endfor %}</p>
   {% endcall %}
 
-  {% call z.page(3, "Potwory") %}
+  {% call z.page(3, _("Potwory")) %}
     <div class="large-icon i-monster"><svg viewBox="0 0 64 64"><use href="#icon-monster1"/></svg></div>
-    <p>Spotkałeś potwora? <b>Rzuć kostką!</b></p>
+    <p>{% trans %}Spotkałeś potwora? <b>Rzuć kostką!</b>{% endtrans %}</p>
     <p style="text-align:center;border:1.2pt solid var(--monster);border-radius:1.5mm;padding:2mm">
-       <b style="font-size:11pt">3 4 5 6</b><br>wygrywasz!</p>
+       {% trans %}<b style="font-size:11pt">3 4 5 6</b><br>wygrywasz!{% endtrans %}</p>
     <p style="text-align:center;border:1.2pt solid var(--ink-faint);border-radius:1.5mm;padding:2mm;margin-top:1.5mm">
-       <b style="font-size:11pt">1 2</b><br>tracisz jedno serce<br>i rzucasz jeszcze raz</p>
-    <p style="margin-top:auto"><b>Większy potwór ★★</b> ma <b>2 serca</b> — rzucasz tak samo,
-       ale musisz trafić dwa razy. Pokonany potwór już nie wraca.</p>
+       {% trans %}<b style="font-size:11pt">1 2</b><br>tracisz jedno serce<br>i rzucasz jeszcze raz{% endtrans %}</p>
+    <p style="margin-top:auto">{% trans %}<b>Większy potwór ★★</b> ma <b>2 serca</b> — rzucasz tak samo,
+       ale musisz trafić dwa razy. Pokonany potwór już nie wraca.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(4, "Boss!") %}
+  {% call z.page(4, _("Boss!")) %}
     <div class="large-icon i-boss"><svg viewBox="0 0 64 64"><use href="#icon-boss"/></svg></div>
-    <p>Na końcu mapy czeka <b>boss</b>. Ma <b>3 serca</b>.</p>
-    <p>Walczysz tak samo jak z potworem — aż zabierzesz mu wszystkie trzy.</p>
-    <p><b>Ale uwaga!</b> Boss siedzi za zamkniętymi drzwiami. Najpierw musisz znaleźć
-       <b>klucz</b>.</p>
-    <p style="margin-top:auto"><b>Pokonasz bossa = wygrałeś całą mapę!</b></p>
+    <p>{% trans %}Na końcu mapy czeka <b>boss</b>. Ma <b>3 serca</b>.{% endtrans %}</p>
+    <p>{% trans %}Walczysz tak samo jak z potworem — aż zabierzesz mu wszystkie trzy.{% endtrans %}</p>
+    <p>{% trans %}<b>Ale uwaga!</b> Boss siedzi za zamkniętymi drzwiami. Najpierw musisz znaleźć
+       <b>klucz</b>.{% endtrans %}</p>
+    <p style="margin-top:auto">{% trans %}<b>Pokonasz bossa = wygrałeś całą mapę!</b>{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(5, "Co to za obrazki") %}
+  {% call z.page(5, _("Co to za obrazki")) %}
     {{ z.legend([
-      ("treasure",    "i-treasure",    "<b>Skrzynia</b> — 2 klejnoty"),
-      ("gem",  "i-treasure",    "<b>Klejnot</b> — 1 klejnot"),
-      ("campfire",  "i-healing", "<b>Ognisko</b> — +2 serca"),
-      ("potion", "i-healing", "<b>Mikstura</b> — +1 serce"),
-      ("trap",  "i-trap",  "<b>Pułapka</b> — −1 serce")
+      ("treasure",    "i-treasure",    _("<b>Skrzynia</b> — 2 klejnoty")),
+      ("gem",  "i-treasure",    _("<b>Klejnot</b> — 1 klejnot")),
+      ("campfire",  "i-healing", _("<b>Ognisko</b> — +2 serca")),
+      ("potion", "i-healing", _("<b>Mikstura</b> — +1 serce")),
+      ("trap",  "i-trap",  _("<b>Pułapka</b> — −1 serce"))
     ]) }}
   {% endcall %}
 
-  {% call z.page(6, "I jeszcze te") %}
+  {% call z.page(6, _("I jeszcze te")) %}
     {{ z.legend([
-      ("key",   "i-treasure",   "<b>Klucz</b> — zabierz go!"),
-      ("door",   "i-trap", "<b>Drzwi</b> — wejdziesz z kluczem"),
-      ("riddle", "i-magic",   "<b>Zagadka</b> — rzuć: 4 5 6 = klejnot"),
-      ("entrance", "i-healing","<b>Zielona strzałka</b> — tu zaczynasz"),
-      ("empty",   "",          "<b>Kropka</b> — pusto, idź dalej")
+      ("key",   "i-treasure",   _("<b>Klucz</b> — zabierz go!")),
+      ("door",   "i-trap", _("<b>Drzwi</b> — wejdziesz z kluczem")),
+      ("riddle", "i-magic",   _("<b>Zagadka</b> — rzuć: 4 5 6 = klejnot")),
+      ("entrance", "i-healing",_("<b>Zielona strzałka</b> — tu zaczynasz")),
+      ("empty",   "",          _("<b>Kropka</b> — pusto, idź dalej"))
     ]) }}
   {% endcall %}
 
-  {% call z.page(7, "Nie martw się") %}
+  {% call z.page(7, _("Nie martw się")) %}
     <div class="large-icon i-healing"><svg viewBox="0 0 64 64"><use href="#icon-campfire"/></svg></div>
-    <p>Straciłeś wszystkie serca? <b>Nic strasznego!</b></p>
-    <p>Wracasz do ostatniego <b>ogniska</b>, dostajesz <b>2 serca</b> i grasz dalej.</p>
-    <p><b>W tej grze nie da się przegrać na zawsze.</b></p>
-    <p style="margin-top:auto">Gracie we dwoje? Rzucajcie na zmianę. Klejnoty zbieracie razem!</p>
+    <p>{% trans %}Straciłeś wszystkie serca? <b>Nic strasznego!</b>{% endtrans %}</p>
+    <p>{% trans %}Wracasz do ostatniego <b>ogniska</b>, dostajesz <b>2 serca</b> i grasz dalej.{% endtrans %}</p>
+    <p>{% trans %}<b>W tej grze nie da się przegrać na zawsze.</b>{% endtrans %}</p>
+    <p style="margin-top:auto">{% trans %}Gracie we dwoje? Rzucajcie na zmianę. Klejnoty zbieracie razem!{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(8, "Moja karta") %}
-    <h3>Jak mam na imię</h3>
+  {% call z.page(8, _("Moja karta")) %}
+    <h3>{{ _("Jak mam na imię") }}</h3>
     <div style="border-bottom:1pt solid var(--ink-faint);height:6mm"></div>
-    <h3>Moje serca <span style="font-weight:normal;font-size:6pt">(4 albo 5 — zamaluj zbędne)</span></h3>
+    <h3>{% trans %}Moje serca <span style="font-weight:normal;font-size:6pt">(4 albo 5 — zamaluj zbędne)</span>{% endtrans %}</h3>
     <div class="hearts-mini" style="justify-content:flex-start">
       {% for i in range(classes.kids | map(attribute="hearts") | max) %}<span></span>{% endfor %}
     </div>
-    <h3>Moje klejnoty</h3>
+    <h3>{{ _("Moje klejnoty") }}</h3>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm">
       {% for i in range(24) %}
       <span style="aspect-ratio:1;border:1pt solid var(--treasure);border-radius:0.8mm"></span>
       {% endfor %}
     </div>
     {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
-    <h3>Pokonane bossy ({{ map_count }})</h3>
+    <h3>{% trans %}Pokonane bossy ({{ map_count }}){% endtrans %}</h3>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm">
       {% for i in range(map_count) %}
       <span style="aspect-ratio:1;border:1.2pt solid var(--boss);border-radius:1mm"></span>
@@ -102,5 +102,5 @@
 
 {% endcall %}
 
-{{ z.instructions("Wyprawy Malucha") }}
+{{ z.instructions(_("Wyprawy Malucha")) }}
 {% endblock %}

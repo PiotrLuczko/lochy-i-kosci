@@ -51,60 +51,60 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Karta postaci", "Pełna Wyprawa · po jednej na gracza · nadaje się do laminowania") }}
+  {{ m.head(_("Karta postaci"), _("Pełna Wyprawa · po jednej na gracza · nadaje się do laminowania")) }}
 
   <div style="display:flex; flex-direction:column; gap:3mm; flex:1 1 auto">
 
     <div class="fields">
       <div class="field-text" style="flex:2 1 auto">
-        <div class="tag">Imię bohatera</div><div class="line"></div>
+        <div class="tag">{{ _("Imię bohatera") }}</div><div class="line"></div>
       </div>
       <div class="field-text">
-        <div class="tag">Klasa</div><div class="line"></div>
+        <div class="tag">{{ _("Klasa") }}</div><div class="line"></div>
       </div>
       <div class="field-text">
-        <div class="tag">Przydomek</div><div class="line"></div>
+        <div class="tag">{{ _("Przydomek") }}</div><div class="line"></div>
       </div>
     </div>
 
     <div style="display:flex; gap:3mm">
       <div class="attributes" style="flex:1 1 auto">
-        <div class="attribute"><div class="name">Siła</div><div class="square"></div>
-          <div class="under">walka wręcz · dźwiganie</div></div>
-        <div class="attribute"><div class="name">Zręczność</div><div class="square"></div>
-          <div class="under">unik · pułapki · zamki</div></div>
-        <div class="attribute"><div class="name">Umysł</div><div class="square"></div>
-          <div class="under">zagadki · magia · wiedza</div></div>
+        <div class="attribute"><div class="name">{{ _("Siła") }}</div><div class="square"></div>
+          <div class="under">{{ _("walka wręcz · dźwiganie") }}</div></div>
+        <div class="attribute"><div class="name">{{ _("Zręczność") }}</div><div class="square"></div>
+          <div class="under">{{ _("unik · pułapki · zamki") }}</div></div>
+        <div class="attribute"><div class="name">{{ _("Umysł") }}</div><div class="square"></div>
+          <div class="under">{{ _("zagadki · magia · wiedza") }}</div></div>
       </div>
       {# Current life, mana and rations change every round, so their tracks live on
          the single-use Quest sheet, so that this card can be laminated.
          Only the maxima stay here, which rise once per level. #}
       <div class="panel" style="flex:1 1 auto">
-        <h2>Maksima</h2>
+        <h2>{{ _("Maksima") }}</h2>
         <div class="maxima">
-          <div class="max"><span class="field-label">Życie</span><span class="tick-box"></span></div>
-          <div class="max"><span class="field-label">Mana / wiara</span><span class="tick-box"></span></div>
-          <div class="max"><span class="field-label">Racje</span><span class="tick-box"></span></div>
+          <div class="max">{% trans %}<span class="field-label">Życie</span><span class="tick-box"></span>{% endtrans %}</div>
+          <div class="max">{% trans %}<span class="field-label">Mana / wiara</span><span class="tick-box"></span>{% endtrans %}</div>
+          <div class="max">{% trans %}<span class="field-label">Racje</span><span class="tick-box"></span>{% endtrans %}</div>
         </div>
         <div class="tiny" style="margin-top:1.5mm">
-          Ile masz <b>teraz</b> — na Arkuszu wyprawy (arkusz 03). Tu tylko sufity,
-          które rosną przy awansie.
+          {% trans %}Ile masz <b>teraz</b> — na Arkuszu wyprawy (arkusz 03). Tu tylko sufity,
+          które rosną przy awansie.{% endtrans %}
         </div>
       </div>
     </div>
 
     <div class="fight-fields">
-      <div class="fight-field"><div class="tag">Atak</div><div class="square"></div></div>
-      <div class="fight-field"><div class="tag">Obrona</div><div class="square"></div></div>
-      <div class="fight-field"><div class="tag">Złoto</div><div class="square"></div></div>
-      <div class="fight-field"><div class="tag">Punkty doświadczenia</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">{{ _("Atak") }}</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">{{ _("Obrona") }}</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">{{ _("Złoto") }}</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">{{ _("Punkty doświadczenia") }}</div><div class="square"></div></div>
     </div>
 
     <div class="panel">
-      <h2>Poziom — zamaluj osiągnięty</h2>
+      <h2>{{ _("Poziom — zamaluj osiągnięty") }}</h2>
       <div class="levels">
         {% for p in classes.rpg_levels %}
-        <div class="p"><b>{{ p.level }}</b>{{ p.xp }} PD</div>
+        <div class="p">{% trans level=p.level, xp=p.xp %}<b>{{ level }}</b>{{ xp }} PD{% endtrans %}</div>
         {% endfor %}
       </div>
     </div>
@@ -112,42 +112,42 @@
     <div style="display:flex; gap:3mm; flex:1 1 auto; min-height:0">
 
       <div class="panel section" style="flex:1 1 50%">
-        <h2>Ekwipunek — 8 slotów</h2>
+        <h2>{{ _("Ekwipunek — 8 slotów") }}</h2>
         <div class="slots8">
           {% for i in range(1, 9) %}
           <div class="slot8"><span class="num">{{ i }}</span><span class="rule-line"></span></div>
           {% endfor %}
         </div>
-        <div class="tag" style="margin-top:2.5mm">Zdolności klasowe</div>
+        <div class="tag" style="margin-top:2.5mm">{{ _("Zdolności klasowe") }}</div>
         {{ m.lines(3) }}
       </div>
 
       <div class="panel section" style="flex:1 1 50%">
-        <h2>Znane czary</h2>
+        <h2>{{ _("Znane czary") }}</h2>
         <div class="slots8" style="grid-template-columns:1fr">
           {% for i in range(1, 7) %}
           <div class="slot8"><span class="num">{{ i }}</span><span class="rule-line"></span></div>
           {% endfor %}
         </div>
-        <div class="tag" style="margin-top:2.5mm">Notatki, klątwy, obietnice</div>
+        <div class="tag" style="margin-top:2.5mm">{{ _("Notatki, klątwy, obietnice") }}</div>
         {{ m.lines(4) }}
       </div>
 
     </div>
 
     <div class="panel">
-      <h2>Postęp wyprawy</h2>
+      <h2>{{ _("Postęp wyprawy") }}</h2>
       <div style="display:flex; gap:5mm; align-items:flex-start; flex-wrap:wrap">
         <div>
-          <div class="tiny" style="margin-bottom:1mm">Przebyte mapy (24)</div>
+          <div class="tiny" style="margin-bottom:1mm">{{ _("Przebyte mapy (24)") }}</div>
           {{ m.track(24, none, "small boxes10", 6) }}
         </div>
         <div>
-          <div class="tiny" style="margin-bottom:1mm">Pokonani Władcy Wypraw</div>
+          <div class="tiny" style="margin-bottom:1mm">{{ _("Pokonani Władcy Wypraw") }}</div>
           {{ m.track(4, "boss", "") }}
         </div>
         <div style="flex:1 1 auto; min-width:50mm">
-          <div class="tiny" style="margin-bottom:1mm">Po co tam poszedłeś</div>
+          <div class="tiny" style="margin-bottom:1mm">{{ _("Po co tam poszedłeś") }}</div>
           <div class="write-line"></div>
         </div>
       </div>
@@ -155,6 +155,6 @@
 
   </div>
 
-  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 02 · karta postaci") }}
+  {{ m.foot(_("Lochy i Kości · Pełna Wyprawa"), _("Arkusz 02 · karta postaci")) }}
 </div>
 {% endblock %}

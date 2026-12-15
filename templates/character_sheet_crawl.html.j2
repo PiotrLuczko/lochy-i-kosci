@@ -32,14 +32,14 @@
 {% macro card(number) %}
 <div class="card">
   <div class="card-title">
-    <h2>Karta postaci</h2>
+    <h2>{{ _("Karta postaci") }}</h2>
     <span class="hero-name"></span>
     {# the name table is two d6 columns, not a 2d6 sum: see the tables sheet, page 5 #}
-    <span class="tiny">imię bohatera (rzuć dwa k6 na tabelę imion, arkusz 06 str. 5)</span>
+    {% trans %}<span class="tiny">imię bohatera (rzuć dwa k6 na tabelę imion, arkusz 06 str. 5)</span>{% endtrans %}
   </div>
 
   <div>
-    <div class="section-tag">Kim jesteś — zamaluj kółko</div>
+    <div class="section-tag">{{ _("Kim jesteś — zamaluj kółko") }}</div>
     <div class="class-choice">
       {% for k in classes.crawl %}
       <div class="hero-class-mini">
@@ -47,7 +47,7 @@
           <svg viewBox="0 0 64 64"><use href="#icon-{{ k.icon }}"/></svg>{{ k.name }}
           <span class="circle"></span>
         </div>
-        <div>ŻYCIE {{ k.life }} · ATAK +{{ k.attack }} · OBRONA {{ k.defense }}</div>
+        <div>{% trans life=k.life, attack=k.attack, defense=k.defense %}ŻYCIE {{ life }} · ATAK +{{ attack }} · OBRONA {{ defense }}{% endtrans %}</div>
         <div style="color:var(--ink-soft);margin-top:0.6mm">{{ k.ability }}</div>
       </div>
       {% endfor %}
@@ -57,14 +57,14 @@
   {# Life falls and rises every round during a game, so its track lives on
      the single-use Quest sheet, so that this card can be laminated. #}
   <div class="stats">
-    <div class="stat"><div class="tag">Atak</div><div class="tick-box"></div></div>
-    <div class="stat"><div class="tag">Obrona</div><div class="tick-box"></div></div>
-    <div class="stat"><div class="tag">Życie maks.</div><div class="tick-box"></div></div>
-    <div class="stat"><div class="tag">Złoto — suma</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">{{ _("Atak") }}</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">{{ _("Obrona") }}</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">{{ _("Życie maks.") }}</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">{{ _("Złoto — suma") }}</div><div class="tick-box"></div></div>
   </div>
 
   <div>
-    <div class="section-tag">Ekwipunek — 3 sloty (broń i zbroja też zajmują slot)</div>
+    <div class="section-tag">{{ _("Ekwipunek — 3 sloty (broń i zbroja też zajmują slot)") }}</div>
     <div class="slots">
       <div class="slot"><span class="caption">1</span></div>
       <div class="slot"><span class="caption">2</span></div>
@@ -74,17 +74,17 @@
 
   <div class="two-col" style="flex:1 1 auto;min-height:0">
     <div>
-      <div class="section-tag">Notatki, zdolności, klątwy</div>
+      <div class="section-tag">{{ _("Notatki, zdolności, klątwy") }}</div>
       {{ m.lines(5) }}
     </div>
     <div>
-      <div class="section-tag">Przebyte mapy</div>
+      <div class="section-tag">{{ _("Przebyte mapy") }}</div>
       {{ m.track(24, none, "small boxes10", 6) }}
-      <div class="section-tag" style="margin-top:2mm">Pokonane bossy</div>
+      <div class="section-tag" style="margin-top:2mm">{{ _("Pokonane bossy") }}</div>
       {{ m.track(4, "boss", "") }}
       <div class="tiny" style="margin-top:1.5mm">
-        Życie, złoto z lochu i walki — na <b>Arkuszu wyprawy</b>.
-        Tu wpisujesz tylko to, co zostaje między partiami.
+        {% trans %}Życie, złoto z lochu i walki — na <b>Arkuszu wyprawy</b>.
+        Tu wpisujesz tylko to, co zostaje między partiami.{% endtrans %}
       </div>
     </div>
   </div>
@@ -93,10 +93,10 @@
 
 {% block content %}
 <div class="page">
-  {{ m.head("Karta postaci", "Szybki Loch · przetnij na dwie · nadaje się do laminowania") }}
+  {{ m.head(_("Karta postaci"), _("Szybki Loch · przetnij na dwie · nadaje się do laminowania")) }}
   {{ card(1) }}
   <div class="cut-line"></div>
   {{ card(2) }}
-  {{ m.foot("Lochy i Kości · Szybki Loch", "Arkusz 02 · karta postaci") }}
+  {{ m.foot(_("Lochy i Kości · Szybki Loch"), _("Arkusz 02 · karta postaci")) }}
 </div>
 {% endblock %}
