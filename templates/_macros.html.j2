@@ -1,0 +1,42 @@
+{# ---------- shared macros used by every sheet ---------- #}
+
+{% macro icon(name, css_class="", style="") -%}
+<svg class="icon {{ css_class }}"{% if style %} style="{{ style }}"{% endif %}><use href="#icon-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro head(title, subtitle) -%}
+<div class="sheet-head">
+  <h1>{{ title }}</h1>
+  <div class="sub">{{ subtitle }}</div>
+</div>
+{%- endmacro %}
+
+{% macro foot(left, right) -%}
+<div class="sheet-foot"><span>{{ left }}</span><span>{{ right }}</span></div>
+{%- endmacro %}
+
+{# a track of boxes to cross out; the icon is drawn as a faint outline #}
+{% macro track(n, icon_name=none, css_class="", mark_every=0) -%}
+<div class="track {{ css_class }}">
+  {%- for i in range(n) %}
+  <div class="cell{% if mark_every and (i + 1) % mark_every == 0 %} milestone{% endif %}">
+    {%- if icon_name %}<svg style="opacity:.28"><use href="#icon-{{ icon_name }}"/></svg>{% endif -%}
+  </div>
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{% macro lines(n) -%}
+{%- for i in range(n) %}<div class="write-line"></div>{% endfor -%}
+{%- endmacro %}
+
+{% macro table(die_header, content_header, rows) -%}
+<table class="roll">
+  <thead><tr><th>{{ die_header }}</th><th>{{ content_header }}</th></tr></thead>
+  <tbody>
+  {%- for w in rows %}
+    <tr><td class="d">{{ w[0] }}</td><td>{{ w[1] }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+{%- endmacro %}

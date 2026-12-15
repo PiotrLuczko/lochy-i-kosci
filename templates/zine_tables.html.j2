@@ -2,7 +2,7 @@
 {% import "_zine.html.j2" as z %}
 {% set css_extra = css_zine %}
 
-{% macro potwory_tab(items) %}
+{% macro monster_table(items) %}
 <table class="roll">
   <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th></tr></thead>
   <tbody>
@@ -15,27 +15,27 @@
 {% endmacro %}
 
 {% block content %}
-{% call z.arkusz() %}
+{% call z.sheet() %}
 
-  {{ z.okladka(1, "Tabele", "Wszystkie rzuty w kieszeni", "scroll") }}
+  {{ z.cover(1, "Tabele", "Wszystkie rzuty w kieszeni", "scroll") }}
 
-  {% call z.strona(2, "★ Potwory słabe") %}
-    {{ potwory_tab(monsters.level1) }}
+  {% call z.page(2, "★ Potwory słabe") %}
+    {{ monster_table(monsters.level1) }}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
       Ż = życie potwora, A = jego bonus do rzutu. Zdolności specjalne — pełny arkusz A4.</p>
   {% endcall %}
 
-  {% call z.strona(3, "★★ Potwory groźne") %}
-    {{ potwory_tab(monsters.level2) }}
+  {% call z.page(3, "★★ Potwory groźne") %}
+    {{ monster_table(monsters.level2) }}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
       Środek tabeli (6-8) wypada najczęściej. 2 i 12 to rzadkie spotkania.</p>
   {% endcall %}
 
-  {% call z.strona(4, "★★★ Potwory śmiertelne") %}
-    {{ potwory_tab(monsters.level3) }}
+  {% call z.page(4, "★★★ Potwory śmiertelne") %}
+    {{ monster_table(monsters.level3) }}
   {% endcall %}
 
-  {% call z.strona(5, "Skrzynia — 2k6") %}
+  {% call z.page(5, "Skrzynia — 2k6") %}
     <table class="roll"><tbody>
       {% for s in treasures.chest %}
       <tr><td class="d">{{ s.sum }}</td><td><b>{{ s.name }}</b><br>
@@ -44,7 +44,7 @@
     </tbody></table>
   {% endcall %}
 
-  {% call z.strona(6, "Pułapki — 2k6") %}
+  {% call z.page(6, "Pułapki — 2k6") %}
     <table class="roll"><tbody>
       {% for p in events.traps %}
       <tr><td class="d">{{ p.sum }}</td><td><b>{{ p.name }}</b> <span style="color:var(--ink-soft)">({{ p.test }})</span><br>
@@ -54,7 +54,7 @@
     <p style="margin-top:1mm;font-size:5.6pt">W Szybkim Lochu bez atrybutów: rzuć k6, <b>4+</b> unikasz.</p>
   {% endcall %}
 
-  {% call z.strona(7, "Złoto · klejnot · mikstura") %}
+  {% call z.page(7, "Złoto · klejnot · mikstura") %}
     <h3>Sakwa złota — k6</h3>
     <table class="roll"><tbody>
       {% for s in treasures.gold %}<tr><td class="d">{{ s.d }}</td><td>{{ s.value }}</td></tr>{% endfor %}
@@ -69,7 +69,7 @@
     </tbody></table>
   {% endcall %}
 
-  {% call z.strona(8, "Ognisko · ołtarz · kupiec") %}
+  {% call z.page(8, "Ognisko · ołtarz · kupiec") %}
     <h3>Ognisko — k6</h3>
     <table class="roll"><tbody>
       {% for o in events.campfire %}
@@ -88,5 +88,5 @@
 
 {% endcall %}
 
-{{ z.instrukcja("Tabele losowe") }}
+{{ z.instructions("Tabele losowe") }}
 {% endblock %}

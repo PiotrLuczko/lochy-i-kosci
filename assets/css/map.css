@@ -1,0 +1,261 @@
+/* ============================================================
+   Dungeon board: the grid of rooms, the side bar, the boss card
+   ============================================================ */
+
+/* themes: they change only the header accent and the faint tint of the grid,
+   walls and icons stay black so that they read well in print */
+.dungeon[data-theme="crypts"]     { --accent: #5b4a6a; --board-tint: #f4f1f6; }
+.dungeon[data-theme="mine"]   { --accent: #7a5326; --board-tint: #f7f2ea; }
+.dungeon[data-theme="water"]       { --accent: #24657f; --board-tint: #edf4f7; }
+.dungeon[data-theme="dragon"]       { --accent: #97341c; --board-tint: #f9efe9; }
+.dungeon[data-theme="swamp"]      { --accent: #4d6b33; --board-tint: #f0f4ea; }
+.dungeon[data-theme="air"]  { --accent: #3b5f8a; --board-tint: #eef2f8; }
+.dungeon[data-theme="fire"]      { --accent: #a3431a; --board-tint: #fbf0e8; }
+.dungeon[data-theme="forest"]        { --accent: #2f6b3f; --board-tint: #eef6ef; }
+.dungeon[data-theme="magic"]      { --accent: #6b3fa0; --board-tint: #f4effa; }
+
+:root[data-ink="low"] .dungeon { --board-tint: #fff; }
+
+/* ---------------- board header ---------------- */
+.dungeon-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 3mm;
+  border-bottom: 3pt solid var(--accent);
+  padding-bottom: 1.5mm;
+  margin-bottom: 3mm;
+  flex: 0 0 auto;
+}
+.dungeon-number {
+  font-family: var(--f-title);
+  font-size: 26pt;
+  line-height: 0.85;
+  color: var(--accent);
+  font-weight: bold;
+}
+.dungeon-titles { flex: 1 1 auto; }
+.dungeon-titles h1 {
+  font-family: var(--f-title);
+  font-size: 16pt;
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+.dungeon-titles .quest {
+  font-size: 8pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.difficulty { display: flex; align-items: center; gap: 1mm; padding-bottom: 1mm; }
+.difficulty .pip {
+  width: 3mm; height: 3mm; border-radius: 50%;
+  border: 1pt solid var(--accent);
+}
+.difficulty .pip.on { background: var(--accent); }
+.difficulty .label {
+  font-size: 6.5pt; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-right: 1mm;
+}
+
+/* ---------------- layout: grid + side bar ---------------- */
+.dungeon-body { display: flex; gap: 4mm; flex: 0 0 auto; }
+
+/* Under the grid there is a strip for the "START" arrow pointing at the entrance room:
+   without it the player does not know which cell to start from. */
+/* align-self, so that the wrap does not stretch to the height of the side bar: the "START"
+   arrow is anchored to its bottom and then drifted away from the grid */
+.board-grid-wrap { position: relative; flex: 0 0 auto; align-self: flex-start; padding-bottom: 9mm; }
+
+.board-grid {
+  display: grid;
+  background: var(--board-tint);
+  /* a negative outline-offset, because an outline is drawn OUTSIDE the box and does not enter
+     the layout: without it the thick grid outline stuck out 3 pt (1.06 mm) past the 10 mm
+     page margin and the maps came down to 8.9 mm from the edge of the paper. */
+  outline: 3pt solid var(--line);
+  outline-offset: -3pt;
+}
+
+/* A breach in the outer wall opposite the starting room: a white strip covers
+   the grid outline, so you can see that this is the way into the dungeon. */
+.hole-in-wall {
+  position: absolute;
+  background: #fff;
+  z-index: 2;
+}
+.hole-in-wall::before,
+.hole-in-wall::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1.4pt;
+  background: var(--healing);
+}
+.hole-in-wall::before { left: -1.4pt; }
+.hole-in-wall::after  { right: -1.4pt; }
+
+.room.opening { border-bottom-color: transparent; }
+
+.start-marker {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3mm;
+  z-index: 2;
+}
+.start-marker svg { width: 5mm; height: 5mm; fill: var(--healing); }
+.start-marker .caption {
+  font-size: 7pt;
+  font-weight: bold;
+  letter-spacing: 0.16em;
+  color: var(--healing);
+  line-height: 1;
+}
+
+/* Wall = a thick black line, passage = no line.
+   An edge is drawn by both neighbouring cells, so the wall comes out double thick,
+   which makes it clear at a glance on the print where you may go. */
+.room {
+  position: relative;
+  border: 1.6pt solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.room.wall-n { border-top-color:    var(--line); }
+.room.wall-e { border-right-color:  var(--line); }
+.room.wall-s { border-bottom-color: var(--line); }
+.room.wall-w { border-left-color:   var(--line); }
+
+.room .main { width: 52%; height: 52%; }
+.room .main svg { width: 100%; height: 100%; fill: currentColor; }
+
+/* The "I was here" circle: the only place on the board that can be marked at all,
+   and only with a dry-erase marker on the laminate. Whoever plays without laminate puts down
+   a token or crosses out the cell on the mirror grid of the Quest sheet. */
+.room .tick {
+  position: absolute; top: 1mm; right: 1mm;
+  width: 3.2mm; height: 3.2mm;
+  border: 0.8pt solid var(--ink-faint);
+  border-radius: 50%;
+}
+/* monster strength / XP value */
+.room .power {
+  position: absolute; bottom: 0.6mm; left: 1mm;
+  font-size: 6.5pt; font-weight: bold; font-family: var(--f-mono);
+  color: var(--monster);
+}
+.room .xp {
+  position: absolute; bottom: 0.6mm; right: 1mm;
+  font-size: 6pt; font-family: var(--f-mono); color: var(--ink-soft);
+}
+
+/* room backgrounds by content */
+.room-monster1, .room-monster2, .room-monster3 { background: var(--monster-bg); color: var(--monster); }
+.room-boss     { background: var(--boss-bg); color: var(--boss); }
+.room-treasure, .room-gold, .room-gem     { background: var(--treasure-bg); color: var(--treasure); }
+.room-potion { background: var(--healing-bg); color: var(--healing); }
+.room-campfire  { background: var(--healing-bg); color: #b5561a; }
+.room-altar   { background: var(--magic-bg); color: var(--magic); }
+.room-riddle  { background: var(--magic-bg); color: var(--magic); }
+.room-trap  { background: var(--trap-bg); color: var(--trap); }
+.room-water     { background: var(--water-bg); color: var(--water); }
+.room-web{ background: var(--trap-bg); color: var(--ink-soft); }
+.room-skull  { background: var(--trap-bg); color: var(--trap); }
+.room-merchant   { background: var(--treasure-bg); color: #6b4a12; }
+.room-key    { background: #fff; color: var(--treasure); }
+.room-door    { background: var(--trap-bg); color: var(--trap); }
+/* the starting room is to catch the eye: a green background and a thick inner frame */
+.room-entrance {
+  background: var(--healing-bg);
+  color: var(--healing);
+  box-shadow: inset 0 0 0 1.6pt var(--healing);
+}
+.room-empty    { color: var(--ink-faint); }
+
+.room-boss .main { width: 74%; height: 74%; }
+.room-entrance .main { width: 62%; height: 62%; }
+
+/* ---------------- side bar ---------------- */
+.bar { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2.5mm; min-width: 0; }
+.bar .panel { padding: 2mm 2.2mm; }
+.bar .panel > h2 { font-size: 8pt; margin-bottom: 1.4mm; }
+
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6mm 1.5mm; }
+.legend .entry { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; line-height: 1.1; }
+.legend .entry svg { width: 3.4mm; height: 3.4mm; flex: 0 0 auto; fill: currentColor; }
+
+.move-list { margin: 0; padding-left: 3.5mm; font-size: 6.8pt; line-height: 1.35; }
+.move-list li { margin-bottom: 0.8mm; }
+
+/* ---------------- bottom of the sheet ---------------- */
+/* bottom margin 5 mm: the sheet footer takes up 284-286 mm and without that reserve
+   the outline of the boss card cut through the caption "Mapa 12/12 · seed …" */
+.bottom { display: flex; gap: 4mm; margin-top: 3mm; margin-bottom: 5mm;
+       flex: 1 1 auto; min-height: 0; }
+
+/* A reminder panel instead of the old "Journal of this dungeon": the board is for
+   laminating, so there is not a single field to write in on it. */
+.reminder { flex: 1 1 38%; display: flex; flex-direction: column; }
+.reminder .lead-mini { font-size: 7.4pt; line-height: 1.35; margin: 0 0 1.5mm; }
+.notes-list { list-style: none; margin: 0; padding: 0; font-size: 7.4pt; line-height: 1.3; }
+.notes-list li { display: flex; align-items: center; gap: 1.5mm; margin-bottom: 1.1mm; }
+.notes-list li svg { width: 4mm; height: 4mm; flex: 0 0 auto; fill: var(--ink-soft); }
+
+/* ---------------- boss card ---------------- */
+.boss-card {
+  flex: 1 1 62%;
+  border: 2.2pt solid var(--boss);
+  border-radius: 1.5mm;
+  background: var(--boss-card-bg);
+  padding: 2.5mm 3mm;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+  min-height: 0;
+}
+.boss-card .header {
+  display: flex; align-items: center; gap: 2mm;
+  border-bottom: 1pt solid var(--boss);
+  padding-bottom: 1.2mm;
+}
+.boss-card .header svg { width: 8mm; height: 8mm; fill: var(--boss); flex: 0 0 auto; }
+.boss-card .header .title {
+  font-family: var(--f-title); font-size: 12.5pt; line-height: 1; flex: 1 1 auto;
+}
+.boss-card .header .role {
+  font-size: 6.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--boss);
+}
+.boss-stats { display: flex; gap: 4mm; align-items: center; flex-wrap: wrap; }
+.boss-stats .block { display: flex; align-items: center; gap: 1.5mm; }
+.boss-stats .tag {
+  font-size: 6.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+}
+.boss-stats .value {
+  font-family: var(--f-title); font-size: 15pt; line-height: 1;
+}
+.boss-columns { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.boss-texts { font-size: 8pt; line-height: 1.4; }
+.boss-texts b { color: var(--boss); }
+.boss-texts p { margin: 0 0 1.2mm; }
+
+/* ---------------- size variants ---------------- */
+.dungeon.large .room .main { width: 46%; height: 46%; }
+.dungeon.large .room .tick { width: 4mm; height: 4mm; }
+.dungeon.large .legend { grid-template-columns: 1fr; }
+.dungeon.large .legend .entry { font-size: 8pt; }
+.dungeon.large .legend .entry svg { width: 5mm; height: 5mm; }
+.dungeon.large .move-list { font-size: 8.5pt; }
+.dungeon.large .bar .panel > h2 { font-size: 9.5pt; }
+/* The kids' board has a larger grid and a one-column legend, so there is less room
+   for the bottom strip than on the adults' boards. Without this narrowing the boss card
+   came down to 285.5 mm and its outline cut through the footer (284.2-286.5 mm). */
+.dungeon.large .boss-texts { font-size: 7.6pt; line-height: 1.32; }
+.dungeon.large .boss-texts p { margin: 0 0 0.9mm; }
+.dungeon.large .notes-list { font-size: 7pt; line-height: 1.22; }
+.dungeon.large .notes-list li { margin-bottom: 0.8mm; }
+.dungeon.large .reminder .lead-mini { font-size: 7pt; line-height: 1.28; }

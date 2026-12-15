@@ -615,7 +615,7 @@ class TestRulesMatchData(unittest.TestCase):
             self.assertIn(hero_class["attack_attribute"], hero_class["attributes"])
 
         # the sheets must speak of half the attribute, not of the attribute itself
-        for name in ("zasady_rpg.html.j2", "klasy_czary.html.j2", "zine_rpg.html.j2"):
+        for name in ("rules_rpg.html.j2", "classes_spells.html.j2", "zine_rpg.html.j2"):
             text = self.templates[name].replace("\n", " ")
             self.assertIn("połowa SIŁY", text,
                           f"{name}: the ATTACK description does not speak of half the attribute")
@@ -644,8 +644,8 @@ class TestRulesMatchData(unittest.TestCase):
         reached the finale with 28 potions, so no boss was a threat
         (98 % wins in Full Quest).
         """
-        expected = {"crawl": (3, "zasady_crawl.html.j2", "3 SLOTY"),
-                    "rpg": (8, "zasady_rpg.html.j2", "8 slotów")}
+        expected = {"crawl": (3, "rules_crawl.html.j2", "3 SLOTY"),
+                    "rpg": (8, "rules_rpg.html.j2", "8 slotów")}
         for group, (count, template, phrase) in expected.items():
             for hero_class in self.d["classes"][group]:
                 self.assertEqual(hero_class["slots"], count, f"{group}/{hero_class['name']}: a different number of slots")
@@ -681,7 +681,7 @@ class TestRulesMatchData(unittest.TestCase):
 
     def test_boss_wound_track_fits_the_toughest_boss(self):
         """The quest sheet must have enough boxes for the life of the toughest boss."""
-        self.assertIn("zycie_najtwardszego", self.templates["arkusz_wyprawy.html.j2"],
+        self.assertIn("toughest_boss_life", self.templates["quest_sheet.html.j2"],
                       "the boss wound track is written in by hand instead of computed from the data")
 
     def test_sheet_tracks_hold_real_values(self):
@@ -691,10 +691,10 @@ class TestRulesMatchData(unittest.TestCase):
         boss fight rounds 10 against a real 15-20, and the gold track 20 against an average of
         over 100. A value that cannot be written down makes the whole sheet useless.
         """
-        text = self.templates["arkusz_wyprawy.html.j2"]
+        text = self.templates["quest_sheet.html.j2"]
         tracks = {}
         for label, expression in re.findall(
-                r'et-mini">([^<]+?)(?:\s*—[^<]*)?</div>\s*\{\{ m\.tor\(([^,]+),', text):
+                r'field-label-mini">([^<]+?)(?:\s*—[^<]*)?</div>\s*\{\{ m\.track\(([^,]+),', text):
             tracks.setdefault(label.strip(), []).append(expression.strip())
 
         classes = self.d["classes"]
@@ -728,7 +728,7 @@ class TestRulesMatchData(unittest.TestCase):
 
         # gold must not be a track: real amounts run into the hundreds
         self.assertNotRegex(
-            text, r'et-mini">Złoto</div>\s*\{\{ m\.tor\(',
+            text, r'field-label-mini">Złoto</div>\s*\{\{ m\.track\(',
             "gold is written as a track of boxes: the average amount at the end of a map passes 100")
 
         # The number of monsters and campfires on the densest map. The sheet has two variants of the
@@ -758,7 +758,7 @@ class TestRulesMatchData(unittest.TestCase):
         for system in SYSTEMS:
             for dungeon in build_pocket_set(system, self.d["campaigns"]):
                 kinds |= {room.content for room in dungeon.all_rooms()}
-        zine_template = self.templates["zine_gra.html.j2"]
+        zine_template = self.templates["zine_game.html.j2"]
         for kind in kinds:
             self.assertIn(f'"{kind}"', zine_template,
                           f"the mini map template does not know the content \"{kind}\"")
@@ -1008,7 +1008,7 @@ class TestRulesMatchData(unittest.TestCase):
         for system in SYSTEMS:
             for dungeon in build_set(system, self.d["campaigns"]):
                 kinds |= {room.content for room in dungeon.all_rooms()}
-        map_template = self.templates["mapy.html.j2"]
+        map_template = self.templates["maps.html.j2"]
         for kind in kinds:
             self.assertIn(f'"{kind}"', map_template, f"the map template does not know the content \"{kind}\"")
 
@@ -1019,8 +1019,8 @@ class TestRulesMatchData(unittest.TestCase):
         It is enough for someone to carelessly add a single line to write in there,
         and the laminated kit stops working.
         """
-        map_template = self.templates["mapy.html.j2"]
-        for field_name in ("m.tor(", "m.linie(", "write-line", "write-box"):
+        map_template = self.templates["maps.html.j2"]
+        for field_name in ("m.track(", "m.lines(", "write-line", "write-box"):
             self.assertNotIn(field_name, map_template,
                              f"the map template has a field to write in again: {field_name}")
 
@@ -1030,13 +1030,13 @@ class TestRulesMatchData(unittest.TestCase):
         documents = build_script.manifest(self.d)
         for system in SYSTEMS:
             sheets = [d for d in documents
-                      if d.system == system and d.template == "arkusz_wyprawy.html.j2"]
+                      if d.system == system and d.template == "quest_sheet.html.j2"]
             self.assertEqual(len(sheets), 1,
                              f"{system}: no quest sheet in the manifest")
 
     def test_quest_sheet_has_a_grid_of_the_whole_board(self):
         """The mirror grid must have as many cells as the map of that system has rooms."""
-        text = self.templates["arkusz_wyprawy.html.j2"]
+        text = self.templates["quest_sheet.html.j2"]
         self.assertIn("range(width * height)", text,
                       "the mirror grid does not reproduce the size of the board")
         for system in SYSTEMS:
@@ -1045,11 +1045,11 @@ class TestRulesMatchData(unittest.TestCase):
             self.assertIn("height", config)
 
     def test_icons_used_in_templates_exist_in_the_sprite(self):
-        sprite = (ROOT / "assets" / "svg" / "ikony.svg").read_text(encoding="utf-8")
-        available = set(re.findall(r'<symbol id="ik-([a-z0-9]+)"', sprite))
+        sprite = (ROOT / "assets" / "svg" / "icons.svg").read_text(encoding="utf-8")
+        available = set(re.findall(r'<symbol id="icon-([a-z0-9]+)"', sprite))
         used = set()
         for text in self.templates.values():
-            used |= set(re.findall(r'href="#ik-([a-z0-9]+)"', text))
+            used |= set(re.findall(r'href="#icon-([a-z0-9]+)"', text))
         missing_icons = {u for u in used if not u.startswith("{{")} - available
         self.assertEqual(missing_icons, set(), f"the templates refer to icons that do not exist: {missing_icons}")
 

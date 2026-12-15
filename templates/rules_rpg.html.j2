@@ -1,35 +1,35 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-/* Obie strony zasad są wypełnione po brzegi — bez zwężenia odstępów dolny panel
-   schodzi na stopkę (zajmuje 284-286 mm). */
-.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.2mm; align-content: start; }
+/* Both pages of the rules are filled to the brim: without narrower spacing the bottom panel
+   runs into the footer (which takes up 284-286 mm). */
+.columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.2mm; align-content: start; }
 .panel { padding: 2mm 2.6mm; }
 .panel > h2 { font-size: 10pt; margin-bottom: 1.4mm; padding-bottom: 0.8mm; }
 .rule-list { font-size: 7.9pt; line-height: 1.32; }
 .rule-list li { margin-bottom: 0.9mm; }
 .lead { font-size: 8.4pt; line-height: 1.34; }
-.wzor {
+.formula {
   border: 1.6pt solid var(--line); border-radius: 1.5mm; background: #fff;
   padding: 2mm 3mm; text-align: center; font-size: 10pt; font-family: var(--f-title);
   margin: 1.5mm 0;
 }
-.wzor b { font-family: var(--f-mono); font-size: 9.5pt; }
+.formula b { font-family: var(--f-mono); font-size: 9.5pt; }
 {% endset %}
 
 {% block content %}
 
-{# ------------------------------------------------ STRONA 1 #}
+{# ------------------------------------------------ PAGE 1 #}
 <div class="page">
   {{ m.head("Pełna Wyprawa", "Zasady 1/2 — postać, ruch, walka · 1-4 graczy · 2×k6") }}
 
-  <div class="kolumny" style="flex:1 1 auto">
+  <div class="columns" style="flex:1 1 auto">
 
-    {# Notacja kostkowa nie była nigdzie wyjaśniona, a pojawia się na arkuszach
-       kilkadziesiąt razy. Dla kogoś, kto nie grał w gry planszowe ani RPG, „2k6”
-       jest szyfrem — bez tego paska nie da się zacząć. #}
-    <div class="panel accent-magia" style="grid-column: span 2; padding:2mm 3mm">
+    {# Dice notation was not explained anywhere, yet it appears on the sheets
+       dozens of times. For someone who has never played board games or RPGs, "2k6"
+       is a code: without this strip there is no way to start. #}
+    <div class="panel accent-magic" style="grid-column: span 2; padding:2mm 3mm">
       <p class="tiny" style="margin:0; line-height:1.35">
         <b>Nie grałeś nigdy w taką grę?</b> &nbsp;
         <b>k6</b> to zwykła kostka z kropkami 1-6 — „rzuć k6” znaczy: rzuć nią raz. &nbsp;
@@ -40,7 +40,7 @@
       </p>
     </div>
 
-    <div class="panel accent-leczenie" style="grid-column: span 2">
+    <div class="panel accent-healing" style="grid-column: span 2">
       <h2>W skrócie</h2>
       <p class="lead" style="margin:0">
         Tworzysz bohatera, wchodzisz do lochu, walczysz, zbierasz łupy i doświadczenie, i awansujesz.
@@ -68,7 +68,7 @@
         <b>SIŁA</b> — walka wręcz, wyważanie, dźwiganie. <b>ZRĘCZNOŚĆ</b> — unik, pułapki, zamki, łuk.
         <b>UMYSŁ</b> — zagadki, magia, wiedza o potworach.
       </p>
-      <div class="wzor">Test: <b>k6 + atrybut ≥ próg z tabeli</b></div>
+      <div class="formula">Test: <b>k6 + atrybut ≥ próg z tabeli</b></div>
       <ul class="rule-list">
         <li>Próg <b>7</b> — łatwe, <b>8</b> — trudne, <b>9</b> — bardzo trudne.</li>
         <li>Wyrzucone <b>6</b> to zawsze sukces, wyrzucona <b>1</b> to zawsze porażka.</li>
@@ -87,13 +87,13 @@
       </ol>
     </div>
 
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Walka</h2>
       <ol class="rule-list">
         <li>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego ikoną (★ / ★★ / ★★★).</li>
         <li><b>Runda:</b> obie strony rzucają k6 i dodają swój ATAK.</li>
       </ol>
-      <div class="wzor">ty <b>k6 + ATAK</b> &nbsp;vs&nbsp; potwór <b>k6 + ATAK</b></div>
+      <div class="formula">ty <b>k6 + ATAK</b> &nbsp;vs&nbsp; potwór <b>k6 + ATAK</b></div>
       <ul class="rule-list">
         <li>Wyższy wynik zabiera przeciwnikowi <b>1 ŻYCIE</b>. Remis — nic.</li>
         <li>Różnica <b>4 lub więcej</b> to <b>trafienie krytyczne</b>: 2 życia zamiast 1.</li>
@@ -104,7 +104,7 @@
       </ul>
     </div>
 
-    <div class="panel accent-magia">
+    <div class="panel accent-magic">
       <h2>Czary</h2>
       <ul class="rule-list">
         <li>Rzucenie czaru kosztuje <b>1 punkt many</b> (Mag) lub <b>wiary</b> (Kapłan). Rozpad i Wskrzeszenie kosztują 2.</li>
@@ -120,13 +120,13 @@
   {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 01 · zasady 1/2") }}
 </div>
 
-{# ------------------------------------------------ STRONA 2 #}
+{# ------------------------------------------------ PAGE 2 #}
 <div class="page">
   {{ m.head("Pełna Wyprawa", "Zasady 2/2 — rozwój, ekwipunek, wyprawa") }}
 
-  <div class="kolumny" style="flex:1 1 auto">
+  <div class="columns" style="flex:1 1 auto">
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Doświadczenie i awans</h2>
       <table class="roll">
         <thead><tr><th>Poziom</th><th>PD</th><th>Co dostajesz</th></tr></thead>
@@ -153,7 +153,7 @@
       </ul>
     </div>
 
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Śmierć i porażka</h2>
       <ul class="rule-list">
         <li>Przy <b>0 ŻYCIA</b> padasz. Wracasz do ostatniego wykorzystanego ogniska z połową życia,
@@ -200,7 +200,7 @@
       </div>
     </div>
 
-    <div class="panel accent-leczenie" style="grid-column: span 2">
+    <div class="panel accent-healing" style="grid-column: span 2">
       <h2>Co drukować</h2>
       <p class="tiny" style="margin:0">
         Na jedną wyprawę wystarczy: <b>ten arkusz zasad</b> (raz), <b>karta postaci</b> (po jednej na gracza,

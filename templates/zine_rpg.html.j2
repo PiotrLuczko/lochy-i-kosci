@@ -3,11 +3,11 @@
 {% set css_extra = css_zine %}
 
 {% block content %}
-{% call z.arkusz() %}
+{% call z.sheet() %}
 
-  {{ z.okladka(1, "Pełna Wyprawa", "Zasady w kieszeni", "sword") }}
+  {{ z.cover(1, "Pełna Wyprawa", "Zasady w kieszeni", "sword") }}
 
-  {% call z.strona(2, "Bohater") %}
+  {% call z.page(2, "Bohater") %}
     <ol>
       <li>Wybierz klasę: <b>Wojownik · Łotrzyk · Mag · Kapłan</b>.</li>
       <li>Rozdziel <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maks. 5).</li>
@@ -25,7 +25,7 @@
        Wyrzucona <b>6</b> to zawsze sukces, <b>1</b> zawsze porażka.</p>
   {% endcall %}
 
-  {% call z.strona(3, "Ruch") %}
+  {% call z.page(3, "Ruch") %}
     <ol>
       <li>Rzuć <b>k6</b> — tyle komnat przejdziesz.</li>
       <li>↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.</li>
@@ -41,7 +41,7 @@
     <p>Ponad 8 przedmiotów = <b>−1 do wszystkich rzutów</b>.</p>
   {% endcall %}
 
-  {% call z.strona(4, "Walka") %}
+  {% call z.page(4, "Walka") %}
     <p>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami.</p>
     <p style="text-align:center;border:1pt solid var(--line);padding:1.2mm;border-radius:1mm">
        ty <b>k6+ATAK</b> vs potwór <b>k6+ATAK</b></p>
@@ -58,7 +58,7 @@
     <p>Zapisz <b>PD</b> (liczba przy ikonie na mapie) i rzuć k6 na złoto.</p>
   {% endcall %}
 
-  {% call z.strona(5, "Rozwój") %}
+  {% call z.page(5, "Rozwój") %}
     <table class="roll">
       <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>
       <tbody>
@@ -76,24 +76,24 @@
     </tbody></table>
   {% endcall %}
 
-  {% call z.strona(6, "Ikony na mapie") %}
-    {{ z.legenda([
-      ("monster1", "i-potwor",  "<b>★</b> potwór słaby — 2k6 poz. 1"),
-      ("monster2", "i-potwor",  "<b>★★</b> groźny — poz. 2"),
-      ("monster3", "i-potwor",  "<b>★★★</b> śmiertelny — poz. 3"),
+  {% call z.page(6, "Ikony na mapie") %}
+    {{ z.legend([
+      ("monster1", "i-monster",  "<b>★</b> potwór słaby — 2k6 poz. 1"),
+      ("monster2", "i-monster",  "<b>★★</b> groźny — poz. 2"),
+      ("monster3", "i-monster",  "<b>★★★</b> śmiertelny — poz. 3"),
       ("boss",    "i-boss",    "<b>Boss</b> — cel mapy"),
-      ("key",   "i-skarb",   "<b>Klucz</b> · <b>drzwi</b> obok"),
-      ("treasure",   "i-skarb",   "<b>Skrzynia</b> 2k6 · <b>złoto</b> k6"),
-      ("campfire", "i-leczenie","<b>Ognisko</b> — k6, działa raz"),
-      ("potion","i-leczenie","<b>Mikstura</b> — k6"),
-      ("trap", "i-pulapka", "<b>Pułapka</b> — 2k6 + test"),
-      ("riddle", "i-magia",   "<b>Zagadka</b> — 2k6"),
-      ("altar",  "i-magia",   "<b>Ołtarz</b> — k6"),
-      ("merchant",  "i-skarb",   "<b>Kupiec</b> — cennik, k6 = towar dnia")
+      ("key",   "i-treasure",   "<b>Klucz</b> · <b>drzwi</b> obok"),
+      ("treasure",   "i-treasure",   "<b>Skrzynia</b> 2k6 · <b>złoto</b> k6"),
+      ("campfire", "i-healing","<b>Ognisko</b> — k6, działa raz"),
+      ("potion","i-healing","<b>Mikstura</b> — k6"),
+      ("trap", "i-trap", "<b>Pułapka</b> — 2k6 + test"),
+      ("riddle", "i-magic",   "<b>Zagadka</b> — 2k6"),
+      ("altar",  "i-magic",   "<b>Ołtarz</b> — k6"),
+      ("merchant",  "i-treasure",   "<b>Kupiec</b> — cennik, k6 = towar dnia")
     ]) }}
   {% endcall %}
 
-  {% call z.strona(7, "Śmierć i wyprawa") %}
+  {% call z.page(7, "Śmierć i wyprawa") %}
     <p>Przy <b>0 ŻYCIA</b> wracasz do ostatniego ogniska z połową życia, tracisz połowę złota i <b>10 PD</b>.</p>
     <p>Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Bohater ginie.</b> Nowy zaczyna
        o poziom niżej (min. 1) i dziedziczy połowę złota.</p>
@@ -107,7 +107,7 @@
        z wyższym ATAKIEM, każdy dodatkowy daje <b>+1</b>.</p>
   {% endcall %}
 
-  {% call z.strona(8, "Notatnik") %}
+  {% call z.page(8, "Notatnik") %}
     <h3>Bohater</h3>
     {% for i in range(3) %}
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:4.6mm"></div>
@@ -128,5 +128,5 @@
 
 {% endcall %}
 
-{{ z.instrukcja("Pełna Wyprawa — zasady") }}
+{{ z.instructions("Pełna Wyprawa — zasady") }}
 {% endblock %}

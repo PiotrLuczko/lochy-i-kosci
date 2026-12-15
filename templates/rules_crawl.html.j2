@@ -1,9 +1,9 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-/* Wszystkie zasady Szybkiego Lochu mieszczą się na jednej stronie i sięgają
-   niemal do stopki — bez zwężenia odstępów dolny panel przecinał napis „Arkusz 01”. */
+/* All the Quick Dungeon rules fit on one page and reach
+   almost to the footer: without narrower spacing the bottom panel cut through the "Arkusz 01" caption. */
 .page > .grid { gap: 2.2mm; }
 .panel { padding: 2mm 2.6mm; }
 .panel > h2 { font-size: 10pt; margin-bottom: 1.4mm; padding-bottom: 0.8mm; }
@@ -18,10 +18,10 @@
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
-    {# Notacja kostkowa nie była nigdzie wyjaśniona, a pojawia się na arkuszach
-       kilkadziesiąt razy. Dla kogoś, kto nie grał w gry planszowe ani RPG, „2k6”
-       jest szyfrem — bez tego paska nie da się zacząć. #}
-    <div class="panel accent-magia" style="grid-column: span 2; padding:2mm 3mm">
+    {# Dice notation was not explained anywhere, yet it appears on the sheets
+       dozens of times. For someone who has never played board games or RPGs, "2k6"
+       is a code: without this strip there is no way to start. #}
+    <div class="panel accent-magic" style="grid-column: span 2; padding:2mm 3mm">
       <p class="tiny" style="margin:0; line-height:1.35">
         <b>Nie grałeś nigdy w taką grę?</b> &nbsp;
         <b>k6</b> to zwykła kostka z kropkami 1-6 — „rzuć k6” znaczy: rzuć nią raz. &nbsp;
@@ -32,7 +32,7 @@
       </p>
     </div>
 
-    <div class="panel accent-leczenie">
+    <div class="panel accent-healing">
       <h2>Co jest potrzebne</h2>
       <ul class="rule-list">
         <li>Jedna <b>kostka k6</b>, lepiej dwie. Papierową znajdziesz na arkuszu znaczników.</li>
@@ -78,7 +78,7 @@
       </ol>
     </div>
 
-    <div class="panel accent-potwor" style="grid-column: span 2">
+    <div class="panel accent-monster" style="grid-column: span 2">
       <h2>Walka</h2>
       <div class="grid g2" style="gap:3mm">
         <div>
@@ -101,7 +101,7 @@
       </div>
     </div>
 
-    <div class="panel accent-leczenie">
+    <div class="panel accent-healing">
       <h2>Gdy stracisz całe życie</h2>
       <p class="lead" style="margin-top:0">Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową
       maksymalnego życia i tracisz <b>połowę złota</b> (zaokrąglij w dół).</p>
@@ -109,7 +109,7 @@
       Zacznij tę mapę od nowa nową postacią. Poprzednia zostaje w dzienniku wyprawy jako poległa.</p>
     </div>
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Ogniska, kupiec, drzwi</h2>
       <ul class="rule-list">
         <li><b>Ognisko</b> — rzuć k6 na tabelę ognisk. Każde ognisko działa <b>tylko raz</b>.</li>

@@ -1,0 +1,230 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+
+{% set css_extra %}
+.block { margin-bottom: 3mm; }
+.block h2 {
+  font-family: var(--f-title); font-size: 11pt; text-transform: uppercase; letter-spacing: .09em;
+  margin: 0 0 1.5mm; padding-bottom: 1mm; border-bottom: 1.4pt solid var(--line);
+}
+
+/* --- the net of a d6 die with flaps to tuck in --- */
+.die-wrap { position: relative; width: 97mm; height: 76mm; padding: 5mm 5mm 5mm 0; }
+.die { display: grid; grid-template-columns: repeat(4, 22mm); grid-auto-rows: 22mm; }
+.wall {
+  border: 1pt dashed var(--ink-faint);
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  padding: 2mm; background: var(--parch);
+}
+.wall .die-pip { width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--ink); align-self: center; justify-self: center; }
+/* the outer edges of the net are cut, the inner ones folded */
+.die .wall { outline: 1.1pt solid var(--line); outline-offset: -0.55pt; }
+/* the empty cells of the net must have no outline: otherwise you cannot see where to cut */
+.wall.empty, .die .wall.empty { border: none; background: none; outline: none; }
+
+/* Flaps: seven trapezoids on the edges that meet in the folded die.
+   They are tucked inside, so the shape holds together without glue. */
+.flap {
+  position: absolute;
+  background:
+    repeating-linear-gradient(45deg, #fff, #fff 0.9mm, rgba(0,0,0,.10) 0.9mm, rgba(0,0,0,.10) 1.8mm);
+}
+.flap-top  { clip-path: polygon(0 100%, 100% 100%, 82% 0,   18% 0); }
+.flap-bottom   { clip-path: polygon(0 0,    100% 0,    82% 100%, 18% 100%); }
+.flap-left  { clip-path: polygon(100% 0, 100% 100%, 0 82%,   0 18%); }
+.flap-right { clip-path: polygon(0 0,    0 100%,    100% 82%, 100% 18%); }
+
+/* --- stands (folded in half) --- */
+.stands { display: flex; gap: 3mm; flex-wrap: wrap; }
+.stand {
+  width: 23mm; border: 1pt solid var(--line);
+  display: flex; flex-direction: column; align-items: center;
+}
+.stand .half {
+  height: 22mm; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;
+  padding: 1.5mm;
+}
+.stand .half.top { transform: rotate(180deg); }
+.stand .half svg { width: 11mm; height: 11mm; fill: currentColor; }
+.stand .half .caption { font-size: 6.4pt; font-weight: bold; letter-spacing: .04em; }
+.stand .fold { width: 100%; border-top: 1pt dashed var(--ink-faint); }
+.stand .stand-base { width: 100%; height: 7mm; border-top: 1pt dashed var(--ink-faint);
+  background: repeating-linear-gradient(45deg, transparent, transparent 1.2mm, rgba(0,0,0,.07) 1.2mm, rgba(0,0,0,.07) 2.4mm); }
+
+/* --- tokens --- */
+.tokens { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1.6mm; }
+.token {
+  aspect-ratio: 1; border: 1pt solid var(--line); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.token svg { width: 55%; height: 55%; fill: currentColor; }
+.token.token-life { border-color: var(--monster); color: var(--monster); background: var(--monster-bg); }
+.token.token-gold { border-color: var(--treasure);  color: var(--treasure);  background: var(--treasure-bg); }
+.token.token-monster{ border-color: var(--trap);color: var(--trap);background: var(--trap-bg); }
+{% endset %}
+
+{% set PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]} %}
+
+{% macro wall(n) %}
+<div class="wall">
+  {% for i in range(9) %}
+    {% if i in PIPS[n] %}<div class="die-pip"></div>{% else %}<div></div>{% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block content %}
+{% set is_kids = system == "kids" %}
+<div class="page">
+  {{ m.head("Znaczniki i kostka", "Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków") }}
+
+  <div class="block" style="display:flex; gap:6mm; align-items:flex-start">
+    <div style="flex:0 0 auto">
+      <h2 style="width:88mm">Kostka k6 do sklejenia</h2>
+      {# A cross-shaped net: 1 at the top, 6 at the bottom, 2·3·5·4 in the middle.
+         This layout gives 7 on every pair of opposite faces.
+         A cube has 12 edges, five of them are folds in the net, the other
+         seven have to be joined, so there are exactly seven flaps. #}
+      <div class="die-wrap">
+        <div class="die">
+          <div class="wall empty"></div>{{ wall(1) }}<div class="wall empty"></div><div class="wall empty"></div>
+          {{ wall(2) }}{{ wall(3) }}{{ wall(5) }}{{ wall(4) }}
+          <div class="wall empty"></div>{{ wall(6) }}<div class="wall empty"></div><div class="wall empty"></div>
+        </div>
+
+        {# face 1: joins the top edges of 2, 5 and 4 #}
+        <div class="flap flap-top"  style="left:22mm; top:1mm;  width:22mm; height:4mm"></div>
+        <div class="flap flap-left"  style="left:18mm; top:5mm;  width:4mm;  height:22mm"></div>
+        <div class="flap flap-right" style="left:44mm; top:5mm;  width:4mm;  height:22mm"></div>
+        {# face 6: joins the bottom edges of 2, 5 and 4 #}
+        <div class="flap flap-left"  style="left:18mm; top:49mm; width:4mm;  height:22mm"></div>
+        <div class="flap flap-right" style="left:44mm; top:49mm; width:4mm;  height:22mm"></div>
+        <div class="flap flap-bottom"   style="left:22mm; top:71mm; width:22mm; height:4mm"></div>
+        {# closing the 2-3-5-4 ring #}
+        <div class="flap flap-right" style="left:88mm; top:27mm; width:4mm;  height:22mm"></div>
+      </div>
+    </div>
+
+    <div style="flex:1 1 auto">
+      <h2>Jak to złożyć</h2>
+      <ul class="rule-list">
+        <li><b>Kostka:</b> wytnij po zewnętrznym obrysie <b>razem z zakreskowanymi klapkami</b>.
+            Zegnij wszystkie linie kreskowane w tę samą stronę, złóż bryłę i <b>wsuń klapki do środka</b> —
+            skośne boki zaklinują się o ścianki i kostka trzyma się <b>bez kleju</b>.</li>
+        <li>Ścianki naprzeciwległe dają w sumie 7 — tak jak w prawdziwej kostce.</li>
+        <li><b>Zrób dwie</b> — w wielu tabelach rzuca się 2k6.</li>
+        <li><b>Stojaki:</b> zegnij na pół wzdłuż środkowej kreski, a zakreskowany pasek zagnij
+            do tyłu jako podstawkę. Figurka stanie sama.</li>
+        <li><b>Papier:</b> na 160-200 g klapki trzymają same. Na zwykłym 80 g bryła jest miękka —
+            zagnieć krawędzie paznokciem albo przeklej jedną taśmą.</li>
+        <li><b>Rzuca krzywo?</b> Kostka z papieru bywa lekko niesymetryczna. Do ważnych rzutów
+            turlaj ją długo albo użyj ołówka z cyframi na ściankach.</li>
+        <li>Nie masz nożyczek ani kleju? Wersja kieszonkowa <b>bez kostek</b> ma tabelę
+            600 gotowych rzutów — wystarczy ołówek.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Stojaki bohaterów</h2>
+    <div class="stands">
+      {% set heroes_for = classes.kids if is_kids else classes.crawl %}
+      {% for b in heroes_for %}
+      <div class="stand">
+        <div class="half top i-magic"><svg viewBox="0 0 64 64"><use href="#icon-{{ b.icon }}"/></svg>
+          <span class="caption">{{ b.name }}</span></div>
+        <div class="fold"></div>
+        <div class="half i-magic"><svg viewBox="0 0 64 64"><use href="#icon-{{ b.icon }}"/></svg>
+          <span class="caption">{{ b.name }}</span></div>
+        <div class="stand-base"></div>
+      </div>
+      {% endfor %}
+      <div class="stand">
+        <div class="half top i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-merchant"/></svg>
+          <span class="caption">Kupiec</span></div>
+        <div class="fold"></div>
+        <div class="half i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-merchant"/></svg>
+          <span class="caption">Kupiec</span></div>
+        <div class="stand-base"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Stojaki potworów</h2>
+    <div class="stands">
+      {% for ik, name, color in [("monster1","★","i-monster"), ("monster2","★★","i-monster"),
+                                  ("monster3","★★★","i-monster"), ("monster1","★","i-monster"),
+                                  ("monster2","★★","i-monster"), ("monster3","★★★","i-monster"),
+                                  ("boss","BOSS","i-boss")] %}
+      <div class="stand">
+        <div class="half top {{ color }}"><svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg>
+          <span class="caption">{{ name }}</span></div>
+        <div class="fold"></div>
+        <div class="half {{ color }}"><svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg>
+          <span class="caption">{{ name }}</span></div>
+        <div class="stand-base"></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 1/2 · kostka i stojaki") }}
+</div>
+
+{# ---------------------------------------------- PAGE 2: TOKENS #}
+<div class="page">
+  {{ m.head("Żetony", "Zalaminuj, potem wytnij · przeżyją całą kampanię") }}
+
+  <div class="panel accent-healing" style="margin-bottom:4mm">
+    <p class="lead" style="margin:0">
+      <b>Laminuj tę stronę przed cięciem</b> — folia trzyma się nawet na 8 mm kółku, a żeton
+      przestaje się zaginać. Kładź żetony na rozpatrzonych komnatach mapy i na torach
+      Arkusza wyprawy, zamiast cokolwiek skreślać: wtedy nawet ołówek nie jest potrzebny.
+      {% if not is_kids %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endif %}
+    </p>
+  </div>
+
+  <div class="block">
+    <h2>{{ "Serca" if is_kids else "Życie" }} — 32 sztuki</h2>
+    <div class="tokens">
+      {% for i in range(32) %}<div class="token token-life"><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg></div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>{{ "Klejnoty" if is_kids else "Złoto" }} — 32 sztuki</h2>
+    <div class="tokens">
+      {% for i in range(32) %}<div class="token token-gold"><svg viewBox="0 0 64 64"><use href="#icon-{{ "gem" if is_kids else "gold" }}"/></svg></div>{% endfor %}
+    </div>
+  </div>
+
+  {% if not is_kids %}
+  <div class="block">
+    <h2>Rany potworów — 32 sztuki</h2>
+    <div class="tokens">
+      {% for i in range(32) %}<div class="token token-monster"><svg viewBox="0 0 64 64"><use href="#icon-skull"/></svg></div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="block">
+    <h2>Pionki na mapę</h2>
+    <div class="tokens">
+      {% for b in (classes.kids if is_kids else classes.crawl) %}
+        {% for i in range(4) %}
+        <div class="token" style="border-color:var(--magic); color:var(--magic); background:var(--magic-bg)">
+          <svg viewBox="0 0 64 64"><use href="#icon-{{ b.icon }}"/></svg></div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <p class="tiny" style="margin-top:2mm">
+      Po cztery pionki na każdą klasę — starczy dla całej drużyny i na zapas, bo najmniejsze
+      kółka lubią ginąć pod stołem. Kto woli figurki stojące, znajdzie stojaki na poprzedniej stronie.
+    </p>
+  </div>
+
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 2/2 · żetony") }}
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+
+{% set css_extra %}
+.card-kids {
+  border: 2.5pt solid var(--line); border-radius: 3mm; padding: 4mm;
+  /* two cards must fit above the footer, which takes up 284-286 mm */
+  display: flex; flex-direction: column; gap: 2.2mm; height: 120mm; background: var(--parch);
+}
+.card-kids .header { display: flex; align-items: center; gap: 4mm; }
+.card-kids .header h2 {
+  font-family: var(--f-title); font-size: 15pt; margin: 0; text-transform: uppercase; letter-spacing: .05em;
+}
+.card-kids .header .hero-name { flex: 1 1 auto; border-bottom: 1.4pt solid var(--line); height: 8mm; }
+.heroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.hero {
+  border: 1.6pt solid var(--line); border-radius: 2mm; padding: 2mm;
+  text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 1mm;
+}
+.hero svg { width: 13mm; height: 13mm; fill: currentColor; }
+.hero .name { font-size: 9pt; font-weight: bold; }
+.hero .circle { width: 5mm; height: 5mm; border: 1.4pt solid var(--line); border-radius: 50%; }
+.hero .ability-text { font-size: 6.6pt; line-height: 1.2; color: var(--ink-soft); }
+/* the starting hearts of a class: the Scout and the Sorceress have 4 each, the rest 5 each */
+.hero .class-hearts { display: flex; gap: 0.6mm; }
+.hero .class-hearts svg { width: 3.4mm; height: 3.4mm; fill: currentColor; }
+.tag-kids { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.2mm; }
+.gem-track { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5mm; }
+.gem-track .gem-box { aspect-ratio: 1; border: 1.2pt solid var(--treasure); border-radius: 1mm; background: #fff;
+  display: flex; align-items: center; justify-content: center; }
+.gem-track .gem-box svg { width: 62%; height: 62%; fill: var(--treasure); opacity: .28; }
+.info-bar { display: flex; gap: 3mm; }
+.item { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 13mm; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 2mm; padding: 0 2mm; }
+.item svg { width: 8mm; height: 8mm; fill: currentColor; flex: 0 0 auto; }
+.item .txt { font-size: 8pt; color: var(--ink-soft); line-height: 1.2; }
+.item .txt b { color: var(--ink); }
+{% endset %}
+
+{% macro card() %}
+<div class="card-kids">
+  <div class="header">
+    <h2>Moje imię</h2>
+    <span class="hero-name"></span>
+  </div>
+
+  <div>
+    <div class="tag-kids">Kim jestem? Zamaluj kółko</div>
+    <div class="heroes">
+      {% for b in classes.kids %}
+      <div class="hero i-magic">
+        <svg viewBox="0 0 64 64"><use href="#icon-{{ b.icon }}"/></svg>
+        <div class="name" style="color:var(--ink)">{{ b.name }}</div>
+        <div class="class-hearts i-monster">
+          {% for i in range(b.hearts) %}<svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg>{% endfor %}
+        </div>
+        <div class="circle"></div>
+        <div class="ability-text">{{ b.ability }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Hearts, the key and the potion change all the time during the game, so they live
+     on the single-use Quest sheet, so that this card can be laminated. #}
+  <div class="info-bar">
+    <div class="item i-monster"><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg>
+      <span class="txt">Serca liczysz na <b>Arkuszu wyprawy</b></span></div>
+    <div class="item i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-key"/></svg>
+      <span class="txt">Klucz i mikstura — tam samo</span></div>
+  </div>
+
+  <div>
+    <div class="tag-kids">Moje klejnoty — zamaluj każdy zdobyty</div>
+    <div class="gem-track">
+      {% for i in range(24) %}
+      <div class="gem-box"><svg viewBox="0 0 64 64"><use href="#icon-gem"/></svg></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
+    {# as many bosses as there are maps in the kids' campaign: one per map #}
+    {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
+    <div style="flex:1 1 auto">
+      <div class="tag-kids">Pokonane bossy ({{ map_count }})</div>
+      {{ m.track(map_count, "boss", "k6") }}
+    </div>
+    <div style="flex:2 1 auto">
+      <div class="tag-kids">Moja przygoda</div>
+      {{ m.lines(2) }}
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Karta bohatera", "Wyprawy Malucha · przetnij po kropkach · można zalaminować") }}
+  {{ card() }}
+  <div class="cut-line"></div>
+  {{ card() }}
+  {{ m.foot("Lochy i Kości · Wyprawy Malucha", "Arkusz 02 · karta bohatera") }}
+</div>
+{% endblock %}

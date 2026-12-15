@@ -1,6 +1,6 @@
 /* ============================================================
-   LOCHY I KOŚCI — wspólny arkusz stylów do druku
-   Renderowane przez Chrome headless --print-to-pdf
+   DUNGEONS & DICE: the shared print style sheet
+   Rendered by headless Chrome --print-to-pdf
    ============================================================ */
 
 @page {
@@ -9,7 +9,7 @@
 }
 
 :root {
-  /* --- paleta --- */
+  /* --- palette --- */
   --ink:        #191512;
   --ink-soft:   #5a504a;
   --ink-faint:  #a89e94;
@@ -17,24 +17,24 @@
   --parch:      #fbf6ea;
   --parch-2:    #f3ead6;
 
-  --potwor:     #a32222;
-  --potwor-bg:  #f7e2e0;
-  --skarb:      #b8820b;
-  --skarb-bg:   #fbf0d3;
-  --magia:      #6b3fa0;
-  --magia-bg:   #ece4f7;
-  --leczenie:   #2f7d4f;
-  --leczenie-bg:#dff0e3;
-  --pulapka:    #3f3f46;
-  --pulapka-bg: #e6e5e8;
-  --woda:       #2b6ca3;
-  --woda-bg:    #ddecf7;
+  --monster:     #a32222;
+  --monster-bg:  #f7e2e0;
+  --treasure:      #b8820b;
+  --treasure-bg:   #fbf0d3;
+  --magic:      #6b3fa0;
+  --magic-bg:   #ece4f7;
+  --healing:   #2f7d4f;
+  --healing-bg:#dff0e3;
+  --trap:    #3f3f46;
+  --trap-bg: #e6e5e8;
+  --water:       #2b6ca3;
+  --water-bg:    #ddecf7;
   --boss:       #7a1220;
-  --boss-bg:    #f3d9d5;   /* komnata bossa na mapie */
-  --boss-karta-bg: #fdf3f1; /* karta bossa pod mapą */
+  --boss-bg:    #f3d9d5;   /* the boss room on the map */
+  --boss-card-bg: #fdf3f1; /* the boss card under the map */
 
-  /* --- metryka strony --- */
-  --safe:  10mm;   /* bezpieczny margines drukarki */
+  /* --- page metrics --- */
+  --safe:  10mm;   /* safe printer margin */
   --gap:   4mm;
 
   --f-title: "Liberation Serif", "DejaVu Serif", Georgia, serif;
@@ -42,14 +42,14 @@
   --f-mono:  "DejaVu Sans Mono", monospace;
 }
 
-/* tryb oszczędny tuszem: wypełnienia -> biel, kolor zostaje tylko w kresce */
+/* low-ink mode: fills -> white, colour stays only in the lines */
 :root[data-ink="low"] {
   --parch: #ffffff;   --parch-2: #ffffff;
-  --potwor-bg: #ffffff;  --skarb-bg: #ffffff;  --magia-bg: #ffffff;
-  --leczenie-bg: #ffffff; --pulapka-bg: #ffffff; --woda-bg: #ffffff;
-  /* komnata bossa i wiersz finału miały tło wpisane hexem, więc jako jedyne
-     zostawały wypełnione na wszystkich 60 mapach mimo trybu oszczędnego */
-  --boss-bg: #ffffff;  --boss-karta-bg: #ffffff;
+  --monster-bg: #ffffff;  --treasure-bg: #ffffff;  --magic-bg: #ffffff;
+  --healing-bg: #ffffff; --trap-bg: #ffffff; --water-bg: #ffffff;
+  /* the boss room and the finale row had a background written as hex, so they alone
+     stayed filled on all 60 maps despite the low-ink mode */
+  --boss-bg: #ffffff;  --boss-card-bg: #ffffff;
 }
 
 * { box-sizing: border-box; }
@@ -60,16 +60,16 @@ html, body {
   font-family: var(--f-body);
   color: var(--ink);
   background: #fff;
-  /* bez tego Chrome wycina tła i kolory przy druku */
+  /* without this Chrome strips backgrounds and colours when printing */
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
 
-/* Jedna kartka A4. Każdy .page to osobna strona PDF. */
+/* One A4 sheet. Every .page is a separate PDF page. */
 .page {
   width: 210mm;
   height: 297mm;
-  /* dolny margines większy — pod stopkę, żeby treść na nią nie wchodziła */
+  /* a larger bottom margin: room for the footer, so that the content does not run into it */
   padding: var(--safe) var(--safe) 15mm;
   page-break-after: always;
   break-after: page;
@@ -82,7 +82,7 @@ html, body {
 
 .page.landscape { width: 297mm; height: 210mm; }
 
-/* ---------- nagłówek arkusza ---------- */
+/* ---------- sheet header ---------- */
 .sheet-head {
   display: flex;
   align-items: baseline;
@@ -107,13 +107,13 @@ html, body {
   text-transform: uppercase;
 }
 
-/* stopka z numerem/kodem arkusza — ważne przy 60+ stronach w segregatorze */
+/* a footer with the sheet number/code: important with 60+ pages in a binder */
 .sheet-foot {
   position: absolute;
   left: var(--safe);
   right: var(--safe);
-  /* 10 mm to minimum, poniżej którego typowe drukarki domowe ucinają treść —
-     stopka siedziała wcześniej na 4 mm i bywała przycinana */
+  /* 10 mm is the minimum below which typical home printers cut off content:
+     the footer used to sit at 4 mm and was sometimes clipped */
   bottom: var(--safe);
   display: flex;
   justify-content: space-between;
@@ -123,7 +123,7 @@ html, body {
   text-transform: uppercase;
 }
 
-/* ---------- panele ---------- */
+/* ---------- panels ---------- */
 .panel {
   border: 1.6pt solid var(--line);
   border-radius: 1.5mm;
@@ -140,12 +140,12 @@ html, body {
   padding-bottom: 1mm;
   border-bottom: 1pt solid var(--ink-faint);
 }
-.panel.accent-potwor   { border-color: var(--potwor);   background: var(--potwor-bg); }
-.panel.accent-skarb    { border-color: var(--skarb);    background: var(--skarb-bg); }
-.panel.accent-magia    { border-color: var(--magia);    background: var(--magia-bg); }
-.panel.accent-leczenie { border-color: var(--leczenie); background: var(--leczenie-bg); }
+.panel.accent-monster   { border-color: var(--monster);   background: var(--monster-bg); }
+.panel.accent-treasure    { border-color: var(--treasure);    background: var(--treasure-bg); }
+.panel.accent-magic    { border-color: var(--magic);    background: var(--magic-bg); }
+.panel.accent-healing { border-color: var(--healing); background: var(--healing-bg); }
 
-/* ---------- linijki do pisania ---------- */
+/* ---------- lines to write on ---------- */
 .write-line {
   border-bottom: 0.9pt solid var(--ink-faint);
   height: 6mm;
@@ -156,7 +156,7 @@ html, body {
   background: #fff;
 }
 
-/* ---------- tory (życie / złoto / PD) ---------- */
+/* ---------- tracks (life / gold / XP) ---------- */
 .track { display: flex; flex-wrap: wrap; gap: 1.2mm; }
 .track .cell {
   width: 6mm; height: 6mm;
@@ -169,12 +169,12 @@ html, body {
 .track.small { gap: 1mm; }
 .track.small .cell { width: 4mm; height: 4mm; }
 .track.small .cell svg { width: 2.6mm; height: 2.6mm; }
-/* tory o stałej liczbie kolumn — inaczej zawijają się nierówno w wąskim pasku */
-.track.k10 { display: grid; grid-template-columns: repeat(10, 4mm); }
-.track.k5  { display: grid; grid-template-columns: repeat(5, 6mm); }
-.track .cell.milestone { border-width: 2pt; background: var(--skarb-bg); }
+/* tracks with a fixed number of columns: otherwise they wrap unevenly in a narrow strip */
+.track.boxes10 { display: grid; grid-template-columns: repeat(10, 4mm); }
+.track.boxes5  { display: grid; grid-template-columns: repeat(5, 6mm); }
+.track .cell.milestone { border-width: 2pt; background: var(--treasure-bg); }
 
-/* ---------- tabele losowe ---------- */
+/* ---------- random tables ---------- */
 table.roll {
   width: 100%;
   border-collapse: collapse;
@@ -198,7 +198,7 @@ table.roll td {
 table.roll tr:nth-child(even) td { background: var(--parch-2); }
 table.roll td.d { font-family: var(--f-mono); font-weight: bold; white-space: nowrap; width: 9mm; }
 
-/* ---------- typografia pomocnicza ---------- */
+/* ---------- helper typography ---------- */
 .rule-list { margin: 0; padding-left: 4.5mm; font-size: 8.5pt; line-height: 1.45; }
 .rule-list li { margin-bottom: 1.2mm; }
 .tiny  { font-size: 7pt;  color: var(--ink-soft); line-height: 1.3; }
@@ -214,7 +214,7 @@ table.roll td.d { font-family: var(--f-mono); font-weight: bold; white-space: no
 .g4 { grid-template-columns: repeat(4, 1fr); }
 .fill { flex: 1 1 auto; min-height: 0; }
 
-/* linia cięcia — tam gdzie na arkuszu są 2 karty */
+/* cut line: where a sheet has 2 cards */
 .cut-line {
   border-top: 1pt dashed var(--ink-faint);
   position: relative;
@@ -226,15 +226,15 @@ table.roll td.d { font-family: var(--f-mono); font-weight: bold; white-space: no
   font-size: 7pt; color: var(--ink-faint); background: #fff; padding-right: 1mm;
 }
 
-/* ---------- ikony ---------- */
+/* ---------- icons ---------- */
 .icon { width: 1em; height: 1em; vertical-align: -0.14em; fill: currentColor; }
-.i-potwor   { color: var(--potwor); }
-.i-skarb    { color: var(--skarb); }
-.i-magia    { color: var(--magia); }
-.i-leczenie { color: var(--leczenie); }
-.i-pulapka  { color: var(--pulapka); }
-.i-woda     { color: var(--woda); }
+.i-monster   { color: var(--monster); }
+.i-treasure    { color: var(--treasure); }
+.i-magic    { color: var(--magic); }
+.i-healing { color: var(--healing); }
+.i-trap  { color: var(--trap); }
+.i-water     { color: var(--water); }
 .i-boss     { color: var(--boss); }
 
-/* sprite SVG nie może zajmować miejsca w layoucie */
+/* the SVG sprite must not take up room in the layout */
 svg.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

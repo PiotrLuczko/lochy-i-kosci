@@ -1,34 +1,34 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-.kolumny { display: grid; gap: 4mm; flex: 1 1 auto; align-content: start; }
+.columns { display: grid; gap: 4mm; flex: 1 1 auto; align-content: start; }
 .kol3 { grid-template-columns: repeat(3, 1fr); }
-.kol2 { grid-template-columns: repeat(2, 1fr); }
-table.roll td.nazwa { font-weight: bold; width: 30%; }
-table.roll.szeroka td.d { width: 7mm; }
-table.roll.szeroka { font-size: 7.3pt; }
-table.roll.szeroka td { padding: 0.7mm 1.2mm; }
-.podpowiedz {
+.col2 { grid-template-columns: repeat(2, 1fr); }
+table.roll td.name { font-weight: bold; width: 30%; }
+table.roll.wide td.d { width: 7mm; }
+table.roll.wide { font-size: 7.3pt; }
+table.roll.wide td { padding: 0.7mm 1.2mm; }
+.hint {
   border-left: 2.5pt solid var(--line); padding-left: 2.5mm; font-size: 7.5pt;
   line-height: 1.35; margin-bottom: 2mm;
 }
-/* Strona 2 mieści trzy tabele i sięgała 295 mm — treść wchodziła na stopkę.
-   Zagadki to jedenaście wierszy ciągłego tekstu, więc to one ustępują miejsca. */
-table.roll.zwarta td { padding: 0.55mm 1.5mm; }
-table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
+/* Page 2 holds three tables and reached 295 mm: the content ran into the footer.
+   The riddles are eleven rows of running text, so they are the ones that give way. */
+table.roll.compact td { padding: 0.55mm 1.5mm; }
+table.roll.compact { font-size: 7.6pt; line-height: 1.2; }
 {% endset %}
 
-{% macro tab_potwory(title, items, hero_class) %}
-<div class="panel {{ hero_class }}">
+{% macro monster_table(title, items, css_class) %}
+<div class="panel {{ css_class }}">
   <h2>{{ title }}</h2>
-  <table class="roll szeroka">
+  <table class="roll wide">
     <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th><th>Zdolność</th></tr></thead>
     <tbody>
       {% for p in items %}
       <tr>
         <td class="d">{{ p.sum }}</td>
-        <td class="nazwa">{{ p.name }}</td>
+        <td class="name">{{ p.name }}</td>
         <td class="d">{{ p.life }}</td>
         <td class="d">+{{ p.attack }}</td>
         <td>{{ p.ability_text }}</td>
@@ -39,8 +39,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 </div>
 {% endmacro %}
 
-{% macro tab_k6(title, items, pole_nazwa, pole_opis, hero_class="") %}
-<div class="panel {{ hero_class }}">
+{% macro d6_table(title, items, name_field, description_field, css_class="") %}
+<div class="panel {{ css_class }}">
   <h2>{{ title }}</h2>
   <table class="roll">
     <tbody>
@@ -48,7 +48,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       {% if w.d is defined %}
       <tr>
         <td class="d">{{ w.d }}</td>
-        <td><b>{{ w[pole_nazwa] }}</b>{% if pole_opis and w[pole_opis] %} — {{ w[pole_opis] }}{% endif %}</td>
+        <td><b>{{ w[name_field] }}</b>{% if description_field and w[description_field] %} — {{ w[description_field] }}{% endif %}</td>
       </tr>
       {% endif %}
       {% endfor %}
@@ -59,32 +59,32 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
 {% block content %}
 
-{# ---------------------------------------------- STRONA 1: POTWORY #}
+{# ---------------------------------------------- PAGE 1: MONSTERS #}
 <div class="page">
   {{ m.head("Tabele potworów", "Rzuć 2k6 i zsumuj · poziom bierzesz z ikony w komnacie") }}
 
-  <div class="podpowiedz">
+  <div class="hint">
     <b>Ż</b> = życie potwora, <b>A</b> = jego bonus do rzutu.
     Środek tabeli (6-8) wypada najczęściej — to zwykli przeciwnicy. Wyniki <b>2</b> i <b>12</b> to rzadkie spotkania.
     Jeśli w komnacie jest ikona <b>★</b>, rzucasz na pierwszą tabelę, <b>★★</b> na drugą, <b>★★★</b> na trzecią.
   </div>
 
-  <div class="kolumny" style="grid-template-columns:1fr">
-    {{ tab_potwory("★ Potwory słabe", monsters.level1, "accent-potwor") }}
-    {{ tab_potwory("★★ Potwory groźne", monsters.level2, "accent-potwor") }}
-    {{ tab_potwory("★★★ Potwory śmiertelne", monsters.level3, "accent-potwor") }}
+  <div class="columns" style="grid-template-columns:1fr">
+    {{ monster_table("★ Potwory słabe", monsters.level1, "accent-monster") }}
+    {{ monster_table("★★ Potwory groźne", monsters.level2, "accent-monster") }}
+    {{ monster_table("★★★ Potwory śmiertelne", monsters.level3, "accent-monster") }}
   </div>
 
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · potwory") }}
 </div>
 
-{# ---------------------------------------------- STRONA 2: TABELE NA 2k6 #}
+{# ---------------------------------------------- PAGE 2: 2d6 TABLES #}
 <div class="page">
   {{ m.head("Skrzynie i pułapki", "Wszystkie tabele na 2k6 — rzuć dwiema kostkami i zsumuj") }}
 
-  <div class="kolumny kol2">
+  <div class="columns col2">
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Skrzynia ze skarbem — 2k6</h2>
       <table class="roll">
         <tbody>
@@ -95,13 +95,13 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       </table>
     </div>
 
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Pułapki — 2k6</h2>
       <table class="roll">
         <thead><tr><th>2k6</th><th>Pułapka</th><th>Test</th><th>Jeśli nie zdasz</th></tr></thead>
         <tbody>
           {% for p in events.traps %}
-          <tr><td class="d">{{ p.sum }}</td><td class="nazwa">{{ p.name }}</td>
+          <tr><td class="d">{{ p.sum }}</td><td class="name">{{ p.name }}</td>
               <td style="white-space:nowrap">{{ p.test }}</td><td>{{ p.penalty }}</td></tr>
           {% endfor %}
         </tbody>
@@ -112,9 +112,9 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       </p>
     </div>
 
-    <div class="panel accent-magia" style="grid-column: span 2">
+    <div class="panel accent-magic" style="grid-column: span 2">
       <h2>Zagadki i dziwne komnaty — 2k6</h2>
-      <table class="roll zwarta">
+      <table class="roll compact">
         <tbody>
           {% for z in events.riddles %}
           <tr><td class="d">{{ z.sum }}</td><td>{{ z.text }}</td></tr>
@@ -131,29 +131,29 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · skrzynie, pułapki, zagadki") }}
 </div>
 
-{# ---------------------------------------------- STRONA 3: DROBNE TABELE #}
+{# ---------------------------------------------- PAGE 3: SMALL TABLES #}
 <div class="page">
   {{ m.head("Łupy i komnaty", "Wszystkie tabele na jeden k6") }}
 
-  <div class="kolumny kol2">
+  <div class="columns col2">
 
-    {{ tab_k6("Sakwa złota — k6", treasures.gold, "name", "value", "accent-skarb") }}
-    {{ tab_k6("Klejnot — k6", treasures.gem, "name", "value", "accent-skarb") }}
-    {{ tab_k6("Mikstura — k6", treasures.potion, "name", "effect", "accent-leczenie") }}
-    {{ tab_k6("Ołtarz — k6", treasures.altar, "name", "effect", "accent-magia") }}
+    {{ d6_table("Sakwa złota — k6", treasures.gold, "name", "value", "accent-treasure") }}
+    {{ d6_table("Klejnot — k6", treasures.gem, "name", "value", "accent-treasure") }}
+    {{ d6_table("Mikstura — k6", treasures.potion, "name", "effect", "accent-healing") }}
+    {{ d6_table("Ołtarz — k6", treasures.altar, "name", "effect", "accent-magic") }}
 
   </div>
 
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · łupy") }}
 </div>
 
-{# ---------------------------------------------- STRONA 4: KOMNATY #}
+{# ---------------------------------------------- PAGE 4: ROOMS #}
 <div class="page">
   {{ m.head("Komnaty", "Co zastajesz w komnacie, która nie jest walką") }}
 
-  <div class="kolumny kol2">
+  <div class="columns col2">
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Kupiec — cennik</h2>
       <table class="roll">
         <tbody>
@@ -169,7 +169,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       </p>
     </div>
 
-    <div class="panel accent-leczenie">
+    <div class="panel accent-healing">
       <h2>Ognisko — k6</h2>
       <table class="roll">
         <tbody>
@@ -181,23 +181,23 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <p class="tiny" style="margin:1.5mm 0 0">{{ events.campfire[-1]._rule }}</p>
     </div>
 
-    {{ tab_k6("Kości i szczątki — k6", events.skull, "text", none) }}
-    {{ tab_k6("Pajęczyna — k6", events.web, "text", none) }}
-    {{ tab_k6("Woda — k6", events.water, "text", none, "accent-leczenie") }}
-    {{ tab_k6("Wejście do lochu — k6 na start", events.dungeon_entrance, "text", none) }}
+    {{ d6_table("Kości i szczątki — k6", events.skull, "text", none) }}
+    {{ d6_table("Pajęczyna — k6", events.web, "text", none) }}
+    {{ d6_table("Woda — k6", events.water, "text", none, "accent-healing") }}
+    {{ d6_table("Wejście do lochu — k6 na start", events.dungeon_entrance, "text", none) }}
 
   </div>
 
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · łupy i komnaty") }}
 </div>
 
-{# ---------------------------------------------- STRONA 5: BOHATER
-   Imiona są potrzebne obu systemom — karta postaci Szybkiego Lochu też
-   odsyła do tabeli imion. Panel z poziomami dokładamy tylko w RPG. #}
+{# ---------------------------------------------- PAGE 5: HERO
+   Both systems need the names: the Quick Dungeon character card also
+   points to the name table. The panel with the levels is added only in the RPG. #}
 <div class="page">
   {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do " ~ system_names[system]) }}
 
-  <div class="kolumny kol2">
+  <div class="columns col2">
 
     <div class="panel">
       <h2>Imię bohatera — dwa k6</h2>
@@ -238,7 +238,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
     </div>
 
     {% if system == "rpg" %}
-    <div class="panel accent-magia">
+    <div class="panel accent-magic">
       <h2>Poziomy doświadczenia</h2>
       <table class="roll">
         <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>

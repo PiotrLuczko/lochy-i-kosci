@@ -1,62 +1,62 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-.wyprawy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
-.wyprawa-blok { border: 1.8pt solid var(--line); border-radius: 2mm; overflow: hidden; }
-.wyprawa-blok .nag {
+.quests { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.quest-block { border: 1.8pt solid var(--line); border-radius: 2mm; overflow: hidden; }
+.quest-block .head {
   background: var(--line); color: #fff; padding: 1.5mm 2.5mm;
   display: flex; align-items: baseline; justify-content: space-between;
 }
-.wyprawa-blok .nag .tyt { font-family: var(--f-title); font-size: 10.5pt; letter-spacing: .04em; }
-.wyprawa-blok .nag .wladca { font-size: 6.4pt; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
-table.dziennik { width: 100%; border-collapse: collapse; font-size: 7.2pt; }
-table.dziennik th {
+.quest-block .head .short-title { font-family: var(--f-title); font-size: 10.5pt; letter-spacing: .04em; }
+.quest-block .head .lord { font-size: 6.4pt; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+table.journal { width: 100%; border-collapse: collapse; font-size: 7.2pt; }
+table.journal th {
   font-size: 6pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
   padding: 1mm 1.5mm; text-align: left; border-bottom: 1pt solid var(--ink-faint);
 }
-table.dziennik td { padding: 0; border-bottom: 0.7pt solid var(--ink-faint); height: 7mm; }
-table.dziennik td.nr { font-family: var(--f-mono); font-weight: bold; width: 6mm; text-align: center; color: var(--ink-soft); }
-table.dziennik td.nazwa { padding-left: 1.5mm; width: 42%; }
-table.dziennik td.zrobione { width: 7mm; text-align: center; }
-table.dziennik td.zrobione .box {
+table.journal td { padding: 0; border-bottom: 0.7pt solid var(--ink-faint); height: 7mm; }
+table.journal td.num { font-family: var(--f-mono); font-weight: bold; width: 6mm; text-align: center; color: var(--ink-soft); }
+table.journal td.name { padding-left: 1.5mm; width: 42%; }
+table.journal td.done { width: 7mm; text-align: center; }
+table.journal td.done .box {
   width: 3.6mm; height: 3.6mm; border: 1pt solid var(--line); border-radius: 0.6mm; display: inline-block;
 }
-table.dziennik tr.finalowa td { background: var(--skarb-bg); font-weight: bold; }
-table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
+table.journal tr.final td { background: var(--treasure-bg); font-weight: bold; }
+table.journal td.log-entry { border-left: 0.7pt solid var(--ink-faint); }
 {% endset %}
 
 {% block content %}
 <div class="page">
   {{ m.head("Dziennik wyprawy", system_names[system] ~ " · zapisuj postępy, żeby wrócić do gry po tygodniu") }}
 
-  <div class="panel accent-leczenie" style="margin-bottom:4mm">
+  <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
       Po każdej ukończonej mapie zamaluj kwadracik, wpisz datę i to, z czym z niej wyszedłeś.
       Dzięki temu możesz odłożyć grę w dowolnym momencie i wrócić do niej bez zaglądania nigdzie indziej.
     </p>
   </div>
 
-  <div class="wyprawy" style="flex:1 1 auto; align-content:start">
+  <div class="quests" style="flex:1 1 auto; align-content:start">
     {% set quests = data.campaigns[system].quests %}
     {% for w in quests %}
-    <div class="wyprawa-blok">
-      <div class="nag">
-        <span class="tyt">{{ w.name }}</span>
-        <span class="wladca">Władca: {{ w.boss }}</span>
+    <div class="quest-block">
+      <div class="head">
+        <span class="short-title">{{ w.name }}</span>
+        <span class="lord">Władca: {{ w.boss }}</span>
       </div>
-      <table class="dziennik">
+      <table class="journal">
         <thead>
           <tr><th></th><th>Mapa</th><th>Data</th><th>Złoto / łup</th><th>✓</th></tr>
         </thead>
         <tbody>
           {% for map_entry in w.maps %}
-          <tr{% if loop.last %} class="finalowa"{% endif %}>
-            <td class="nr">{{ loop.index }}</td>
-            <td class="nazwa">{{ map_entry.name }}</td>
-            <td class="wpis"></td>
-            <td class="wpis"></td>
-            <td class="zrobione"><span class="box"></span></td>
+          <tr{% if loop.last %} class="final"{% endif %}>
+            <td class="num">{{ loop.index }}</td>
+            <td class="name">{{ map_entry.name }}</td>
+            <td class="log-entry"></td>
+            <td class="log-entry"></td>
+            <td class="done"><span class="box"></span></td>
           </tr>
           {% endfor %}
         </tbody>
@@ -68,16 +68,16 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
   <div class="grid g3" style="margin-top:4mm">
     <div class="panel">
       <h2>Bohaterowie tej kampanii</h2>
-      {{ m.linie(4) }}
+      {{ m.lines(4) }}
       <p class="tiny" style="margin:1.5mm 0 0">Także ci polegli — wpisz przy nich, gdzie zginęli.</p>
     </div>
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Najlepsze znaleziska</h2>
-      {{ m.linie(4) }}
+      {{ m.lines(4) }}
     </div>
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Gdzie się wysypaliśmy</h2>
-      {{ m.linie(4) }}
+      {{ m.lines(4) }}
       <p class="tiny" style="margin:1.5mm 0 0">Mapa, na której zginąłeś najwięcej razy — wróć tam mocniejszy.</p>
     </div>
   </div>

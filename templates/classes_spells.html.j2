@@ -1,64 +1,64 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-.klasy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
-.klasa {
+.hero-classes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.hero-class {
   border: 2pt solid var(--line); border-radius: 2mm; padding: 3mm;
   background: var(--parch); display: flex; flex-direction: column; gap: 2mm;
 }
-.klasa .naglowek { display: flex; align-items: center; gap: 2.5mm;
+.hero-class .header { display: flex; align-items: center; gap: 2.5mm;
   border-bottom: 1.4pt solid var(--line); padding-bottom: 1.5mm; }
-.klasa .naglowek svg { width: 11mm; height: 11mm; fill: currentColor; flex: 0 0 auto; }
-.klasa .naglowek h3 { font-family: var(--f-title); font-size: 14pt; margin: 0;
+.hero-class .header svg { width: 11mm; height: 11mm; fill: currentColor; flex: 0 0 auto; }
+.hero-class .header h3 { font-family: var(--f-title); font-size: 14pt; margin: 0;
   text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
-.klasa .staty-linia { display: flex; gap: 2mm; flex-wrap: wrap; }
-.klasa .chip {
+.hero-class .stats-line { display: flex; gap: 2mm; flex-wrap: wrap; }
+.hero-class .chip {
   border: 1.1pt solid var(--line); border-radius: 1mm; padding: 0.6mm 1.6mm;
   font-size: 7pt; background: #fff;
 }
-.klasa .chip b { font-family: var(--f-mono); }
-.klasa .zdolnosc { font-size: 7.6pt; line-height: 1.35; }
-.klasa .zdolnosc b { color: var(--magia); }
-.klasa .ekw { font-size: 7.2pt; color: var(--ink-soft); }
+.hero-class .chip b { font-family: var(--f-mono); }
+.hero-class .ability { font-size: 7.6pt; line-height: 1.35; }
+.hero-class .ability b { color: var(--magic); }
+.hero-class .equipment { font-size: 7.2pt; color: var(--ink-soft); }
 {% endset %}
 
 {% block content %}
 
-{# ------------------------------------------- STRONA 1: KLASY #}
+{# ------------------------------------------- PAGE 1: CLASSES #}
 <div class="page">
   {{ m.head("Cztery klasy", "Wybierz jedną · atrybuty startowe rozdziel dalej wg zasad") }}
 
-  <div class="panel accent-leczenie" style="margin-bottom:4mm">
+  <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
       Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
       Po wyborze rozdziel jeszcze <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maksimum 5 w jednym atrybucie).
       <b>ATAK</b> = bonus broni + <b>połowa SIŁY</b> (w dół); Łotrzyk liczy ZRĘCZNOŚĆ zamiast SIŁY.
       Bez rozdanych punktów daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
     </p>
-    {# nazwy atrybutów po polsku — w JSON-ie klucze są bez ogonków (sila, zrecznosc) #}
-    {% set NAZWY_ATR = {"strength": "SIŁA", "dexterity": "ZRĘCZNOŚĆ", "mind": "UMYSŁ"} %}
+    {# Polish attribute names: the JSON keys are English (strength, dexterity) #}
+    {% set ATTRIBUTE_NAMES = {"strength": "SIŁA", "dexterity": "ZRĘCZNOŚĆ", "mind": "UMYSŁ"} %}
     {# the order the printed sheets have always used #}
     {% set ATTRIBUTE_ORDER = ["strength", "mind", "dexterity"] %}
     <p class="tiny" style="margin:1.5mm 0 0">
       <b>Nie wiesz, gdzie rozdać te 2 punkty?</b> ATAK liczy się z <i>połowy</i> atrybutu,
       więc opłaca się dobić go do liczby parzystej. Propozycja:
       {% for k in classes.rpg %}<b>{{ k.name }}</b>&nbsp;{% for a in ATTRIBUTE_ORDER if a in k.starting_allocation
-        %}{% set count = k.starting_allocation[a] %}{{ NAZWY_ATR[a] }}{{ " ×2" if count > 1 }}{{ " + " if not loop.last }}{% endfor
+        %}{% set count = k.starting_allocation[a] %}{{ ATTRIBUTE_NAMES[a] }}{{ " ×2" if count > 1 }}{{ " + " if not loop.last }}{% endfor
         %}{{ "" if loop.last else " · " }}{% endfor %}.
       Na tych wartościach policzone są tabele bossów.
     </p>
   </div>
 
-  <div class="klasy" style="flex:1 1 auto; align-content:start">
+  <div class="hero-classes" style="flex:1 1 auto; align-content:start">
     {% for k in classes.rpg %}
-    <div class="klasa i-magia">
-      <div class="naglowek">
-        <svg viewBox="0 0 64 64"><use href="#ik-{{ k.icon }}"/></svg>
+    <div class="hero-class i-magic">
+      <div class="header">
+        <svg viewBox="0 0 64 64"><use href="#icon-{{ k.icon }}"/></svg>
         <h3>{{ k.name }}</h3>
       </div>
 
-      <div class="staty-linia">
+      <div class="stats-line">
         <span class="chip">SIŁA <b>{{ k.attributes.strength }}</b></span>
         <span class="chip">ZRĘCZ. <b>{{ k.attributes.dexterity }}</b></span>
         <span class="chip">UMYSŁ <b>{{ k.attributes.mind }}</b></span>
@@ -66,13 +66,13 @@
         <span class="chip">OBRONA <b>{{ k.defense }}</b></span>
       </div>
 
-      <div class="ekw"><b>Na start:</b> {{ k.equipment | join(" · ") }}</div>
+      <div class="equipment"><b>Na start:</b> {{ k.equipment | join(" · ") }}</div>
 
       {% for z in k.abilities %}
-      <div class="zdolnosc"><b>{{ z.name }}</b> — {{ z.description }}</div>
+      <div class="ability"><b>{{ z.name }}</b> — {{ z.description }}</div>
       {% endfor %}
 
-      <div class="ekw" style="margin-top:auto"><b>Awans:</b> {{ k.advancement }}</div>
+      <div class="equipment" style="margin-top:auto"><b>Awans:</b> {{ k.advancement }}</div>
     </div>
     {% endfor %}
   </div>
@@ -80,7 +80,7 @@
   {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 04 · klasy 1/2") }}
 </div>
 
-{# ------------------------------------------- STRONA 2: CZARY #}
+{# ------------------------------------------- PAGE 2: SPELLS #}
 <div class="page">
   {{ m.head("Czary", "Mag rzuca za manę, Kapłan za wiarę · punktów masz tyle, ile UMYSŁU") }}
 
@@ -94,7 +94,7 @@
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
-    <div class="panel accent-magia">
+    <div class="panel accent-magic">
       <h2>Czary Maga</h2>
       <table class="roll">
         <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
@@ -110,7 +110,7 @@
       </p>
     </div>
 
-    <div class="panel accent-leczenie">
+    <div class="panel accent-healing">
       <h2>Czary Kapłana</h2>
       <table class="roll">
         <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>

@@ -1,0 +1,102 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+
+{% set css_extra %}
+.card { border: 2pt solid var(--line); border-radius: 2mm; padding: 4mm; display: flex;
+         flex-direction: column; gap: 2.5mm; height: 129mm; }
+.card .card-title { display: flex; align-items: baseline; gap: 3mm;
+         border-bottom: 1.6pt solid var(--line); padding-bottom: 1.5mm; }
+.card .card-title h2 { font-family: var(--f-title); font-size: 13pt; margin: 0;
+         text-transform: uppercase; letter-spacing: .06em; }
+.card .card-title .hero-name { flex: 1 1 auto; border-bottom: 0.9pt solid var(--ink-faint); height: 5.5mm; }
+.stats { display: flex; gap: 3mm; }
+.stat { border: 1.4pt solid var(--line); border-radius: 1.2mm; padding: 1.5mm 2mm;
+        text-align: center; flex: 1 1 auto; background: var(--parch); }
+.stat .tag { font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.stat .tick-box { height: 9mm; border-bottom: 1pt solid var(--ink-faint); margin-top: 1mm; }
+.class-choice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; }
+.hero-class-mini { border: 1.1pt solid var(--ink-faint); border-radius: 1.2mm; padding: 1.5mm; font-size: 6.4pt; line-height: 1.25; }
+.hero-class-mini .head { display: flex; align-items: center; gap: 1mm; font-weight: bold; font-size: 7.2pt; margin-bottom: 0.8mm; }
+.hero-class-mini .head svg { width: 4mm; height: 4mm; fill: currentColor; }
+.hero-class-mini .circle { width: 3mm; height: 3mm; border: 1pt solid var(--line); border-radius: 50%; margin-left: auto; }
+.slots { display: flex; gap: 2mm; }
+.slot { flex: 1 1 auto; border: 1.2pt solid var(--line); border-radius: 1.2mm; height: 11mm;
+        display: flex; align-items: flex-end; padding: 1mm; }
+.slot .caption { font-size: 5.8pt; color: var(--ink-faint); letter-spacing: .1em; text-transform: uppercase; }
+.two-col { display: flex; gap: 3mm; }
+.two-col > * { flex: 1 1 50%; }
+.section-tag { font-size: 6.4pt; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--ink-soft); margin-bottom: 1mm; }
+{% endset %}
+
+{% macro card(number) %}
+<div class="card">
+  <div class="card-title">
+    <h2>Karta postaci</h2>
+    <span class="hero-name"></span>
+    {# the name table is two d6 columns, not a 2d6 sum: see the tables sheet, page 5 #}
+    <span class="tiny">imię bohatera (rzuć dwa k6 na tabelę imion, arkusz 06 str. 5)</span>
+  </div>
+
+  <div>
+    <div class="section-tag">Kim jesteś — zamaluj kółko</div>
+    <div class="class-choice">
+      {% for k in classes.crawl %}
+      <div class="hero-class-mini">
+        <div class="head">
+          <svg viewBox="0 0 64 64"><use href="#icon-{{ k.icon }}"/></svg>{{ k.name }}
+          <span class="circle"></span>
+        </div>
+        <div>ŻYCIE {{ k.life }} · ATAK +{{ k.attack }} · OBRONA {{ k.defense }}</div>
+        <div style="color:var(--ink-soft);margin-top:0.6mm">{{ k.ability }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Life falls and rises every round during a game, so its track lives on
+     the single-use Quest sheet, so that this card can be laminated. #}
+  <div class="stats">
+    <div class="stat"><div class="tag">Atak</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">Obrona</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">Życie maks.</div><div class="tick-box"></div></div>
+    <div class="stat"><div class="tag">Złoto — suma</div><div class="tick-box"></div></div>
+  </div>
+
+  <div>
+    <div class="section-tag">Ekwipunek — 3 sloty (broń i zbroja też zajmują slot)</div>
+    <div class="slots">
+      <div class="slot"><span class="caption">1</span></div>
+      <div class="slot"><span class="caption">2</span></div>
+      <div class="slot"><span class="caption">3</span></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="flex:1 1 auto;min-height:0">
+    <div>
+      <div class="section-tag">Notatki, zdolności, klątwy</div>
+      {{ m.lines(5) }}
+    </div>
+    <div>
+      <div class="section-tag">Przebyte mapy</div>
+      {{ m.track(24, none, "small boxes10", 6) }}
+      <div class="section-tag" style="margin-top:2mm">Pokonane bossy</div>
+      {{ m.track(4, "boss", "") }}
+      <div class="tiny" style="margin-top:1.5mm">
+        Życie, złoto z lochu i walki — na <b>Arkuszu wyprawy</b>.
+        Tu wpisujesz tylko to, co zostaje między partiami.
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Karta postaci", "Szybki Loch · przetnij na dwie · nadaje się do laminowania") }}
+  {{ card(1) }}
+  <div class="cut-line"></div>
+  {{ card(2) }}
+  {{ m.foot("Lochy i Kości · Szybki Loch", "Arkusz 02 · karta postaci") }}
+</div>
+{% endblock %}

@@ -1,73 +1,73 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
 {{ css_map }}
-.przyklad-gora { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 4mm; }
-.p-siatka { display: grid; grid-template-columns: repeat(6, 14mm); grid-auto-rows: 14mm;
+.example-top { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 4mm; }
+.p-grid { display: grid; grid-template-columns: repeat(6, 14mm); grid-auto-rows: 14mm;
   outline: 2.5pt solid var(--line); outline-offset: -2.5pt;
-  background: var(--tlo); flex: 0 0 auto; }
-.p-siatka .komnata .glowna { width: 46%; height: 46%; }
-.p-siatka .komnata .ptak { display: none; }
-.p-siatka .komnata .moc { font-size: 5pt; }
-.postoj {
+  background: var(--board-tint); flex: 0 0 auto; }
+.p-grid .room .main { width: 46%; height: 46%; }
+.p-grid .room .tick { display: none; }
+.p-grid .room .power { font-size: 5pt; }
+.stop {
   position: absolute; top: 0.8mm; left: 0.8mm;
   min-width: 4.6mm; height: 4.6mm; padding: 0 0.6mm;
   border-radius: 2.3mm; background: var(--line); color: #fff;
   font-size: 6pt; font-weight: bold; font-family: var(--f-mono);
   display: flex; align-items: center; justify-content: center;
 }
-.p-osie-gora { display: grid; grid-template-columns: repeat(6, 14mm); margin-left: 5mm; }
-.p-osie-gora span, .p-osie-bok span {
+.p-axis-top { display: grid; grid-template-columns: repeat(6, 14mm); margin-left: 5mm; }
+.p-axis-top span, .p-axis-side span {
   font-size: 6.5pt; color: var(--ink-soft); text-align: center; font-family: var(--f-mono);
 }
-.p-osie-bok { display: grid; grid-auto-rows: 14mm; width: 5mm; }
-.p-osie-bok span { display: flex; align-items: center; justify-content: center; }
+.p-axis-side { display: grid; grid-auto-rows: 14mm; width: 5mm; }
+.p-axis-side span { display: flex; align-items: center; justify-content: center; }
 
-table.dziennik-p { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.2; }
-table.dziennik-p th { background: var(--line); color: #fff; font-size: 6pt; padding: 1mm;
+table.journal-table { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.2; }
+table.journal-table th { background: var(--line); color: #fff; font-size: 6pt; padding: 1mm;
   text-align: left; letter-spacing: .08em; text-transform: uppercase; }
-table.dziennik-p td { padding: 0.8mm 1mm; border-bottom: 0.5pt solid var(--ink-faint);
+table.journal-table td { padding: 0.8mm 1mm; border-bottom: 0.5pt solid var(--ink-faint);
   vertical-align: top; }
-table.dziennik-p tr:nth-child(even) td { background: var(--parch); }
-table.dziennik-p td.nr { font-family: var(--f-mono); font-weight: bold; width: 5mm; text-align: right; }
-table.dziennik-p td.ruch { font-family: var(--f-mono); width: 15mm; white-space: nowrap; }
-table.dziennik-p td.zz { font-family: var(--f-mono); width: 11mm; white-space: nowrap; text-align: right; }
-table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold; }
-.dwie-kolumny-log { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+table.journal-table tr:nth-child(even) td { background: var(--parch); }
+table.journal-table td.num { font-family: var(--f-mono); font-weight: bold; width: 5mm; text-align: right; }
+table.journal-table td.move { font-family: var(--f-mono); width: 15mm; white-space: nowrap; }
+table.journal-table td.score-cell { font-family: var(--f-mono); width: 11mm; white-space: nowrap; text-align: right; }
+table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold; }
+.two-column-log { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
 {% endset %}
 
-{% set IKONY = {
+{% set ICONS = {
   "entrance": "entrance", "boss": "boss", "door": "door", "key": "key",
   "treasure": "treasure", "gold": "gold", "gem": "gem", "potion": "potion",
   "campfire": "campfire", "merchant": "merchant", "altar": "altar", "riddle": "riddle",
   "water": "water", "web": "web", "skull": "skull", "trap": "trap",
   "monster1": "monster1", "monster2": "monster2", "monster3": "monster3", "empty": "empty"
 } %}
-{% set KOL = "ABCDEF" %}
+{% set COLUMN_LETTERS = "ABCDEF" %}
 
 {% block content %}
 <div class="page">
   {{ m.head("Przykładowa rozgrywka", "Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają") }}
 
-  <div class="przyklad-gora">
-    <div class="loch" data-motyw="{{ example_game.dungeon.theme }}" style="flex:0 0 auto">
-      <div class="p-osie-gora">{% for c in KOL %}<span>{{ c }}</span>{% endfor %}</div>
+  <div class="example-top">
+    <div class="dungeon" data-theme="{{ example_game.dungeon.theme }}" style="flex:0 0 auto">
+      <div class="p-axis-top">{% for c in COLUMN_LETTERS %}<span>{{ c }}</span>{% endfor %}</div>
       <div style="display:flex">
-        <div class="p-osie-bok">{% for r in range(1, 9) %}<span>{{ r }}</span>{% endfor %}</div>
-        <div class="p-siatka">
+        <div class="p-axis-side">{% for r in range(1, 9) %}<span>{{ r }}</span>{% endfor %}</div>
+        <div class="p-grid">
           {% for y in range(example_game.dungeon.height) %}
             {% for x in range(example_game.dungeon.width) %}
               {% set k = example_game.dungeon.room_at(x, y) %}
-              <div class="komnata k-{{ k.content }}
-                   {%- if 'N' not in k.exits %} sc-n{% endif %}
-                   {%- if 'E' not in k.exits %} sc-e{% endif %}
-                   {%- if 'S' not in k.exits %} sc-s{% endif %}
-                   {%- if 'W' not in k.exits %} sc-w{% endif %}">
-                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.content] }}"/></svg></span>
-                {% set klucz_pola = x ~ "-" ~ y %}
-                {% if klucz_pola in example_game.stops %}
-                <span class="postoj">{{ example_game.stops[klucz_pola] | join(",") }}</span>
+              <div class="room room-{{ k.content }}
+                   {%- if 'N' not in k.exits %} wall-n{% endif %}
+                   {%- if 'E' not in k.exits %} wall-e{% endif %}
+                   {%- if 'S' not in k.exits %} wall-s{% endif %}
+                   {%- if 'W' not in k.exits %} wall-w{% endif %}">
+                <span class="main"><svg viewBox="0 0 64 64"><use href="#icon-{{ ICONS[k.content] }}"/></svg></span>
+                {% set field_key = x ~ "-" ~ y %}
+                {% if field_key in example_game.stops %}
+                <span class="stop">{{ example_game.stops[field_key] | join(",") }}</span>
                 {% endif %}
               </div>
             {% endfor %}
@@ -77,7 +77,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
     </div>
 
     <div style="flex:1 1 auto; display:flex; flex-direction:column; gap:3mm">
-      <div class="panel accent-leczenie">
+      <div class="panel accent-healing">
         <h2>Kto gra</h2>
         <p class="lead" style="margin:0">
           <b>{{ example_game.hero.name }}</b>, {{ example_game.hero.hero_class }} —
@@ -105,11 +105,11 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
           <b>Co się stało</b> — wynik rzutu na tabelę. W walce zapis <b>7:2</b> to jedna
           runda: twój wynik do wyniku potwora.
         </p>
-        {# Sam zapis „5:6” nic nie mówi komuś, kto nie grał — rozpisujemy pierwszą
-           rundę tej partii na czynniki, z prawdziwymi liczbami z dziennika obok. #}
+        {# The bare record "5:6" says nothing to someone who has not played, so we break the first
+           round of this game down into its parts, with the real numbers from the journal beside it. #}
         {% set r = example_game.explanations.round %}
         {% if r %}
-        <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--potwor);
+        <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--monster);
                                  padding-left:2mm">
           <b>Co znaczy „{{ r.score }}”?</b> To pierwsza runda walki z potworem
           <b>{{ r.monster }}</b> w dzienniku obok:
@@ -139,7 +139,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
         </p>
       </div>
 
-      <div class="panel accent-skarb">
+      <div class="panel accent-treasure">
         <h2>Jak się skończyło</h2>
         <p class="lead" style="margin:0">
           {% if example_game.end.won %}
@@ -155,18 +155,18 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
     </div>
   </div>
 
-  {% set polowa = (example_game.steps | length + 1) // 2 %}
-  <div class="dwie-kolumny-log" style="flex:1 1 auto">
-    {% for czesc in [example_game.steps[:polowa], example_game.steps[polowa:]] %}
-    <table class="dziennik-p">
+  {% set half = (example_game.steps | length + 1) // 2 %}
+  <div class="two-column-log" style="flex:1 1 auto">
+    {% for part in [example_game.steps[:half], example_game.steps[half:]] %}
+    <table class="journal-table">
       <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
       <tbody>
-        {% for k in czesc %}
-        <tr{% if k.content == "boss" %} class="finalowa"{% endif %}>
-          <td class="nr">{{ k.number }}</td>
-          <td class="ruch">k6={{ k.roll }}<br>{{ k.from }}→{{ k.to }}</td>
+        {% for k in part %}
+        <tr{% if k.content == "boss" %} class="final"{% endif %}>
+          <td class="num">{{ k.number }}</td>
+          <td class="move">k6={{ k.roll }}<br>{{ k.from }}→{{ k.to }}</td>
           <td>{{ k.description | safe }}</td>
-          <td class="zz">{{ k.life }} / {{ k.gold }}</td>
+          <td class="score-cell">{{ k.life }} / {{ k.gold }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -177,7 +177,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Przykładowa rozgrywka 1/2") }}
 </div>
 
-{# ---------------------------------------------- STRONA 2: SYTUACJE SPORNE #}
+{# ---------------------------------------------- PAGE 2: DISPUTED SITUATIONS #}
 <div class="page">
   {{ m.head("Sytuacje sporne", "Wszystko, o co gracze pytają w trakcie pierwszej partii") }}
 
@@ -198,7 +198,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       </ul>
     </div>
 
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Walka</h2>
       <ul class="rule-list">
         <li><b>Nie każdą walkę trzeba wygrać.</b> Ucieczka to normalny ruch — potwory ★★★
@@ -215,7 +215,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       </ul>
     </div>
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Przedmioty i złoto</h2>
       <ul class="rule-list">
         <li><b>Klucz zostaje z tobą do końca lochu</b> — także po śmierci i powrocie do ogniska.
@@ -228,7 +228,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       </ul>
     </div>
 
-    <div class="panel accent-magia">
+    <div class="panel accent-magic">
       <h2>Testy, zagadki, pułapki</h2>
       <ul class="rule-list">
         <li>Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8”</b> = rzuć k6 i dodaj atrybut,
@@ -241,7 +241,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       </ul>
     </div>
 
-    <div class="panel accent-leczenie">
+    <div class="panel accent-healing">
       <h2>Śmierć i ogniska</h2>
       <ul class="rule-list">
         <li>Każde ognisko działa <b>raz</b>. Po odpoczynku skreśl je na mapie.</li>

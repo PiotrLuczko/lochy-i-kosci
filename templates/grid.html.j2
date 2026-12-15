@@ -1,9 +1,9 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 
 {% set css_extra %}
-/* kratkownica rysowana jako tło — jedna linia CSS zamiast tysiąca elementów */
-.kratka-pole {
+/* the grid paper drawn as a background: one line of CSS instead of a thousand elements */
+.tick-box-field {
   flex: 1 1 auto;
   border: 1.6pt solid var(--line);
   background-image:
@@ -14,24 +14,24 @@
   background-size: 5mm 5mm, 5mm 5mm, 25mm 25mm, 25mm 25mm;
   background-position: 0 0;
 }
-.kolumny { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
-/* strona 1 mieści sześć paneli — bez zwężenia wierszy wchodzą na stopkę */
-.kolumny table.roll td { padding: 0.6mm 1.4mm; }
-.kolumny .rule-list { font-size: 7.8pt; line-height: 1.32; }
-.pasek-boczny { display: flex; gap: 3mm; margin-bottom: 3mm; }
-.pasek-boczny .panel { flex: 1 1 0; }
-.mini-legenda { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm 2mm; }
-.mini-legenda .poz { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; }
-.mini-legenda .poz svg { width: 4mm; height: 4mm; fill: currentColor; }
+.columns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+/* page 1 holds six panels: without narrower rows they run into the footer */
+.columns table.roll td { padding: 0.6mm 1.4mm; }
+.columns .rule-list { font-size: 7.8pt; line-height: 1.32; }
+.side-bar { display: flex; gap: 3mm; margin-bottom: 3mm; }
+.side-bar .panel { flex: 1 1 0; }
+.mini-legend { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1mm 2mm; }
+.mini-legend .entry { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; }
+.mini-legend .entry svg { width: 4mm; height: 4mm; fill: currentColor; }
 {% endset %}
 
 {% block content %}
 
-{# ------------------------------------------- STRONA 1: JAK RYSOWAĆ #}
+{# ------------------------------------------- PAGE 1: HOW TO DRAW #}
 <div class="page">
   {{ m.head("Rysuj własny loch", "Kratkownica + tabele · loch powstaje w trakcie gry") }}
 
-  <div class="panel accent-leczenie" style="margin-bottom:3mm">
+  <div class="panel accent-healing" style="margin-bottom:3mm">
     <h2>Jak to działa</h2>
     <ol class="rule-list" style="columns:2; column-gap:5mm; font-size:8pt; line-height:1.35">
       <li>Zacznij od <b>wejścia przy dolnej krawędzi</b> kratkownicy — narysuj strzałkę w górę.</li>
@@ -43,7 +43,7 @@
     </ol>
   </div>
 
-  <div class="kolumny" style="flex:1 1 auto; align-content:start">
+  <div class="columns" style="flex:1 1 auto; align-content:start">
 
     <div class="panel">
       <h2>Kształt komnaty — 2k6</h2>
@@ -56,7 +56,7 @@
       </table>
     </div>
 
-    <div class="panel accent-potwor">
+    <div class="panel accent-monster">
       <h2>Zawartość komnaty — 2k6</h2>
       <table class="roll">
         <tbody>
@@ -89,14 +89,14 @@
       </table>
     </div>
 
-    <div class="panel accent-magia">
+    <div class="panel accent-magic">
       <h2>Poziom lochu — im niżej, tym groźniej</h2>
       <ul class="rule-list" style="margin-bottom:0">
         {% for z in drawing.dungeon_level %}<li>{{ z | safe }}</li>{% endfor %}
       </ul>
     </div>
 
-    <div class="panel accent-skarb">
+    <div class="panel accent-treasure">
       <h2>Klucz, boss i koniec lochu</h2>
       <ul class="rule-list" style="margin-bottom:0">
         {% for z in drawing.key_and_end %}<li>{{ z | safe }}</li>{% endfor %}
@@ -108,12 +108,12 @@
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Rysuj własny loch · instrukcja") }}
 </div>
 
-{# ------------------------------------------- STRONY 2-4: CZYSTA KRATKA #}
+{# ------------------------------------------- PAGES 2-4: BLANK GRID #}
 {% for number in range(1, 4) %}
 <div class="page">
   {{ m.head("Kratkownica " ~ number, "Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm") }}
 
-  <div class="pasek-boczny">
+  <div class="side-bar">
     <div class="panel" style="flex:0 0 62mm">
       <h2>Nazwa lochu</h2>
       <div class="write-line"></div>
@@ -121,23 +121,23 @@
     </div>
     <div class="panel">
       <h2>Oznaczaj tak</h2>
-      <div class="mini-legenda">
-        {% for ik, description, kolor in [
-             ("monster1","potwór ★","i-potwor"),   ("monster2","★★","i-potwor"),
-             ("monster3","★★★","i-potwor"),        ("boss","boss","i-boss"),
-             ("treasure","skarb","i-skarb"),         ("key","klucz","i-skarb"),
-             ("door","drzwi","i-pulapka"),       ("trap","pułapka","i-pulapka"),
-             ("campfire","ognisko","i-leczenie"),  ("altar","ołtarz","i-magia"),
-             ("merchant","kupiec","i-skarb"),       ("riddle","zagadka","i-magia")] %}
-        <div class="poz {{ kolor }}">
-          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ description }}</span>
+      <div class="mini-legend">
+        {% for ik, description, color in [
+             ("monster1","potwór ★","i-monster"),   ("monster2","★★","i-monster"),
+             ("monster3","★★★","i-monster"),        ("boss","boss","i-boss"),
+             ("treasure","skarb","i-treasure"),         ("key","klucz","i-treasure"),
+             ("door","drzwi","i-trap"),       ("trap","pułapka","i-trap"),
+             ("campfire","ognisko","i-healing"),  ("altar","ołtarz","i-magic"),
+             ("merchant","kupiec","i-treasure"),       ("riddle","zagadka","i-magic")] %}
+        <div class="entry {{ color }}">
+          <svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg><span>{{ description }}</span>
         </div>
         {% endfor %}
       </div>
     </div>
   </div>
 
-  <div class="kratka-pole"></div>
+  <div class="tick-box-field"></div>
 
   {{ m.foot("Lochy i Kości · " ~ system_names[system], "Kratkownica " ~ number ~ "/3") }}
 </div>

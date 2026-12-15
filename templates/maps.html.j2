@@ -1,8 +1,8 @@
 {% extends "base.html.j2" %}
-{% import "_makra.html.j2" as m %}
+{% import "_macros.html.j2" as m %}
 {% set css_extra = css_map %}
 
-{% set IKONY = {
+{% set ICONS = {
   "entrance": "entrance", "boss": "boss", "door": "door", "key": "key",
   "treasure": "treasure", "gold": "gold", "gem": "gem", "potion": "potion",
   "campfire": "campfire", "merchant": "merchant", "altar": "altar", "riddle": "riddle",
@@ -10,7 +10,7 @@
   "monster1": "monster1", "monster2": "monster2", "monster3": "monster3", "empty": "empty"
 } %}
 
-{% set LEGENDA_PELNA = [
+{% set FULL_LEGEND = [
   ("entrance",  "START — wyłom w murze"),
   ("monster1",  "Potwór ★ — rzuć 2k6"),
   ("monster2",  "Potwór ★★"),
@@ -33,7 +33,7 @@
   ("empty",    "Pusto — idź dalej")
 ] %}
 
-{% set LEGENDA_DZIECI = [
+{% set KIDS_LEGEND = [
   ("entrance",  "Start — tu wchodzisz"),
   ("monster1",  "Mały potwór — 1 serce"),
   ("monster2",  "Większy potwór — 2 serca"),
@@ -51,78 +51,78 @@
 
 {% block content %}
 {% set is_kids = system == "kids" %}
-{% set kom = 25 if is_kids else 18 %}
+{% set cell_size = 25 if is_kids else 18 %}
 {% set bosses = monsters.bosses %}
-{# statystyki bossa są osobne dla każdego systemu — bohaterowie różnią się o rząd wielkości #}
+{# boss stats are separate for each system: the heroes differ by an order of magnitude #}
 {% set stats = bosses.systems[system] %}
 
 {% for dungeon in dungeons %}
-{% set zycie_bossa = stats.final.life if dungeon.final else stats.regular.life[dungeon.difficulty - 1] %}
-{% set atak_bossa  = stats.final.attack  if dungeon.final else stats.regular.attack[dungeon.difficulty - 1] %}
-{% set pd_bossa    = stats.final.xp    if dungeon.final else stats.regular.xp[dungeon.difficulty - 1] %}
-{# Zdolność i łup bossa bierzemy z seeda mapy, nie z jej numeru: przy „(numer − 1) % 6”
-   wszyscy czterej Władcy Wypraw mieli tę samą zdolność i ten sam łup. Samo „seed % 12”
-   też nie wystarcza — seedy map finałowych idą co 6, więc dawały tylko dwie wartości;
-   dodanie seed//11 rozbija ten rytm i daje cztery różne finały. #}
+{% set boss_life = stats.final.life if dungeon.final else stats.regular.life[dungeon.difficulty - 1] %}
+{% set boss_attack  = stats.final.attack  if dungeon.final else stats.regular.attack[dungeon.difficulty - 1] %}
+{% set boss_xp    = stats.final.xp    if dungeon.final else stats.regular.xp[dungeon.difficulty - 1] %}
+{# The boss's ability and loot come from the map's seed, not from its number: with "(number − 1) % 6"
+   all four Quest Lords had the same ability and the same loot. "seed % 12" alone
+   is not enough either: the seeds of the final maps go up in steps of 6, so they gave only two values;
+   adding seed//11 breaks that rhythm and gives four different finales. #}
 {% set ix = dungeon.seed // 11 + dungeon.seed %}
 
-<div class="page loch{% if is_kids %} duze{% endif %}" data-motyw="{{ dungeon.theme }}">
+<div class="page dungeon{% if is_kids %} large{% endif %}" data-theme="{{ dungeon.theme }}">
 
-  <div class="loch-head">
-    <div class="loch-numer">{{ "%02d"|format(dungeon.number) }}</div>
-    <div class="loch-tytuly">
-      <div class="wyprawa">{{ dungeon.quest_name }}</div>
+  <div class="dungeon-head">
+    <div class="dungeon-number">{{ "%02d"|format(dungeon.number) }}</div>
+    <div class="dungeon-titles">
+      <div class="quest">{{ dungeon.quest_name }}</div>
       <h1>{{ dungeon.name }}</h1>
     </div>
-    <div class="trudnosc">
-      <span class="etykieta">Trudność</span>
-      {# tyle kropek, ile map ma wyprawa — u dzieci są cztery, więc sześć kropek
-         sprawiało, że nawet ostatnia plansza wyglądała na niedokończoną #}
+    <div class="difficulty">
+      <span class="label">Trudność</span>
+      {# as many dots as the quest has maps: kids have four, so six dots
+         made even the last board look unfinished #}
       {% for i in range(1, (data.campaigns[system].quests[0].maps | length) + 1) %}
       <span class="pip{% if i <= dungeon.difficulty %} on{% endif %}"></span>{% endfor %}
     </div>
   </div>
 
-  <div class="loch-body">
+  <div class="dungeon-body">
 
-    <div class="siatka-wrap">
-    <div class="siatka" style="grid-template-columns: repeat({{ dungeon.width }}, {{ kom }}mm);
-                               grid-auto-rows: {{ kom }}mm;">
+    <div class="board-grid-wrap">
+    <div class="board-grid" style="grid-template-columns: repeat({{ dungeon.width }}, {{ cell_size }}mm);
+                               grid-auto-rows: {{ cell_size }}mm;">
       {% for y in range(dungeon.height) %}
         {% for x in range(dungeon.width) %}
           {% set k = dungeon.room_at(x, y) %}
-          <div class="komnata k-{{ k.content }}{% if (x, y) == dungeon.start %} otwor{% endif %}
-               {%- if 'N' not in k.exits %} sc-n{% endif %}
-               {%- if 'E' not in k.exits %} sc-e{% endif %}
-               {%- if 'S' not in k.exits %} sc-s{% endif %}
-               {%- if 'W' not in k.exits %} sc-w{% endif %}">
-            <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.content] }}"/></svg></span>
-            {% if k.content != "entrance" %}<span class="ptak"></span>{% endif %}
-            {% if k.strength_level and k.content != "boss" %}<span class="moc">{{ "★" * k.strength_level }}</span>{% endif %}
-            {% if system == "rpg" and k.xp %}<span class="pd">{{ k.xp }}pd</span>{% endif %}
+          <div class="room room-{{ k.content }}{% if (x, y) == dungeon.start %} opening{% endif %}
+               {%- if 'N' not in k.exits %} wall-n{% endif %}
+               {%- if 'E' not in k.exits %} wall-e{% endif %}
+               {%- if 'S' not in k.exits %} wall-s{% endif %}
+               {%- if 'W' not in k.exits %} wall-w{% endif %}">
+            <span class="main"><svg viewBox="0 0 64 64"><use href="#icon-{{ ICONS[k.content] }}"/></svg></span>
+            {% if k.content != "entrance" %}<span class="tick"></span>{% endif %}
+            {% if k.strength_level and k.content != "boss" %}<span class="power">{{ "★" * k.strength_level }}</span>{% endif %}
+            {% if system == "rpg" and k.xp %}<span class="xp">{{ k.xp }}pd</span>{% endif %}
           </div>
         {% endfor %}
       {% endfor %}
     </div>
 
-    {# wyłom w murze + strzałka pod komnatą startową #}
+    {# a breach in the wall + an arrow under the starting room #}
     {% set sx = dungeon.start[0] %}
-    <div class="dziura-w-scianie"
-         style="left: {{ sx * kom + kom * 0.22 }}mm; width: {{ kom * 0.56 }}mm;
+    <div class="hole-in-wall"
+         style="left: {{ sx * cell_size + cell_size * 0.22 }}mm; width: {{ cell_size * 0.56 }}mm;
                 bottom: {{ 9 - 1.1 }}mm; height: 2.2mm;"></div>
-    <div class="wskaznik-startu" style="left: {{ sx * kom }}mm; width: {{ kom }}mm;">
-      <svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>
-      <span class="podpis">START</span>
+    <div class="start-marker" style="left: {{ sx * cell_size }}mm; width: {{ cell_size }}mm;">
+      <svg viewBox="0 0 64 64"><use href="#icon-entrance"/></svg>
+      <span class="caption">START</span>
     </div>
     </div>
 
-    <div class="pasek">
+    <div class="bar">
 
       <div class="panel">
         <h2>Jak się poruszać</h2>
-        <ol class="ruch-lista">
+        <ol class="move-list">
           <li>Zacznij od komnaty oznaczonej <b>START</b> — tam, gdzie w murze jest wyłom.</li>
-          {# arkusze dziecięce nie używają notacji kostkowej — ich zasady mówią „rzuć kostką” #}
+          {# the kids' sheets do not use dice notation: their rules say "roll the die" #}
           <li>Rzuć {% if is_kids %}<b>kostką</b>{% else %}<b>k6</b>{% endif %} — tyle komnat możesz przejść.</li>
           <li>Kierunek wybierasz sam: ↑ ↓ ← →, ale <b>tylko przez otwarte przejścia</b>.</li>
           <li>Zatrzymujesz się w komnacie, w której coś jest — rozpatrz ikonę.</li>
@@ -137,14 +137,14 @@
       <div class="panel">
         <h2>Walka w skrócie</h2>
         {% if is_kids %}
-        <ul class="ruch-lista" style="list-style:none; padding-left:0">
+        <ul class="move-list" style="list-style:none; padding-left:0">
           <li>Rzuć <b>kostką</b>. <b>3 lub więcej</b> — trafiasz, potwór traci serce.</li>
           <li><b>1 lub 2</b> — to ty tracisz serce.</li>
           <li>Mały potwór <b>★</b> ma 1 serce, większy <b>★★</b> ma 2, boss ma 3.</li>
           <li>Serca i klejnoty liczysz na <b>Arkuszu wyprawy</b>.</li>
         </ul>
         {% else %}
-        <ul class="ruch-lista" style="list-style:none; padding-left:0">
+        <ul class="move-list" style="list-style:none; padding-left:0">
           <li>Ty <span class="kbd">k6 + ATAK</span> przeciw potworowi
               <span class="kbd">k6 + jego ATAK</span>.</li>
           <li>Kto ma więcej, zabiera przeciwnikowi <b>1 życie</b>. Remis — nikt nie obrywa.</li>
@@ -157,10 +157,10 @@
 
       <div class="panel">
         <h2>Legenda</h2>
-        <div class="legenda">
-          {% for icon, description in (LEGENDA_DZIECI if is_kids else LEGENDA_PELNA) %}
-          <div class="poz k-{{ icon }}" style="background:none">
-            <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg><span>{{ description }}</span>
+        <div class="legend">
+          {% for icon, description in (KIDS_LEGEND if is_kids else FULL_LEGEND) %}
+          <div class="entry room-{{ icon }}" style="background:none">
+            <svg viewBox="0 0 64 64"><use href="#icon-{{ icon }}"/></svg><span>{{ description }}</span>
           </div>
           {% endfor %}
         </div>
@@ -169,37 +169,37 @@
     </div>
   </div>
 
-  {# ---------------- dół arkusza: boss + dziennik ---------------- #}
-  <div class="dol">
-  <div class="boss-karta">
-    <div class="naglowek">
-      <svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>
-      <div class="tytul">{{ dungeon.boss_name }}</div>
-      <div class="rola">{{ "Władca wyprawy" if dungeon.final else "Strażnik komnaty" }}</div>
+  {# ---------------- bottom of the sheet: boss + journal ---------------- #}
+  <div class="bottom">
+  <div class="boss-card">
+    <div class="header">
+      <svg viewBox="0 0 64 64"><use href="#icon-boss"/></svg>
+      <div class="title">{{ dungeon.boss_name }}</div>
+      <div class="role">{{ "Władca wyprawy" if dungeon.final else "Strażnik komnaty" }}</div>
     </div>
 
-    <div class="boss-staty">
-      {# Życie bossa podajemy liczbą, nie torem kratek — tor kusi, żeby go skreślać,
-         a plansza ma zostać czysta. Rany bossa liczysz na Arkuszu wyprawy. #}
-      <div class="blok">
-        <span class="etyk">{{ "Serca" if is_kids else "Życie" }}</span>
-        <span class="wart">{{ zycie_bossa }}</span>
+    <div class="boss-stats">
+      {# The boss's life is given as a number, not as a track of boxes: a track tempts you to cross it out,
+         and the board is to stay clean. You count the boss's wounds on the Quest sheet. #}
+      <div class="block">
+        <span class="tag">{{ "Serca" if is_kids else "Życie" }}</span>
+        <span class="value">{{ boss_life }}</span>
       </div>
       {% if not is_kids %}
-      <div class="blok"><span class="etyk">Atak</span><span class="wart">+{{ atak_bossa }}</span></div>
+      <div class="block"><span class="tag">Atak</span><span class="value">+{{ boss_attack }}</span></div>
       {% endif %}
       {% if system == "rpg" %}
-      <div class="blok"><span class="etyk">Nagroda</span><span class="wart">{{ pd_bossa }} PD</span></div>
+      <div class="block"><span class="tag">Nagroda</span><span class="value">{{ boss_xp }} PD</span></div>
       {% endif %}
-      <div class="blok">
-        <span class="etyk">Za drzwiami</span>
-        <svg style="width:5mm;height:5mm;fill:var(--pulapka)" viewBox="0 0 64 64"><use href="#ik-door"/></svg>
-        <span class="etyk">potrzebny klucz</span>
+      <div class="block">
+        <span class="tag">Za drzwiami</span>
+        <svg style="width:5mm;height:5mm;fill:var(--trap)" viewBox="0 0 64 64"><use href="#icon-door"/></svg>
+        <span class="tag">potrzebny klucz</span>
       </div>
     </div>
 
-    <div class="boss-kolumny">
-      <div class="boss-teksty">
+    <div class="boss-columns">
+      <div class="boss-texts">
         {% if is_kids %}
           <p><b>Walka:</b> rzuć kostką. <b>3 lub więcej</b> — zabierasz bossowi jedno serce.
              <b>1 lub 2</b> — ty tracisz jedno serce. Wygrywasz, gdy boss straci wszystkie serca.</p>
@@ -208,17 +208,17 @@
           <p><b>Nagroda:</b> skrzynia ze skarbem i pieczątka zwycięstwa w dzienniku.</p>
         {% else %}
           <p><b>Walka:</b> ty <span class="kbd">k6 + ATAK</span> przeciw jego
-             <span class="kbd">k6 + {{ atak_bossa }}</span>. Kto ma więcej, zabiera przeciwnikowi
+             <span class="kbd">k6 + {{ boss_attack }}</span>. Kto ma więcej, zabiera przeciwnikowi
              1 życie. Remis — obaj bez szwanku.</p>
           <p><b>Zdolność:</b> {{ bosses.abilities[ix % bosses.abilities|length] }}</p>
           {% if dungeon.final %}
-            {% for faza in bosses.final_phases %}<p>{{ faza }}</p>{% endfor %}
+            {% for phase in bosses.final_phases %}<p>{{ phase }}</p>{% endfor %}
             <p><b>{{ bosses.resistances[(dungeon.number // 6 - 1) % 4] }}</b>
                {% if system == "rpg" %}Odporność odkrywasz po pierwszym nieudanym ataku tego typu.{% endif %}</p>
           {% endif %}
           <p><b>Łup:</b>
              {{ bosses.final_loot if dungeon.final else bosses.loot[ix % bosses.loot|length] }}
-             {% if system == "rpg" %} Zapisz <b>{{ pd_bossa }} PD</b>.{% endif %}
+             {% if system == "rpg" %} Zapisz <b>{{ boss_xp }} PD</b>.{% endif %}
              {{ bosses.return_to_boss | safe }}</p>
         {% endif %}
       </div>
@@ -226,27 +226,27 @@
     </div>
   </div>
 
-  {# Ten arkusz jest do laminowania — niczego się na nim nie zapisuje.
-     Cały stan partii trafia na osobny, jednorazowy Arkusz wyprawy. #}
-  <div class="panel przypomnienie">
+  {# This sheet is for laminating: nothing gets written on it.
+     The whole state of a game goes onto a separate, single-use Quest sheet. #}
+  <div class="panel reminder">
     <h2>Ta plansza zostaje czysta</h2>
     <p class="lead-mini">
       Zalaminuj ją albo włóż w koszulkę — nic tu nie wpisujesz.
       Wszystko notujesz na <b>Arkuszu wyprawy</b>:
     </p>
-    <ul class="lista-notatek">
+    <ul class="notes-list">
       {% if is_kids %}
-      <li><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>serca, które ci zostały</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-gem"/></svg>zebrane klejnoty i znaleziska</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-monster1"/></svg>pokonane potwory</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>komnaty, w których już byłeś</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg>serca, które ci zostały</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-gem"/></svg>zebrane klejnoty i znaleziska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-monster1"/></svg>pokonane potwory</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-entrance"/></svg>komnaty, w których już byłeś</li>
       {% else %}
-      <li><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>życie{% if system == "rpg" %}, manę i racje{% endif %}</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-gold"/></svg>złoto{% if system == "rpg" %} i PD{% endif %} zdobyte w tym lochu</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-treasure"/></svg>ekwipunek i skarby</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>przebieg walki z bossem</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-campfire"/></svg>wykorzystane ogniska</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>rozpatrzone komnaty (siatka-lustro)</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg>życie{% if system == "rpg" %}, manę i racje{% endif %}</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-gold"/></svg>złoto{% if system == "rpg" %} i PD{% endif %} zdobyte w tym lochu</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-treasure"/></svg>ekwipunek i skarby</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-boss"/></svg>przebieg walki z bossem</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-campfire"/></svg>wykorzystane ogniska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#icon-entrance"/></svg>rozpatrzone komnaty (siatka-lustro)</li>
       {% endif %}
     </ul>
     <p class="tiny" style="margin:auto 0 0">

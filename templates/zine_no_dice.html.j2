@@ -3,32 +3,32 @@
 
 {% set css_extra %}
 {{ css_zine }}
-.tab-los { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 5.4pt; }
-.tab-los td { text-align: center; padding: 0.15mm 0; letter-spacing: 0.04em; }
-.tab-los td.wnr { font-size: 4.4pt; color: var(--ink-faint); text-align: right; padding-right: 1mm; width: 4mm; }
-.tab-los tr.piata td { border-bottom: 0.4pt solid rgba(0,0,0,.18); }
-.tab-los tr:nth-child(10n) td { border-bottom: 0.7pt solid rgba(0,0,0,.35); }
-.blok-nag {
+.random-table { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 5.4pt; }
+.random-table td { text-align: center; padding: 0.15mm 0; letter-spacing: 0.04em; }
+.random-table td.row-number { font-size: 4.4pt; color: var(--ink-faint); text-align: right; padding-right: 1mm; width: 4mm; }
+.random-table tr.fifth td { border-bottom: 0.4pt solid rgba(0,0,0,.18); }
+.random-table tr:nth-child(10n) td { border-bottom: 0.7pt solid rgba(0,0,0,.35); }
+.block-head {
   display: flex; justify-content: space-between; align-items: baseline;
   font-size: 5.6pt; color: var(--ink-soft); margin-bottom: 1mm;
 }
-.blok-nag b { font-family: var(--f-title); font-size: 11pt; color: var(--ink); }
-.sposob { border-left: 2pt solid var(--line); padding-left: 2mm; margin-bottom: 2mm; }
-.sposob h3 { margin: 0 0 0.6mm; color: var(--ink); }
-.olowek-rys { display: block; width: 100%; height: 13mm; margin: 1mm 0; }
+.block-head b { font-family: var(--f-title); font-size: 11pt; color: var(--ink); }
+.method { border-left: 2pt solid var(--line); padding-left: 2mm; margin-bottom: 2mm; }
+.method h3 { margin: 0 0 0.6mm; color: var(--ink); }
+.pencil-sketch { display: block; width: 100%; height: 13mm; margin: 1mm 0; }
 {% endset %}
 
 {% block content %}
-{% call z.arkusz() %}
+{% call z.sheet() %}
 
-  {{ z.okladka(1, "Bez kostek", "Gdy nie masz czym rzucać", "scroll") }}
+  {{ z.cover(1, "Bez kostek", "Gdy nie masz czym rzucać", "scroll") }}
 
-  {% call z.strona(2, "Trzy sposoby") %}
-    <div class="sposob">
+  {% call z.page(2, "Trzy sposoby") %}
+    <div class="method">
       <h3>1 · Ołówek jako kostka</h3>
       <p>Zwykły ołówek jest <b>sześciokątny</b>. Napisz na sześciu ściankach cyfry 1-6
          (blisko końcówki, żeby były widoczne) i turlaj po stole. Wypada ta, która jest na wierzchu.</p>
-      <svg class="olowek-rys" viewBox="0 0 120 30">
+      <svg class="pencil-sketch" viewBox="0 0 120 30">
         <path d="M8 10h86l18 5-18 5H8z" fill="none" stroke="#191512" stroke-width="1.6"
               stroke-linejoin="round"/>
         <path d="M94 10l18 5-18 5" fill="none" stroke="#191512" stroke-width="1.2"/>
@@ -43,7 +43,7 @@
       <p style="font-size:5.8pt;color:var(--ink-soft)">Najlepszy sposób w podróży — ołówek i tak musisz mieć.</p>
     </div>
 
-    <div class="sposob">
+    <div class="method">
       <h3>2 · Moneta</h3>
       <p>Rzuć <b>trzy razy</b>. Orzeł = 1, reszka = 0. Czytaj jako liczbę:</p>
       <p style="font-family:var(--f-mono);font-size:5.6pt;line-height:1.5">
@@ -53,18 +53,18 @@
       </p>
     </div>
 
-    <div class="sposob" style="margin-bottom:0">
+    <div class="method" style="margin-bottom:0">
       <h3>3 · Tabela z tej książeczki</h3>
       <p>Strony 4-7 to <b>600 gotowych rzutów</b>. Nic nie musisz mieć przy sobie
          poza ołówkiem. Jak jej używać — następna strona.</p>
     </div>
   {% endcall %}
 
-  {% call z.strona(3, "Jak czytać tabelę") %}
+  {% call z.page(3, "Jak czytać tabelę") %}
     <p>Każde pole to <b>dwa rzuty</b> zapisane obok siebie, np. <b style="font-family:var(--f-mono)">35</b>:</p>
     <ul>
       <li>Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).</li>
-      {# Wyprawy Malucha nie mają ani jednej tabeli na 2k6 — nie ma po co uczyć sumowania #}
+      {# Little Heroes have not a single 2d6 table: there is no point in teaching addition #}
       {% if system != "kids" %}
       <li>Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).</li>
       <li>Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.</li>
@@ -86,25 +86,25 @@
   {% endcall %}
 
   {% for block in random_blocks %}
-  {% call z.strona(4 + loop.index0) %}
-    <div class="blok-nag">
+  {% call z.page(4 + loop.index0) %}
+    <div class="block-head">
       <span>BLOK <b>{{ block.letter }}</b></span>
       <span>pola {{ block.first }}–{{ block.first + 149 }}</span>
     </div>
-    <table class="tab-los">
-      {% for wiersz in block.rows %}
-      <tr{% if loop.index % 5 == 0 %} class="piata"{% endif %}>
-        <td class="wnr">{{ loop.index }}</td>
-        {% for a, b in wiersz %}<td>{{ a }}{{ b }}</td>{% endfor %}
+    <table class="random-table">
+      {% for row in block.rows %}
+      <tr{% if loop.index % 5 == 0 %} class="fifth"{% endif %}>
+        <td class="row-number">{{ loop.index }}</td>
+        {% for a, b in row %}<td>{{ a }}{{ b }}</td>{% endfor %}
       </tr>
       {% endfor %}
     </table>
   {% endcall %}
   {% endfor %}
 
-  {% call z.strona(8, "Kiedy czym rzucasz") %}
-    {# Wyprawy Malucha nie mają żadnej tabeli na 2k6 — cała gra chodzi na jednym k6,
-       więc lista rzutów musi być inna niż w Szybkim Lochu i Pełnej Wyprawie. #}
+  {% call z.page(8, "Kiedy czym rzucasz") %}
+    {# Little Heroes have no 2d6 table at all: the whole game runs on one d6,
+       so the list of rolls must be different from Quick Dungeon and Full Quest. #}
     {% if system == "kids" %}
     <table class="roll"><tbody>
       <tr><td class="d">k6</td><td>Ruch — tyle pól przechodzisz</td></tr>
@@ -140,5 +140,5 @@
 
 {% endcall %}
 
-{{ z.instrukcja("Bez kostek") }}
+{{ z.instructions("Bez kostek") }}
 {% endblock %}

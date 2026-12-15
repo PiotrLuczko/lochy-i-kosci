@@ -1,0 +1,252 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+
+{# The only sheet that gets written on during a game.
+   Everything that used to dirty the map (the life track, the gold track, the boss
+   fight log, the dungeon journal) lives here now, so the maps, the character
+   cards and the tables can be laminated once and for all. #}
+
+{# the sizes of the mirror grid must already be known in the CSS, so we set them at the level
+   of the template, not in the content block: variables from the block do not reach css_extra #}
+{% set is_kids = system == "kids" %}
+{% set width = data.campaigns[system].width %}
+{% set height = data.campaigns[system].height %}
+{% set cell_size = 13 if is_kids else 8 %}
+
+{% set css_extra %}
+.quest-card {
+  border: 2pt solid var(--line); border-radius: 2mm; padding: 3.5mm;
+  display: flex; flex-direction: column; gap: 2.5mm; background: var(--parch);
+  /* Two cards must fit above the footer, which sits 10 mm from the bottom. */
+  height: {{ 115 if system == "kids" else 116 }}mm;
+}
+.quest-card .header {
+  display: flex; align-items: baseline; gap: 3mm;
+  border-bottom: 1.6pt solid var(--line); padding-bottom: 1.5mm;
+}
+.quest-card .header h2 {
+  font-family: var(--f-title); font-size: 12.5pt; margin: 0;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.quest-card .header .field { display: flex; align-items: baseline; gap: 1.2mm; }
+.quest-card .header .field .field-label {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
+}
+.quest-card .header .field .rule-line { border-bottom: 0.9pt solid var(--ink-faint); height: 5mm; }
+
+.columns { display: flex; gap: 3.5mm; flex: 1 1 auto; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 2mm; min-width: 0; }
+.field-label-mini {
+  font-size: 6.2pt; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 0.8mm;
+}
+
+/* the mirror grid: the same geometry as the dungeon board, only empty cells */
+.mirror {
+  display: grid;
+  grid-template-columns: repeat({{ width }}, {{ cell_size }}mm);
+  grid-auto-rows: {{ cell_size }}mm;
+  outline: 1.6pt solid var(--line);
+  outline-offset: -1.6pt;   /* the outline drawn inwards: outside the box it runs past the margin */
+  background: #fff;
+}
+.mirror .p { border: 0.5pt solid var(--ink-faint); }
+
+/* Four columns of five rounds. Two columns held only ten rounds, and the fight
+   with the final boss (9 life) really lasts 15-20 rounds and ended off the sheet.
+   With four columns twenty rounds take up the same height that ten did before. */
+.fight-rounds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm 1.6mm; }
+.fight-rounds .round { display: flex; align-items: center; gap: 0.5mm; }
+.fight-rounds .num {
+  font-size: 5pt; font-family: var(--f-mono); color: var(--ink-faint);
+  width: 3mm; text-align: right;
+}
+.fight-rounds .field {
+  width: 4.4mm; height: 4.4mm;
+  border: 0.9pt solid var(--ink-faint); border-radius: 0.8mm; background: #fff;
+}
+.fight-rounds .vs { font-size: 6pt; color: var(--ink-faint); }
+
+.sums { display: flex; gap: 2.5mm; }
+.sums .box { flex: 1 1 auto; }
+.sums .tick-box { height: 8mm; border: 1pt solid var(--ink-faint); border-radius: 1mm; background: #fff; }
+.amount { height: 9mm; border: 1pt solid var(--line); border-radius: 1mm; background: #fff; }
+.quest-card .write-line { height: {{ 7.5 if is_kids else 5.2 }}mm; }
+.card-foot { font-size: 6pt; color: var(--ink-faint); line-height: 1.25; }
+{% endset %}
+
+{# --------------------------------------------------------------- card #}
+{% macro card() %}
+<div class="quest-card">
+
+  <div class="header">
+    <h2>{{ "Moja wyprawa" if is_kids else "Arkusz wyprawy" }}</h2>
+    <div class="field" style="flex:0 0 14mm">
+      <span class="field-label">Mapa</span><span class="rule-line" style="flex:1 1 auto"></span>
+    </div>
+    <div class="field" style="flex:1 1 auto">
+      <span class="field-label">{{ "Kto gra" if is_kids else "Bohater" }}</span>
+      <span class="rule-line" style="flex:1 1 auto"></span>
+    </div>
+    <div class="field" style="flex:0 0 24mm">
+      <span class="field-label">Data</span><span class="rule-line" style="flex:1 1 auto"></span>
+    </div>
+  </div>
+
+  <div class="columns">
+
+    {# --- column 1: the mirror grid of the board --- #}
+    <div class="col" style="flex:0 0 auto">
+      <div>
+        <div class="field-label-mini">{{ "Gdzie już byłem" if is_kids else "Rozpatrzone komnaty" }}</div>
+        <div class="mirror">
+          {% for i in range(width * height) %}<div class="p"></div>{% endfor %}
+        </div>
+        <div class="card-foot" style="margin-top:1mm; width:{{ width * cell_size }}mm">
+          Skreślaj pole w tym samym miejscu, co komnata na mapie —
+          plansza zostaje czysta.
+        </div>
+      </div>
+    </div>
+
+    {# --- column 2: state tracks --- #}
+    {# a .boxes10 track is 10 boxes of 4 mm plus gaps: the column needs 49 mm and a bit more,
+       otherwise the tracks spill into the next column #}
+    <div class="col" style="flex:0 0 52mm">
+      {% if is_kids %}
+      {# the track goes up to the maximum of the classes: the Scout and the Sorceress have 4, so they cross out the last one #}
+      <div>
+        <div class="field-label-mini">Moje serca — {{ classes.kids | map(attribute="hearts") | min }} albo
+          {{ classes.kids | map(attribute="hearts") | max }}</div>
+        {{ m.track(classes.kids | map(attribute="hearts") | max, "heart", "boxes5") }}
+      </div>
+      <div>
+        <div class="field-label-mini">Zebrane klejnoty</div>
+        {{ m.track(10, "gem", "boxes5") }}
+      </div>
+      <div>
+        <div class="field-label-mini">Mam przy sobie</div>
+        <div class="card-foot" style="font-size:7pt;color:var(--ink-soft)">
+          klucz ☐ &nbsp; mikstura ☐
+        </div>
+      </div>
+      <div>
+        <div class="field-label-mini">Pokonane potwory</div>
+        {{ m.track(12, "monster1", "boxes5") }}
+      </div>
+      {% else %}
+      <div>
+        <div class="field-label-mini">Życie</div>
+        {{ m.track(20 if system == "rpg" else 10, "heart", "small boxes10") }}
+      </div>
+      {% if system == "rpg" %}
+      {# The Mage/Priest start with mana = MIND (up to 5) and get +1 at each of the four
+         level-ups: at level 5 that is 9 points, so the track has ten boxes.
+         Mana and rations must stand one under the other: two boxes10 tracks side by side do not fit
+         in 52 mm, and the rations wrapped into a vertical column over the next section. #}
+      <div>
+        <div class="field-label-mini">Mana / wiara</div>
+        {{ m.track(10, none, "small boxes10") }}
+      </div>
+      <div>
+        <div class="field-label-mini">Racje</div>
+        {{ m.track(10, none, "small boxes10") }}
+      </div>
+      {% endif %}
+      {# Gold does not fit in a track of boxes: the average amount at the end of a map is about 100
+         (Quick Dungeon) and over 200 (Full Quest), and the track had 20 boxes. Instead of it
+         a field for the running total: you add to it and correct it during the game. #}
+      <div>
+        <div class="field-label-mini">Złoto — bieżąca suma</div>
+        <div class="amount"></div>
+      </div>
+      <div>
+        <div class="field-label-mini">Pokonane potwory</div>
+        {{ m.track(20, none, "small boxes10") }}
+      </div>
+      <div>
+        <div class="field-label-mini">Wykorzystane ogniska</div>
+        {{ m.track(6, "campfire", "small") }}
+      </div>
+      {% endif %}
+    </div>
+
+    {# --- column 3: the boss fight and the loot --- #}
+    <div class="col" style="flex:1 1 auto">
+      {# The track is computed from the data, not written in by hand: otherwise after every
+         retuning of the bosses there are too few boxes and the wounds have nowhere to go. #}
+      {% set st = monsters.bosses.systems[system] %}
+      {% set toughest_boss_life = [st.final.life, st.regular.life | max] | max %}
+      {% if is_kids %}
+      <div>
+        <div class="field-label-mini" style="color:var(--boss)">Serca bossa — skreślaj, gdy trafisz</div>
+        {{ m.track(toughest_boss_life, "boss", "") }}
+      </div>
+      {% else %}
+      <div>
+        <div class="field-label-mini" style="color:var(--boss)">Życie bossa — skreślaj rany</div>
+        {{ m.track(toughest_boss_life, "boss", "small boxes10") }}
+      </div>
+      <div>
+        <div class="field-label-mini" style="color:var(--boss)">Walka z bossem — rzuty (ty : boss)</div>
+        {# The final boss has 9 life, and with a ~58 % chance to hit the fight really lasts
+           15-20 rounds: on ten boxes it ended halfway through. #}
+        <div class="fight-rounds">
+          {% for r in range(1, 21) %}
+          <div class="round">
+            <span class="num">{{ r }}</span><span class="field"></span>
+            <span class="vs">:</span><span class="field"></span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="flex:1 1 auto; min-height:0">
+        <div class="field-label-mini">{{ "Co znalazłem" if is_kids else "Zdobyty ekwipunek i skarby" }}</div>
+        {{ m.lines(6) }}
+      </div>
+
+      {% if not is_kids %}
+      <div class="sums">
+        <div class="box">
+          <div class="field-label-mini">Złoto z lochu</div><div class="tick-box"></div>
+        </div>
+        <div class="box">
+          <div class="field-label-mini">{{ "Zdobyte PD" if system == "rpg" else "Rundy" }}</div><div class="tick-box"></div>
+        </div>
+        <div class="box">
+          <div class="field-label-mini">Boss pokonany</div><div class="tick-box"></div>
+        </div>
+      </div>
+      <div class="card-foot">
+        Po skończonym lochu przepisz sumy na kartę postaci i na dziennik wyprawy —
+        potem ten arkusz możesz wyrzucić.
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Arkusz wyprawy",
+            system_names[system] ~ " · jedyna kartka, po której się pisze") }}
+
+  <div class="panel accent-healing" style="margin-bottom:3mm; padding:2.5mm 3mm">
+    <p class="tiny" style="margin:0; font-size:7.6pt">
+      <b>Jeden arkusz = jeden loch.</b> Mapy, zasady, tabele i karty postaci możesz zalaminować —
+      cały stan partii zapisujesz tutaj, zwykłym ołówkiem. Przetnij po kropkach: z jednej kartki
+      wychodzą dwa arkusze.
+    </p>
+  </div>
+
+  {{ card() }}
+  <div class="cut-line"></div>
+  {{ card() }}
+
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Arkusz 03 · arkusz wyprawy") }}
+</div>
+{% endblock %}

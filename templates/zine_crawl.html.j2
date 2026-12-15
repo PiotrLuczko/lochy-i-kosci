@@ -3,11 +3,11 @@
 {% set css_extra = css_zine %}
 
 {% block content %}
-{% call z.arkusz() %}
+{% call z.sheet() %}
 
-  {{ z.okladka(1, "Szybki Loch", "Zasady w kieszeni", "die") }}
+  {{ z.cover(1, "Szybki Loch", "Zasady w kieszeni", "die") }}
 
-  {% call z.strona(2, "Zanim zaczniesz") %}
+  {% call z.page(2, "Zanim zaczniesz") %}
     <p><b>Potrzebujesz:</b> dwóch kostek k6, ołówka z gumką, karty postaci i mapy lochu.</p>
     <p><b>Cel:</b> przejść loch, zebrać sprzęt i złoto, znaleźć <b>klucz</b>, otworzyć
        <b>zamknięte drzwi</b> i pokonać <b>bossa</b> w najdalszej komnacie.</p>
@@ -23,7 +23,7 @@
        ze złotem i sprzętem.</p>
   {% endcall %}
 
-  {% call z.strona(3, "Kolejka") %}
+  {% call z.page(3, "Kolejka") %}
     <ol>
       <li>Rzuć <b>k6</b> — tyle komnat przejdziesz.</li>
       <li>Idź ↑ ↓ ← → <b>tylko przez otwarte przejścia</b>. Gruba kreska to ściana.</li>
@@ -39,7 +39,7 @@
        stronie drzwi co wejście — da się go znaleźć.</p>
   {% endcall %}
 
-  {% call z.strona(4, "Walka") %}
+  {% call z.page(4, "Walka") %}
     <p>Rzuć <b>2k6</b> na tabelę potworów z poziomu wskazanego gwiazdkami przy ikonie.
        Zapisz jego ŻYCIE i ATAK.</p>
     <h3>Runda</h3>
@@ -58,38 +58,38 @@
     <p>Rzuć k6 na tabelę złota. Pokonany potwór nie wraca.</p>
   {% endcall %}
 
-  {% call z.strona(5, "Ikony 1/2") %}
-    {{ z.legenda([
-      ("monster1", "i-potwor",  "<b>Potwór ★</b> — 2k6 na tabelę poz. 1"),
-      ("monster2", "i-potwor",  "<b>Potwór ★★</b> — poz. 2"),
-      ("monster3", "i-potwor",  "<b>Potwór ★★★</b> — poz. 3"),
+  {% call z.page(5, "Ikony 1/2") %}
+    {{ z.legend([
+      ("monster1", "i-monster",  "<b>Potwór ★</b> — 2k6 na tabelę poz. 1"),
+      ("monster2", "i-monster",  "<b>Potwór ★★</b> — poz. 2"),
+      ("monster3", "i-monster",  "<b>Potwór ★★★</b> — poz. 3"),
       ("boss",    "i-boss",    "<b>Boss</b> — cel mapy, za drzwiami"),
-      ("key",   "i-skarb",   "<b>Klucz</b> — zabierz go"),
-      ("door",   "i-pulapka", "<b>Zamknięte drzwi</b> — potrzebny klucz"),
-      ("treasure",   "i-skarb",   "<b>Skrzynia</b> — 2k6"),
-      ("gold",   "i-skarb",   "<b>Sakwa złota</b> — k6"),
-      ("gem", "i-skarb",   "<b>Klejnot</b> — k6")
+      ("key",   "i-treasure",   "<b>Klucz</b> — zabierz go"),
+      ("door",   "i-trap", "<b>Zamknięte drzwi</b> — potrzebny klucz"),
+      ("treasure",   "i-treasure",   "<b>Skrzynia</b> — 2k6"),
+      ("gold",   "i-treasure",   "<b>Sakwa złota</b> — k6"),
+      ("gem", "i-treasure",   "<b>Klejnot</b> — k6")
     ]) }}
     <p style="margin-top:auto">Pełna legenda jest wydrukowana na każdej mapie, w prawym pasku —
        nie musisz jej pamiętać.</p>
   {% endcall %}
 
-  {% call z.strona(6, "Ikony 2/2") %}
-    {{ z.legenda([
-      ("campfire",   "i-leczenie", "<b>Ognisko</b> — k6. Działa raz"),
-      ("potion",  "i-leczenie", "<b>Mikstura</b> — k6"),
-      ("trap",   "i-pulapka",  "<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz"),
-      ("riddle",   "i-magia",    "<b>Zagadka</b> — 2k6"),
-      ("altar",    "i-magia",    "<b>Ołtarz</b> — k6, pomoże albo ukarze"),
-      ("merchant",    "i-skarb",    "<b>Kupiec</b> — k6. Skupuje za połowę"),
-      ("water",      "i-woda",     "<b>Woda</b> — k6"),
-      ("web", "i-pulapka",  "<b>Pajęczyna</b> — k6"),
-      ("skull",   "i-pulapka",  "<b>Kości</b> — k6"),
+  {% call z.page(6, "Ikony 2/2") %}
+    {{ z.legend([
+      ("campfire",   "i-healing", "<b>Ognisko</b> — k6. Działa raz"),
+      ("potion",  "i-healing", "<b>Mikstura</b> — k6"),
+      ("trap",   "i-trap",  "<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz"),
+      ("riddle",   "i-magic",    "<b>Zagadka</b> — 2k6"),
+      ("altar",    "i-magic",    "<b>Ołtarz</b> — k6, pomoże albo ukarze"),
+      ("merchant",    "i-treasure",    "<b>Kupiec</b> — k6. Skupuje za połowę"),
+      ("water",      "i-water",     "<b>Woda</b> — k6"),
+      ("web", "i-trap",  "<b>Pajęczyna</b> — k6"),
+      ("skull",   "i-trap",  "<b>Kości</b> — k6"),
       ("empty",     "",           "<b>Pusto</b> — idź dalej")
     ]) }}
   {% endcall %}
 
-  {% call z.strona(7, "Gdy padniesz") %}
+  {% call z.page(7, "Gdy padniesz") %}
     <p>Wracasz do <b>ostatniego wykorzystanego ogniska</b> z połową maksymalnego życia
        i tracisz <b>połowę złota</b> (w dół).</p>
     <p>Nie odpoczywałeś jeszcze przy żadnym ognisku? <b>Wyprawa się kończy.</b>
@@ -106,7 +106,7 @@
        Razem w komnacie: rzuca ten z wyższym ATAKIEM, drugi daje +1.</p>
   {% endcall %}
 
-  {% call z.strona(8, "Notatnik") %}
+  {% call z.page(8, "Notatnik") %}
     <p style="font-size:6pt;color:var(--ink-soft)">Postać na szybko — pełna karta jest na arkuszu A4.</p>
     <h3>Imię</h3>
     <div style="border-bottom:0.8pt solid var(--ink-faint);height:5mm"></div>
@@ -126,5 +126,5 @@
 
 {% endcall %}
 
-{{ z.instrukcja("Szybki Loch — zasady") }}
+{{ z.instructions("Szybki Loch — zasady") }}
 {% endblock %}

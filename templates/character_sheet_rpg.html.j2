@@ -1,0 +1,160 @@
+{% extends "base.html.j2" %}
+{% import "_macros.html.j2" as m %}
+
+{% set css_extra %}
+.fields { display: flex; gap: 3mm; }
+.field-text { flex: 1 1 auto; }
+.field-text .tag { font-size: 6.4pt; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.field-text .line { border-bottom: 1.1pt solid var(--line); height: 6.5mm; }
+
+.attributes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.attribute {
+  border: 1.6pt solid var(--line); border-radius: 1.5mm; background: var(--parch);
+  padding: 2mm; text-align: center;
+}
+.attribute .name { font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; font-weight: bold; }
+.attribute .square {
+  width: 13mm; height: 13mm; margin: 1.5mm auto 0;
+  border: 1.6pt solid var(--line); border-radius: 1.5mm; background: #fff;
+}
+.attribute .under { font-size: 6pt; color: var(--ink-soft); margin-top: 1mm; }
+
+.fight-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.fight-field {
+  border: 1.4pt solid var(--line); border-radius: 1.5mm; padding: 1.5mm; text-align: center; background: #fff;
+}
+.fight-field .tag { font-size: 6.2pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.fight-field .square { height: 9mm; border-bottom: 1.1pt solid var(--ink-faint); }
+
+.slots8 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5mm 3mm; }
+.slot8 { display: flex; align-items: flex-end; gap: 1.5mm; }
+.slot8 .num { font-size: 6pt; font-family: var(--f-mono); color: var(--ink-faint); width: 3mm; }
+.slot8 .rule-line { flex: 1 1 auto; border-bottom: 0.9pt solid var(--ink-faint); height: 5.5mm; }
+
+.section { display: flex; flex-direction: column; }
+.section > .tag { font-size: 6.6pt; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin-bottom: 1.2mm; }
+.levels { display: flex; gap: 1.5mm; }
+.levels .p {
+  flex: 1 1 auto; border: 1.2pt solid var(--line); border-radius: 1mm; text-align: center;
+  font-size: 6.4pt; padding: 0.8mm 0; background: #fff;
+}
+.levels .p b { display: block; font-size: 8pt; font-family: var(--f-title); }
+
+.maxima { display: flex; flex-direction: column; gap: 2mm; }
+.max { display: flex; align-items: center; gap: 2mm; }
+.max .field-label { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-soft); flex: 1 1 auto; }
+.max .tick-box { width: 16mm; height: 8mm; border: 1.2pt solid var(--line);
+  border-radius: 1mm; background: #fff; flex: 0 0 auto; }
+{% endset %}
+
+{% block content %}
+<div class="page">
+  {{ m.head("Karta postaci", "Pełna Wyprawa · po jednej na gracza · nadaje się do laminowania") }}
+
+  <div style="display:flex; flex-direction:column; gap:3mm; flex:1 1 auto">
+
+    <div class="fields">
+      <div class="field-text" style="flex:2 1 auto">
+        <div class="tag">Imię bohatera</div><div class="line"></div>
+      </div>
+      <div class="field-text">
+        <div class="tag">Klasa</div><div class="line"></div>
+      </div>
+      <div class="field-text">
+        <div class="tag">Przydomek</div><div class="line"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:3mm">
+      <div class="attributes" style="flex:1 1 auto">
+        <div class="attribute"><div class="name">Siła</div><div class="square"></div>
+          <div class="under">walka wręcz · dźwiganie</div></div>
+        <div class="attribute"><div class="name">Zręczność</div><div class="square"></div>
+          <div class="under">unik · pułapki · zamki</div></div>
+        <div class="attribute"><div class="name">Umysł</div><div class="square"></div>
+          <div class="under">zagadki · magia · wiedza</div></div>
+      </div>
+      {# Current life, mana and rations change every round, so their tracks live on
+         the single-use Quest sheet, so that this card can be laminated.
+         Only the maxima stay here, which rise once per level. #}
+      <div class="panel" style="flex:1 1 auto">
+        <h2>Maksima</h2>
+        <div class="maxima">
+          <div class="max"><span class="field-label">Życie</span><span class="tick-box"></span></div>
+          <div class="max"><span class="field-label">Mana / wiara</span><span class="tick-box"></span></div>
+          <div class="max"><span class="field-label">Racje</span><span class="tick-box"></span></div>
+        </div>
+        <div class="tiny" style="margin-top:1.5mm">
+          Ile masz <b>teraz</b> — na Arkuszu wyprawy (arkusz 03). Tu tylko sufity,
+          które rosną przy awansie.
+        </div>
+      </div>
+    </div>
+
+    <div class="fight-fields">
+      <div class="fight-field"><div class="tag">Atak</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">Obrona</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">Złoto</div><div class="square"></div></div>
+      <div class="fight-field"><div class="tag">Punkty doświadczenia</div><div class="square"></div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Poziom — zamaluj osiągnięty</h2>
+      <div class="levels">
+        {% for p in classes.rpg_levels %}
+        <div class="p"><b>{{ p.level }}</b>{{ p.xp }} PD</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex; gap:3mm; flex:1 1 auto; min-height:0">
+
+      <div class="panel section" style="flex:1 1 50%">
+        <h2>Ekwipunek — 8 slotów</h2>
+        <div class="slots8">
+          {% for i in range(1, 9) %}
+          <div class="slot8"><span class="num">{{ i }}</span><span class="rule-line"></span></div>
+          {% endfor %}
+        </div>
+        <div class="tag" style="margin-top:2.5mm">Zdolności klasowe</div>
+        {{ m.lines(3) }}
+      </div>
+
+      <div class="panel section" style="flex:1 1 50%">
+        <h2>Znane czary</h2>
+        <div class="slots8" style="grid-template-columns:1fr">
+          {% for i in range(1, 7) %}
+          <div class="slot8"><span class="num">{{ i }}</span><span class="rule-line"></span></div>
+          {% endfor %}
+        </div>
+        <div class="tag" style="margin-top:2.5mm">Notatki, klątwy, obietnice</div>
+        {{ m.lines(4) }}
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <h2>Postęp wyprawy</h2>
+      <div style="display:flex; gap:5mm; align-items:flex-start; flex-wrap:wrap">
+        <div>
+          <div class="tiny" style="margin-bottom:1mm">Przebyte mapy (24)</div>
+          {{ m.track(24, none, "small boxes10", 6) }}
+        </div>
+        <div>
+          <div class="tiny" style="margin-bottom:1mm">Pokonani Władcy Wypraw</div>
+          {{ m.track(4, "boss", "") }}
+        </div>
+        <div style="flex:1 1 auto; min-width:50mm">
+          <div class="tiny" style="margin-bottom:1mm">Po co tam poszedłeś</div>
+          <div class="write-line"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 02 · karta postaci") }}
+</div>
+{% endblock %}

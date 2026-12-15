@@ -1,32 +1,32 @@
-{# ---------- wspólny szkielet książeczki kieszonkowej ---------- #}
+{# ---------- the shared skeleton of the pocket booklet ---------- #}
 
-{% macro arkusz() %}
+{% macro sheet() %}
 <div class="zine">
   {{ caller() }}
-  <div class="zine-linie">
-    <div class="zgiecie" style="left: 74.25mm"></div>
-    <div class="zgiecie" style="left: 148.5mm"></div>
-    <div class="zgiecie" style="left: 222.75mm"></div>
-    <div class="zgiecie-poziom"></div>
-    <div class="naciecie"></div>
+  <div class="zine-lines">
+    <div class="fold" style="left: 74.25mm"></div>
+    <div class="fold" style="left: 148.5mm"></div>
+    <div class="fold" style="left: 222.75mm"></div>
+    <div class="fold-horizontal"></div>
+    <div class="notch"></div>
   </div>
 </div>
 {% endmacro %}
 
-{% macro strona(number, title="") %}
-<div class="zine-panel" data-str="{{ number }}">
+{% macro page(number, title="") %}
+<div class="zine-panel" data-page="{{ number }}">
   {% if title %}<h2>{{ title }}</h2>{% endif %}
   {{ caller() }}
-  <div class="nr">{{ number }}</div>
+  <div class="num">{{ number }}</div>
 </div>
 {% endmacro %}
 
-{% macro okladka(number, title, podtytul, icon) %}
-<div class="zine-panel okladka" data-str="{{ number }}">
-  <div class="ramka">
-    <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
+{% macro cover(number, title, subtitle, icon) %}
+<div class="zine-panel cover" data-page="{{ number }}">
+  <div class="frame">
+    <svg viewBox="0 0 64 64"><use href="#icon-{{ icon }}"/></svg>
     <h1>{{ title }}</h1>
-    <div class="podtytul">{{ podtytul }}</div>
+    <div class="subtitle">{{ subtitle }}</div>
     <div style="font-size:5.8pt;color:var(--ink-faint);margin-top:2mm">
       Lochy i Kości · książeczka kieszonkowa
     </div>
@@ -34,29 +34,29 @@
 </div>
 {% endmacro %}
 
-{# lista ikon w panelu: [(nazwa_symbolu, klasa_koloru, opis_html), ...] #}
-{% macro legenda(entries) %}
-<div class="zine-legenda">
-  {% for icon, kolor, description in entries %}
-  <div class="poz {{ kolor }}">
-    <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
+{# the list of icons on a panel: [(symbol_name, color_class, description_html), ...] #}
+{% macro legend(entries) %}
+<div class="zine-legend">
+  {% for icon, color, description in entries %}
+  <div class="entry {{ color }}">
+    <svg viewBox="0 0 64 64"><use href="#icon-{{ icon }}"/></svg>
     <span>{{ description | safe }}</span>
   </div>
   {% endfor %}
 </div>
 {% endmacro %}
 
-{% macro instrukcja(title) %}
-<div class="instrukcja">
+{% macro instructions(title) %}
+<div class="instructions">
   <h1>{{ title }} — jak złożyć</h1>
   <p style="margin:0;font-size:9pt;max-width:190mm">
     Wydrukuj poprzednią stronę <b>na jednej kartce A4 poziomo</b> (bez skalowania, 100%).
     Górny rząd jest celowo do góry nogami — po złożeniu stanie na nogi.
   </p>
 
-  <div class="kroki">
-    <div class="krok">
-      <div class="numer">1</div>
+  <div class="steps">
+    <div class="step">
+      <div class="number">1</div>
       <svg viewBox="0 0 100 70">
         <rect x="6" y="12" width="88" height="46" fill="none" stroke="#191512" stroke-width="1.6"/>
         <path d="M50 12v46" stroke="#191512" stroke-width="1.4" stroke-dasharray="4 3"/>
@@ -67,8 +67,8 @@
          i jeszcze raz — wyjdzie osiem pól.</p>
     </div>
 
-    <div class="krok">
-      <div class="numer">2</div>
+    <div class="step">
+      <div class="number">2</div>
       <svg viewBox="0 0 100 70">
         <rect x="6" y="12" width="88" height="46" fill="none" stroke="#191512" stroke-width="1.6"/>
         <path d="M28 12v46M50 12v46M72 12v46" stroke="#191512" stroke-width="1" stroke-dasharray="3 3"/>
@@ -78,8 +78,8 @@
          dokładnie po liniach kreskowanych na wydruku.</p>
     </div>
 
-    <div class="krok">
-      <div class="numer">3</div>
+    <div class="step">
+      <div class="number">3</div>
       <svg viewBox="0 0 100 70">
         <rect x="6" y="12" width="88" height="46" fill="none" stroke="#191512" stroke-width="1.6"/>
         <path d="M50 12v46" stroke="#191512" stroke-width="1.4" stroke-dasharray="4 3"/>
@@ -90,8 +90,8 @@
          ✂ — od zgięcia do środka kartki.</p>
     </div>
 
-    <div class="krok">
-      <div class="numer">4</div>
+    <div class="step">
+      <div class="number">4</div>
       <svg viewBox="0 0 100 70">
         <rect x="18" y="8" width="30" height="54" fill="none" stroke="#191512" stroke-width="1.6"/>
         <rect x="52" y="8" width="30" height="54" fill="none" stroke="#191512" stroke-width="1.6"/>
