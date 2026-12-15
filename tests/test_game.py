@@ -898,7 +898,7 @@ class TestRulesMatchData(unittest.TestCase):
         The number of tests, maps and documents grew several times, and the descriptions fell behind:
         the reader got "35 tests" when there were 57 and "60 maps" when there were 75.
         """
-        test_count = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__]).countTestCases()
+        test_count = unittest.defaultTestLoader.discover(str(ROOT / "tests")).countTestCases()
         map_count = sum(len(build_set(s, self.d["campaigns"]))
                         + len(build_pocket_set(s, self.d["campaigns"]))
                         for s in SYSTEMS)
