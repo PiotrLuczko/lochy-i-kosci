@@ -20,7 +20,7 @@ from i18n import (MissingTranslationError, Translator, load_translator, normaliz
 from build import OUT, build_environment, load_data, output_path  # noqa: E402
 from i18n_sources import all_messages  # noqa: E402
 from i18n_helpers import (MarkerTranslator, RecordingTranslator, render_all_documents,  # noqa: E402
-                          visible_text_outside_markers)
+                          visible_text, visible_text_outside_markers)
 import example_game  # noqa: E402
 
 # Catalog entries whose numbers differ from the source on purpose: each one needs its reason beside it.
@@ -90,6 +90,14 @@ class TestCatalog(unittest.TestCase):
 
     def test_catalog_has_no_dead_entries(self):
         self.assertEqual(sorted(set(load_translator("en").catalog) - all_messages(load_data())), [])
+
+    def test_catalog_covers_every_message(self):
+        self.assertEqual(sorted(all_messages(load_data()) - set(load_translator("en").catalog)), [])
+
+    def test_english_documents_have_no_polish_letters(self):
+        for document, page in render_all_documents(load_translator("en")):
+            self.assertNotRegex(visible_text(page), POLISH_LETTERS,
+                                f"{document.system}/{document.format}/{document.stem}")
 
     def test_translation_keeps_numbers(self):
         for key, value in load_translator("en").catalog.items():
