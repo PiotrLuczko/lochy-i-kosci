@@ -22,6 +22,7 @@ jobs:
       # google-chrome is already on the runner; the sheets are set in Liberation and DejaVu.
       - run: sudo apt-get update && sudo apt-get install --yes poppler-utils fonts-liberation fonts-dejavu-core
       - run: pip install jinja2 pillow
+      - run: make test
       - run: make all
       - run: make check-content
 
