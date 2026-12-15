@@ -486,7 +486,7 @@ class TestBalance(unittest.TestCase):
             self.assertGreater(average, 2.0, f"{system}: on average {average:.1f} life before the boss")
 
 
-class TestFightsCanBeWon(unittest.TestCase):
+class TestFightsAreWinnable(unittest.TestCase):
     """A monster's stats must give a fresh hero a chance.
 
     The map simulation used to ignore special abilities, so it once let through monsters
@@ -900,7 +900,7 @@ class TestRulesMatchData(unittest.TestCase):
         """
         test_count = sum(
             1 for test_class in (TestData, TestDungeonGenerator, TestRulesMatchData,
-                                 TestRandomNumberTable, TestFightsCanBeWon, TestBalance)
+                                 TestRandomNumberTable, TestFightsAreWinnable, TestBalance)
             for name in dir(test_class) if name.startswith("test_"))
         map_count = sum(len(build_set(s, self.d["campaigns"]))
                         + len(build_pocket_set(s, self.d["campaigns"]))
