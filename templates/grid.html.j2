@@ -29,24 +29,24 @@
 
 {# ------------------------------------------- PAGE 1: HOW TO DRAW #}
 <div class="page">
-  {{ m.head("Rysuj własny loch", "Kratkownica + tabele · loch powstaje w trakcie gry") }}
+  {{ m.head(_("Rysuj własny loch"), _("Kratkownica + tabele · loch powstaje w trakcie gry")) }}
 
   <div class="panel accent-healing" style="margin-bottom:3mm">
-    <h2>Jak to działa</h2>
+    <h2>{{ _("Jak to działa") }}</h2>
     <ol class="rule-list" style="columns:2; column-gap:5mm; font-size:8pt; line-height:1.35">
-      <li>Zacznij od <b>wejścia przy dolnej krawędzi</b> kratkownicy — narysuj strzałkę w górę.</li>
-      <li>Rzuć <b>2k6</b> na <i>Kształt komnaty</i> i narysuj ją ołówkiem.</li>
-      <li>Rzuć <b>2k6</b> na <i>Zawartość</i> i rozpatrz — walka, skarb, pułapka.</li>
-      <li>Rzuć <b>k6</b> na <i>Wyjścia</i>, potem na <i>Kierunek</i> każdego z nich. Narysuj drzwi.</li>
-      <li>Wybierz jedno wyjście i idź dalej — wracasz do punktu 2.</li>
-      <li>Rozpatrzoną komnatę oznacz <b>×</b> w rogu, żeby nie liczyć jej dwa razy.</li>
+      <li>{% trans %}Zacznij od <b>wejścia przy dolnej krawędzi</b> kratkownicy — narysuj strzałkę w górę.{% endtrans %}</li>
+      <li>{% trans %}Rzuć <b>2k6</b> na <i>Kształt komnaty</i> i narysuj ją ołówkiem.{% endtrans %}</li>
+      <li>{% trans %}Rzuć <b>2k6</b> na <i>Zawartość</i> i rozpatrz — walka, skarb, pułapka.{% endtrans %}</li>
+      <li>{% trans %}Rzuć <b>k6</b> na <i>Wyjścia</i>, potem na <i>Kierunek</i> każdego z nich. Narysuj drzwi.{% endtrans %}</li>
+      <li>{{ _("Wybierz jedno wyjście i idź dalej — wracasz do punktu 2.") }}</li>
+      <li>{% trans %}Rozpatrzoną komnatę oznacz <b>×</b> w rogu, żeby nie liczyć jej dwa razy.{% endtrans %}</li>
     </ol>
   </div>
 
   <div class="columns" style="flex:1 1 auto; align-content:start">
 
     <div class="panel">
-      <h2>Kształt komnaty — 2k6</h2>
+      <h2>{{ _("Kształt komnaty — 2k6") }}</h2>
       <table class="roll">
         <tbody>
           {% for k in drawing.rooms %}
@@ -57,7 +57,7 @@
     </div>
 
     <div class="panel accent-monster">
-      <h2>Zawartość komnaty — 2k6</h2>
+      <h2>{{ _("Zawartość komnaty — 2k6") }}</h2>
       <table class="roll">
         <tbody>
           {% for z in drawing.contents %}
@@ -68,7 +68,7 @@
     </div>
 
     <div class="panel">
-      <h2>Ile wyjść — k6</h2>
+      <h2>{{ _("Ile wyjść — k6") }}</h2>
       <table class="roll">
         <tbody>
           {% for w in drawing.exits %}
@@ -79,7 +79,7 @@
     </div>
 
     <div class="panel">
-      <h2>Dokąd prowadzi — k6</h2>
+      <h2>{{ _("Dokąd prowadzi — k6") }}</h2>
       <table class="roll">
         <tbody>
           {% for k in drawing.direction %}
@@ -90,14 +90,14 @@
     </div>
 
     <div class="panel accent-magic">
-      <h2>Poziom lochu — im niżej, tym groźniej</h2>
+      <h2>{{ _("Poziom lochu — im niżej, tym groźniej") }}</h2>
       <ul class="rule-list" style="margin-bottom:0">
         {% for z in drawing.dungeon_level %}<li>{{ z | safe }}</li>{% endfor %}
       </ul>
     </div>
 
     <div class="panel accent-treasure">
-      <h2>Klucz, boss i koniec lochu</h2>
+      <h2>{{ _("Klucz, boss i koniec lochu") }}</h2>
       <ul class="rule-list" style="margin-bottom:0">
         {% for z in drawing.key_and_end %}<li>{{ z | safe }}</li>{% endfor %}
       </ul>
@@ -105,30 +105,30 @@
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Rysuj własny loch · instrukcja") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Rysuj własny loch · instrukcja")) }}
 </div>
 
 {# ------------------------------------------- PAGES 2-4: BLANK GRID #}
 {% for number in range(1, 4) %}
 <div class="page">
-  {{ m.head("Kratkownica " ~ number, "Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm") }}
+  {{ m.head(_("Kratkownica ") ~ number, _("Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm")) }}
 
   <div class="side-bar">
     <div class="panel" style="flex:0 0 62mm">
-      <h2>Nazwa lochu</h2>
+      <h2>{{ _("Nazwa lochu") }}</h2>
       <div class="write-line"></div>
-      <div class="tiny" style="margin-top:1mm">Poziom: ☐1 ☐2 ☐3 &nbsp;·&nbsp; Komnat narysowanych: ______</div>
+      <div class="tiny" style="margin-top:1mm">{{ _("Poziom: ☐1 ☐2 ☐3 &nbsp;·&nbsp; Komnat narysowanych: ______") }}</div>
     </div>
     <div class="panel">
-      <h2>Oznaczaj tak</h2>
+      <h2>{{ _("Oznaczaj tak") }}</h2>
       <div class="mini-legend">
         {% for ik, description, color in [
-             ("monster1","potwór ★","i-monster"),   ("monster2","★★","i-monster"),
-             ("monster3","★★★","i-monster"),        ("boss","boss","i-boss"),
-             ("treasure","skarb","i-treasure"),         ("key","klucz","i-treasure"),
-             ("door","drzwi","i-trap"),       ("trap","pułapka","i-trap"),
-             ("campfire","ognisko","i-healing"),  ("altar","ołtarz","i-magic"),
-             ("merchant","kupiec","i-treasure"),       ("riddle","zagadka","i-magic")] %}
+             ("monster1",_("potwór ★"),"i-monster"),   ("monster2","★★","i-monster"),
+             ("monster3","★★★","i-monster"),        ("boss",_("boss"),"i-boss"),
+             ("treasure",_("skarb"),"i-treasure"),         ("key",_("klucz"),"i-treasure"),
+             ("door",_("drzwi"),"i-trap"),       ("trap",_("pułapka"),"i-trap"),
+             ("campfire",_("ognisko"),"i-healing"),  ("altar",_("ołtarz"),"i-magic"),
+             ("merchant",_("kupiec"),"i-treasure"),       ("riddle",_("zagadka"),"i-magic")] %}
         <div class="entry {{ color }}">
           <svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg><span>{{ description }}</span>
         </div>
@@ -139,7 +139,7 @@
 
   <div class="tick-box-field"></div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Kratkownica " ~ number ~ "/3") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Kratkownica ") ~ number ~ "/3") }}
 </div>
 {% endfor %}
 

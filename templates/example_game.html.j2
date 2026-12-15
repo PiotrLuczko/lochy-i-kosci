@@ -48,7 +48,7 @@ table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold;
 
 {% block content %}
 <div class="page">
-  {{ m.head("Przykładowa rozgrywka", "Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają") }}
+  {{ m.head(_("Przykładowa rozgrywka"), _("Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają")) }}
 
   <div class="example-top">
     <div class="dungeon" data-theme="{{ example_game.dungeon.theme }}" style="flex:0 0 auto">
@@ -78,32 +78,37 @@ table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold;
 
     <div style="flex:1 1 auto; display:flex; flex-direction:column; gap:3mm">
       <div class="panel accent-healing">
-        <h2>Kto gra</h2>
+        <h2>{{ _("Kto gra") }}</h2>
         <p class="lead" style="margin:0">
-          <b>{{ example_game.hero.name }}</b>, {{ example_game.hero.hero_class }} —
-          ŻYCIE {{ example_game.hero.max_life }} · ATAK +{{ example_game.hero.attack }} ·
-          OBRONA {{ example_game.hero.defense }}. Mapa <b>„{{ example_game.dungeon.name }}”</b>
-          z książeczki kieszonkowej (6×8 komnat).
+          {% trans name=example_game.hero.name,
+                   hero_class=example_game.hero.hero_class,
+                   max_life=example_game.hero.max_life,
+                   attack=example_game.hero.attack,
+                   defense=example_game.hero.defense,
+                   dungeon_name=example_game.dungeon.name %}<b>{{ name }}</b>, {{ hero_class }} —
+          ŻYCIE {{ max_life }} · ATAK +{{ attack }} ·
+          OBRONA {{ defense }}. Mapa <b>„{{ dungeon_name }}”</b>
+          z książeczki kieszonkowej (6×8 komnat).{% endtrans %}
         </p>
         <p class="tiny" style="margin:1.5mm 0 0">
-          Czarne kółka na planszy to numery tur — pokazują, gdzie bohater się zatrzymał.
-          W dzienniku obok masz dokładnie te rzuty, które do tego doprowadziły.
+          {% trans %}Czarne kółka na planszy to numery tur — pokazują, gdzie bohater się zatrzymał.
+          W dzienniku obok masz dokładnie te rzuty, które do tego doprowadziły.{% endtrans %}
         </p>
       </div>
 
       <div class="panel">
-        <h2>Jak czytać dziennik</h2>
+        <h2>{{ _("Jak czytać dziennik") }}</h2>
         <p class="tiny" style="margin:0 0 1.2mm">
-          Każdy wiersz tabeli poniżej to <b>jedna tura</b>. Kolumny po kolei:
+          {% trans %}Każdy wiersz tabeli poniżej to <b>jedna tura</b>. Kolumny po kolei:{% endtrans %}
         </p>
         <p class="tiny" style="margin:0 0 1.2mm">
-          <b>Ruch</b> — ile wypadło na kostce i skąd dokąd poszedł bohater.
+          {% trans %}<b>Ruch</b> — ile wypadło na kostce i skąd dokąd poszedł bohater.
           Zapis <b>B8→B7</b> wskazuje pola planszy obok: <b>litera</b> to kolumna,
-          <b>cyfra</b> to rząd.
+          <b>cyfra</b> to rząd.{% endtrans %}
         </p>
         <p class="tiny" style="margin:0 0 1.2mm">
-          <b>Co się stało</b> — wynik rzutu na tabelę. W walce zapis <b>7:2</b> to jedna
-          runda: twój wynik do wyniku potwora.
+          {% trans %}<b>Co się stało</b> — wynik rzutu na tabelę. W walce zapis <b>7:2</b> to jedna
+          runda: twój wynik do wyniku potwora.{% endtrans %}
         </p>
         {# The bare record "5:6" says nothing to someone who has not played, so we break the first
            round of this game down into its parts, with the real numbers from the journal beside it. #}
@@ -111,44 +116,61 @@ table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold;
         {% if r %}
         <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--monster);
                                  padding-left:2mm">
-          <b>Co znaczy „{{ r.score }}”?</b> To pierwsza runda walki z potworem
-          <b>{{ r.monster }}</b> w dzienniku obok:
-          <br>• wyrzuciłeś na kostce <b>{{ r.your_die }}</b> i dodałeś swój ATAK
-          <b>+{{ r.your_attack }}</b> → masz <b>{{ r.your_total }}</b>;
-          <br>• potwór wyrzucił <b>{{ r.monster_die }}</b> i dodał swój ATAK
-          <b>+{{ r.monster_attack }}</b> → ma <b>{{ r.monster_total }}</b>;
-          <br>• {% if r.your_total > r.monster_total %}masz więcej, więc <b>potwór traci
-          1 życie</b>.{% elif r.monster_total > r.your_total %}potwór ma więcej, więc
-          <b>ty tracisz 1 życie</b> (chyba że masz OBRONĘ — wtedy anulujesz stratę).
-          {% else %}<b>remis</b> — nikt nikomu nic nie zabiera, rzucacie od nowa.{% endif %}
-          <br>Potem powtarzacie rundę, aż komuś skończy się życie. Kolejne pary liczb
-          w dzienniku to kolejne rundy tej samej walki.
+          {% trans score=r.score,
+                   monster=r.monster,
+                   your_die=r.your_die,
+                   your_attack=r.your_attack,
+                   your_total=r.your_total,
+                   monster_die=r.monster_die,
+                   monster_attack=r.monster_attack,
+                   monster_total=r.monster_total %}<b>Co znaczy „{{ score }}”?</b> To pierwsza runda walki z potworem
+          <b>{{ monster }}</b> w dzienniku obok:
+          <br>• wyrzuciłeś na kostce <b>{{ your_die }}</b> i dodałeś swój ATAK
+          <b>+{{ your_attack }}</b> → masz <b>{{ your_total }}</b>;
+          <br>• potwór wyrzucił <b>{{ monster_die }}</b> i dodał swój ATAK
+          <b>+{{ monster_attack }}</b> → ma <b>{{ monster_total }}</b>;
+          <br>•{% endtrans %} {% if r.your_total > r.monster_total %}{% trans %}masz więcej, więc <b>potwór traci
+          1 życie</b>.{% endtrans %}{% elif r.monster_total > r.your_total %}{% trans %}potwór ma więcej, więc
+          <b>ty tracisz 1 życie</b> (chyba że masz OBRONĘ — wtedy anulujesz stratę).{% endtrans %}
+          {% else %}{% trans %}<b>remis</b> — nikt nikomu nic nie zabiera, rzucacie od nowa.{% endtrans %}{% endif %}
+          <br>{% trans %}Potem powtarzacie rundę, aż komuś skończy się życie. Kolejne pary liczb
+          w dzienniku to kolejne rundy tej samej walki.{% endtrans %}
         </div>
         {% endif %}
         <p class="tiny" style="margin:0 0 1.2mm">
-          <b>Ż / zł</b> — ile życia i złota zostało bohaterowi po tej turze.
+          {% trans %}<b>Ż / zł</b> — ile życia i złota zostało bohaterowi po tej turze.{% endtrans %}
         </p>
         <p class="tiny" style="margin:0">
           {% set o = example_game.explanations %}
-          {% if o.stop %}<b>Przykład — tura {{ o.stop.number }}:</b> na kostce {{ o.stop.roll }},
-          a bohater przeszedł z {{ o.stop.from }} tylko do {{ o.stop.to }} — wejście
-          na ikonę kończy ruch niezależnie od tego, ile wypadło.{% endif %}
-          {% if o.passage %} <b>Tura {{ o.passage.number }}:</b> k6={{ o.passage.roll }}
-          i przejazd {{ o.passage.from }}→{{ o.passage.to }} przez puste oraz już
-          rozpatrzone komnaty — te ruchu nie zatrzymują.{% endif %}
+          {% if o.stop %}{% trans number=o.stop.number,
+                                  roll=o.stop.roll,
+                                  origin=o.stop.from,
+                                  to=o.stop.to %}<b>Przykład — tura {{ number }}:</b> na kostce {{ roll }},
+          a bohater przeszedł z {{ origin }} tylko do {{ to }} — wejście
+          na ikonę kończy ruch niezależnie od tego, ile wypadło.{% endtrans %}{% endif %}
+          {% if o.passage %} {% trans number=o.passage.number,
+                                      roll=o.passage.roll,
+                                      origin=o.passage.from,
+                                      to=o.passage.to %}<b>Tura {{ number }}:</b> k6={{ roll }}
+          i przejazd {{ origin }}→{{ to }} przez puste oraz już
+          rozpatrzone komnaty — te ruchu nie zatrzymują.{% endtrans %}{% endif %}
         </p>
       </div>
 
       <div class="panel accent-treasure">
-        <h2>Jak się skończyło</h2>
+        <h2>{{ _("Jak się skończyło") }}</h2>
         <p class="lead" style="margin:0">
           {% if example_game.end.won %}
-          Boss <b>{{ example_game.dungeon.boss_name }}</b> pokonany w turze {{ example_game.steps | length }}.
-          Zostało <b>{{ example_game.end.life }} życia</b> i <b>{{ example_game.end.gold }} złota</b>,
-          w plecaku {{ example_game.end.potions }} {{ 'mikstura' if example_game.end.potions == 1 else ('mikstury' if example_game.end.potions in (2, 3, 4) else 'mikstur') }}.
+          {# Polish has three plural forms, so each one is its own message. #}
+          {% set potions = example_game.end.potions %}
+          {% set potion_word = _("mikstura") if potions == 1 else (_("mikstury") if potions in (2, 3, 4) else _("mikstur")) %}
+          {% trans boss_name=example_game.dungeon.boss_name, turns=example_game.steps | length,
+                   life=example_game.end.life, gold=example_game.end.gold %}Boss <b>{{ boss_name }}</b> pokonany w turze {{ turns }}.
+          Zostało <b>{{ life }} życia</b> i <b>{{ gold }} złota</b>,
+          w plecaku {{ potions }} {{ potion_word }}.{% endtrans %}
           {% else %}
-          Bohater padł w turze {{ example_game.steps | length }} — tak też bywa. Wracasz do ostatniego
-          ogniska z połową życia.
+          {% trans turns=example_game.steps | length %}Bohater padł w turze {{ turns }} — tak też bywa. Wracasz do ostatniego
+          ogniska z połową życia.{% endtrans %}
           {% endif %}
         </p>
       </div>
@@ -159,12 +181,14 @@ table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold;
   <div class="two-column-log" style="flex:1 1 auto">
     {% for part in [example_game.steps[:half], example_game.steps[half:]] %}
     <table class="journal-table">
-      <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
+      <thead><tr><th></th><th>{{ _("Ruch") }}</th><th>{{ _("Co się stało") }}</th><th>{{ _("Ż / zł") }}</th></tr></thead>
       <tbody>
         {% for k in part %}
         <tr{% if k.content == "boss" %} class="final"{% endif %}>
           <td class="num">{{ k.number }}</td>
-          <td class="move">k6={{ k.roll }}<br>{{ k.from }}→{{ k.to }}</td>
+          <td class="move">{% trans roll=k.roll,
+                                    origin=k.from,
+                                    to=k.to %}k6={{ roll }}<br>{{ origin }}→{{ to }}{% endtrans %}</td>
           <td>{{ k.description | safe }}</td>
           <td class="score-cell">{{ k.life }} / {{ k.gold }}</td>
         </tr>
@@ -174,105 +198,105 @@ table.journal-table tr.final td { background: var(--boss-bg); font-weight: bold;
     {% endfor %}
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Przykładowa rozgrywka 1/2") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Przykładowa rozgrywka 1/2")) }}
 </div>
 
 {# ---------------------------------------------- PAGE 2: DISPUTED SITUATIONS #}
 <div class="page">
-  {{ m.head("Sytuacje sporne", "Wszystko, o co gracze pytają w trakcie pierwszej partii") }}
+  {{ m.head(_("Sytuacje sporne"), _("Wszystko, o co gracze pytają w trakcie pierwszej partii")) }}
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
     <div class="panel">
-      <h2>Ruch</h2>
+      <h2>{{ _("Ruch") }}</h2>
       <ul class="rule-list">
-        <li><b>Pusta komnata (sama kropka) NIE zatrzymuje ruchu.</b> Tak samo komnata już
+        <li>{% trans %}<b>Pusta komnata (sama kropka) NIE zatrzymuje ruchu.</b> Tak samo komnata już
             rozpatrzona, z zamalowanym kółkiem. Zatrzymuje cię tylko ikona, której jeszcze
-            nie rozpatrzyłeś.</li>
-        <li>Rzut k6 to <b>maksimum</b>, nie obowiązek — możesz przejść mniej pól i zatrzymać się,
-            gdzie chcesz.</li>
-        <li>Nie musisz iść cały czas w tę samą stronę. W jednej turze możesz skręcać dowolnie.</li>
-        <li><b>Wariant „czysty los”:</b> k6 daje kierunek i przechodzisz <b>jedno</b> pole.
-            Jeśli w tę stronę jest ściana, przesuwasz się o jedno pole w dowolnym otwartym kierunku.</li>
-        <li>Do komnaty startowej możesz wracać. Nic w niej nie ma.</li>
+            nie rozpatrzyłeś.{% endtrans %}</li>
+        <li>{% trans %}Rzut k6 to <b>maksimum</b>, nie obowiązek — możesz przejść mniej pól i zatrzymać się,
+            gdzie chcesz.{% endtrans %}</li>
+        <li>{% trans %}Nie musisz iść cały czas w tę samą stronę. W jednej turze możesz skręcać dowolnie.{% endtrans %}</li>
+        <li>{% trans %}<b>Wariant „czysty los”:</b> k6 daje kierunek i przechodzisz <b>jedno</b> pole.
+            Jeśli w tę stronę jest ściana, przesuwasz się o jedno pole w dowolnym otwartym kierunku.{% endtrans %}</li>
+        <li>{{ _("Do komnaty startowej możesz wracać. Nic w niej nie ma.") }}</li>
       </ul>
     </div>
 
     <div class="panel accent-monster">
-      <h2>Walka</h2>
+      <h2>{{ _("Walka") }}</h2>
       <ul class="rule-list">
-        <li><b>Nie każdą walkę trzeba wygrać.</b> Ucieczka to normalny ruch — potwory ★★★
-            bywają silniejsze od świeżej postaci i to jest zamierzone.</li>
-        <li>Gdy uciekniesz, komnata zostaje <b>nierozpatrzona</b> (nie zamalowujesz kółka),
+        <li>{% trans %}<b>Nie każdą walkę trzeba wygrać.</b> Ucieczka to normalny ruch — potwory ★★★
+            bywają silniejsze od świeżej postaci i to jest zamierzone.{% endtrans %}</li>
+        <li>{% trans %}Gdy uciekniesz, komnata zostaje <b>nierozpatrzona</b> (nie zamalowujesz kółka),
             a potwór przy następnym wejściu ma <b>pełne życie</b> — ale rzucasz na niego od nowa,
-            więc może być inny.</li>
-        <li><b>Z bossem nie da się uciec.</b> Wchodzisz do niego świadomie.</li>
-        <li><b>Rany bossa zostają między próbami.</b> Padniesz i wrócisz — boss odzyskuje
-            tylko 2 życia, więc na torze ran zmazujesz dwa skreślenia, a nie wszystkie.</li>
-        <li>OBRONA odnawia się <b>przed każdą walką</b>, nie raz na loch.</li>
-        <li>Jeśli potwór ma zdolność sprzeczną z twoją sytuacją (np. odporność na łuk,
-            którego nie masz) — po prostu ją pomiń.</li>
+            więc może być inny.{% endtrans %}</li>
+        <li>{% trans %}<b>Z bossem nie da się uciec.</b> Wchodzisz do niego świadomie.{% endtrans %}</li>
+        <li>{% trans %}<b>Rany bossa zostają między próbami.</b> Padniesz i wrócisz — boss odzyskuje
+            tylko 2 życia, więc na torze ran zmazujesz dwa skreślenia, a nie wszystkie.{% endtrans %}</li>
+        <li>{% trans %}OBRONA odnawia się <b>przed każdą walką</b>, nie raz na loch.{% endtrans %}</li>
+        <li>{% trans %}Jeśli potwór ma zdolność sprzeczną z twoją sytuacją (np. odporność na łuk,
+            którego nie masz) — po prostu ją pomiń.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel accent-treasure">
-      <h2>Przedmioty i złoto</h2>
+      <h2>{{ _("Przedmioty i złoto") }}</h2>
       <ul class="rule-list">
-        <li><b>Klucz zostaje z tobą do końca lochu</b> — także po śmierci i powrocie do ogniska.
-            Nie zajmuje slotu.</li>
-        <li>Bonusy „na stałe” (+1 ATAK, +1 OBRONA) działają <b>do końca wyprawy</b>, nie tylko lochu.</li>
-        <li>Sprzedanie przedmiotu kupcowi <b>kasuje jego bonus</b> — nie da się mieć jednego i drugiego.</li>
-        <li>Masz komplet slotów i znalazłeś coś lepszego? Możesz wyrzucić dowolny przedmiot
-            i zostawić go w tej komnacie. Wraca się po niego kiedy chcesz.</li>
-        <li>Złoto i klejnoty <b>nie zajmują slotów</b>.</li>
+        <li>{% trans %}<b>Klucz zostaje z tobą do końca lochu</b> — także po śmierci i powrocie do ogniska.
+            Nie zajmuje slotu.{% endtrans %}</li>
+        <li>{% trans %}Bonusy „na stałe” (+1 ATAK, +1 OBRONA) działają <b>do końca wyprawy</b>, nie tylko lochu.{% endtrans %}</li>
+        <li>{% trans %}Sprzedanie przedmiotu kupcowi <b>kasuje jego bonus</b> — nie da się mieć jednego i drugiego.{% endtrans %}</li>
+        <li>{% trans %}Masz komplet slotów i znalazłeś coś lepszego? Możesz wyrzucić dowolny przedmiot
+            i zostawić go w tej komnacie. Wraca się po niego kiedy chcesz.{% endtrans %}</li>
+        <li>{% trans %}Złoto i klejnoty <b>nie zajmują slotów</b>.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel accent-magic">
-      <h2>Testy, zagadki, pułapki</h2>
+      <h2>{{ _("Testy, zagadki, pułapki") }}</h2>
       <ul class="rule-list">
-        <li>Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8”</b> = rzuć k6 i dodaj atrybut,
-            potrzebujesz co najmniej 8.</li>
-        <li><b>W Szybkim Lochu i u dzieci nie ma atrybutów</b> — każdy taki test zamieniasz na
-            zwykły rzut k6: <b>4 lub więcej</b> to sukces. Dotyczy to zarówno pułapek, jak i zagadek.</li>
-        <li>Wyrzucona <b>6</b> to zawsze sukces, wyrzucona <b>1</b> zawsze porażka —
-            niezależnie od bonusów.</li>
-        <li>Tego samego testu nie powtarzasz. Porażka oznacza skutek z tabeli i idziesz dalej.</li>
+        <li>{% trans %}Tabele podają testy atrybutów w postaci <b>„ZRĘCZNOŚĆ 8”</b> = rzuć k6 i dodaj atrybut,
+            potrzebujesz co najmniej 8.{% endtrans %}</li>
+        <li>{% trans %}<b>W Szybkim Lochu i u dzieci nie ma atrybutów</b> — każdy taki test zamieniasz na
+            zwykły rzut k6: <b>4 lub więcej</b> to sukces. Dotyczy to zarówno pułapek, jak i zagadek.{% endtrans %}</li>
+        <li>{% trans %}Wyrzucona <b>6</b> to zawsze sukces, wyrzucona <b>1</b> zawsze porażka —
+            niezależnie od bonusów.{% endtrans %}</li>
+        <li>{% trans %}Tego samego testu nie powtarzasz. Porażka oznacza skutek z tabeli i idziesz dalej.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel accent-healing">
-      <h2>Śmierć i ogniska</h2>
+      <h2>{{ _("Śmierć i ogniska") }}</h2>
       <ul class="rule-list">
-        <li>Każde ognisko działa <b>raz</b>. Po odpoczynku skreśl je na mapie.</li>
-        <li>Wracając do ogniska po śmierci <b>nie rozpalasz go ponownie</b> — to tylko miejsce,
-            w którym się budzisz.</li>
-        <li>Pokonane potwory <b>nie wracają</b>, nawet gdy zginiesz. Loch zostaje taki,
-            jaki go zostawiłeś.</li>
-        <li>Zebrane wcześniej złoto tracisz w połowie, ale <b>przedmioty zostają</b>.</li>
-        <li><b>Ognisko jest punktem kontrolnym.</b> Zanim odpoczniesz przy pierwszym, śmierć
+        <li>{% trans %}Każde ognisko działa <b>raz</b>. Po odpoczynku skreśl je na mapie.{% endtrans %}</li>
+        <li>{% trans %}Wracając do ogniska po śmierci <b>nie rozpalasz go ponownie</b> — to tylko miejsce,
+            w którym się budzisz.{% endtrans %}</li>
+        <li>{% trans %}Pokonane potwory <b>nie wracają</b>, nawet gdy zginiesz. Loch zostaje taki,
+            jaki go zostawiłeś.{% endtrans %}</li>
+        <li>{% trans %}Zebrane wcześniej złoto tracisz w połowie, ale <b>przedmioty zostają</b>.{% endtrans %}</li>
+        <li>{% trans %}<b>Ognisko jest punktem kontrolnym.</b> Zanim odpoczniesz przy pierwszym, śmierć
             kończy wyprawę. Później możesz wracać <b>dowolnie wiele razy</b> — przegrywasz
-            wtedy czas i złoto, nie postać.</li>
-        <li><b>Wariant z ryzykiem:</b> tylko <b>dwa powroty</b> na loch, trzecia śmierć kończy
+            wtedy czas i złoto, nie postać.{% endtrans %}</li>
+        <li>{% trans %}<b>Wariant z ryzykiem:</b> tylko <b>dwa powroty</b> na loch, trzecia śmierć kończy
             wyprawę. Sprawdzone symulacją — obniża szansę przejścia mniej więcej <b>o połowę</b>,
-            więc bierz go dopiero, gdy podstawowa wersja przestanie stawiać opór.</li>
+            więc bierz go dopiero, gdy podstawowa wersja przestanie stawiać opór.{% endtrans %}</li>
       </ul>
     </div>
 
     <div class="panel">
-      <h2>Kilku graczy</h2>
+      <h2>{{ _("Kilku graczy") }}</h2>
       <ul class="rule-list">
-        <li>Każdy ma własny pionek i kartę, ruszacie się po kolei.</li>
-        <li>Dwie postacie mogą stać na tym samym polu.</li>
-        <li>Walcząc razem: <b>rzuca ta z wyższym ATAKIEM</b>, każda dodatkowa daje +1 do rzutu.
-            Obrażenia przyjmuje <b>ta, która rzucała</b>.</li>
-        <li>Przedmioty można sobie przekazywać, gdy stoicie w tej samej komnacie.</li>
-        <li>Gdy jedna postać padnie, pozostałe grają dalej. Wraca przy najbliższym ognisku.</li>
+        <li>{{ _("Każdy ma własny pionek i kartę, ruszacie się po kolei.") }}</li>
+        <li>{{ _("Dwie postacie mogą stać na tym samym polu.") }}</li>
+        <li>{% trans %}Walcząc razem: <b>rzuca ta z wyższym ATAKIEM</b>, każda dodatkowa daje +1 do rzutu.
+            Obrażenia przyjmuje <b>ta, która rzucała</b>.{% endtrans %}</li>
+        <li>{% trans %}Przedmioty można sobie przekazywać, gdy stoicie w tej samej komnacie.{% endtrans %}</li>
+        <li>{% trans %}Gdy jedna postać padnie, pozostałe grają dalej. Wraca przy najbliższym ognisku.{% endtrans %}</li>
       </ul>
     </div>
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Przykładowa rozgrywka 2/2") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Przykładowa rozgrywka 2/2")) }}
 </div>
 {% endblock %}

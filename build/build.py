@@ -234,6 +234,9 @@ def template_environment() -> Environment:
     )
     # the catalog key is the trimmed text, so a line break in a template does not change it
     env.policies["ext.i18n.trimmed"] = True
+    # new-style gettext always formats, so a {% trans %} keeps "%%" in its message: the extraction
+    # has to parse the same way, or its keys would differ from the ones the build asks for
+    env.newstyle_gettext = True
     return env
 
 

@@ -59,26 +59,26 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Loch w kieszeni", "Pięć lochów · jedna kostka", "boss") }}
+  {{ z.cover(1, _("Loch w kieszeni"), _("Pięć lochów · jedna kostka"), "boss") }}
 
-  {% call z.page(2, "Zasady") %}
-    <p>Masz <b>6 serc</b>. Stajesz na zielonym polu <b>START</b> — tam, gdzie w murze jest wyłom.</p>
-    <p><b>Tura:</b> rzuć k6, przejdź tyle komnat w dowolnym kierunku, ale <b>tylko przez otwarte
-       przejścia</b>. Wejście na ikonę kończy ruch — rozpatrz ją i zamaluj kółko w rogu.</p>
-    <h3>Walka — jeden rzut k6</h3>
+  {% call z.page(2, _("Zasady")) %}
+    <p>{% trans %}Masz <b>6 serc</b>. Stajesz na zielonym polu <b>START</b> — tam, gdzie w murze jest wyłom.{% endtrans %}</p>
+    <p>{% trans %}<b>Tura:</b> rzuć k6, przejdź tyle komnat w dowolnym kierunku, ale <b>tylko przez otwarte
+       przejścia</b>. Wejście na ikonę kończy ruch — rozpatrz ją i zamaluj kółko w rogu.{% endtrans %}</p>
+    <h3>{{ _("Walka — jeden rzut k6") }}</h3>
     <table class="roll"><tbody>
-      <tr><td class="d">★</td><td>pokonujesz przy <b>3+</b></td></tr>
-      <tr><td class="d">★★</td><td>pokonujesz przy <b>4+</b></td></tr>
-      <tr><td class="d">★★★</td><td>pokonujesz przy <b>5+</b></td></tr>
+      <tr><td class="d">★</td><td>{% trans %}pokonujesz przy <b>3+</b>{% endtrans %}</td></tr>
+      <tr><td class="d">★★</td><td>{% trans %}pokonujesz przy <b>4+</b>{% endtrans %}</td></tr>
+      <tr><td class="d">★★★</td><td>{% trans %}pokonujesz przy <b>5+</b>{% endtrans %}</td></tr>
     </tbody></table>
-    <p>Nieudany rzut = <b>−1 serce</b>, rzucasz dalej. Możesz też uciec do komnaty, z której
-       przyszedłeś — bez rzutu, ale potwór zostaje.</p>
-    <h3>Boss</h3>
-    <p>Ma <b>3 serca</b>. Każdy rzut <b>4+</b> zabiera mu jedno, <b>1-3</b> zabiera serce tobie.
-       Wejdziesz do niego tylko z <b>kluczem</b>.</p>
-    <h3>Gdy stracisz wszystkie serca</h3>
-    <p>Wracasz do ostatniego <b>ogniska</b> z 3 sercami. Jeśli z żadnego nie korzystałeś —
-       zaczynasz ten loch od nowa.</p>
+    <p>{% trans %}Nieudany rzut = <b>−1 serce</b>, rzucasz dalej. Możesz też uciec do komnaty, z której
+       przyszedłeś — bez rzutu, ale potwór zostaje.{% endtrans %}</p>
+    <h3>{{ _("Boss") }}</h3>
+    <p>{% trans %}Ma <b>3 serca</b>. Każdy rzut <b>4+</b> zabiera mu jedno, <b>1-3</b> zabiera serce tobie.
+       Wejdziesz do niego tylko z <b>kluczem</b>.{% endtrans %}</p>
+    <h3>{{ _("Gdy stracisz wszystkie serca") }}</h3>
+    <p>{% trans %}Wracasz do ostatniego <b>ogniska</b> z 3 sercami. Jeśli z żadnego nie korzystałeś —
+       zaczynasz ten loch od nowa.{% endtrans %}</p>
   {% endcall %}
 
   {% for dungeon in pocket_dungeons %}
@@ -111,18 +111,18 @@
              style="left: {{ sx * 8.6 + 2.2 }}mm; width: 4.2mm;
                     bottom: -1mm; height: 2mm;"></div>
         <div class="mini-start" style="left: {{ sx * 8.6 - 4.2 }}mm; width: 17mm;">
-          <svg viewBox="0 0 64 64"><use href="#icon-entrance"/></svg><span>START</span>
+          <svg viewBox="0 0 64 64"><use href="#icon-entrance"/></svg>{% trans %}<span>START</span>{% endtrans %}
         </div>
       </div>
 
       <div class="mini-legend">
         {% for ik, color, description in [
              ("monster1","i-monster","★ 3+"), ("monster2","i-monster","★★ 4+"),
-             ("monster3","i-monster","★★★ 5+"), ("boss","i-boss","boss 4+"),
-             ("key","i-treasure","klucz"), ("door","i-trap","drzwi"),
-             ("treasure","i-treasure","skarb k6"), ("potion","i-healing","+1 serce"),
-             ("campfire","i-healing","+2 serca"), ("trap","i-trap","4+ unik"),
-             ("riddle","i-magic","4+ skarb"), ("empty","","pusto")] %}
+             ("monster3","i-monster","★★★ 5+"), ("boss","i-boss",_("boss 4+")),
+             ("key","i-treasure",_("klucz")), ("door","i-trap",_("drzwi")),
+             ("treasure","i-treasure",_("skarb k6")), ("potion","i-healing",_("+1 serce")),
+             ("campfire","i-healing",_("+2 serca")), ("trap","i-trap",_("4+ unik")),
+             ("riddle","i-magic",_("4+ skarb")), ("empty","",_("pusto"))] %}
         <div class="entry {{ color }}">
           <svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg><span>{{ description }}</span>
         </div>
@@ -132,14 +132,14 @@
   {% endcall %}
   {% endfor %}
 
-  {% call z.page(8, "Twoja karta") %}
+  {% call z.page(8, _("Twoja karta")) %}
     <div class="card-mini">
       <div class="row">
-        <span class="tag">Serca</span>
+        {% trans %}<span class="tag">Serca</span>{% endtrans %}
         <span class="tick-boxes">{% for i in range(6) %}<span class="heart"></span>{% endfor %}</span>
       </div>
       <div class="row">
-        <span class="tag">Złoto</span>
+        {% trans %}<span class="tag">Złoto</span>{% endtrans %}
         <span class="tick-boxes">{% for i in range(6) %}<span></span>{% endfor %}</span>
       </div>
       <div class="row">
@@ -147,31 +147,31 @@
         <span class="tick-boxes">{% for i in range(6) %}<span></span>{% endfor %}</span>
       </div>
       <div class="row">
-        <span class="tag">Masz</span>
-        <span style="font-size:5.6pt">☐ klucz &nbsp; ☐ ostrze &nbsp; ☐ puklerz &nbsp; ☐ mikstura</span>
+        {% trans %}<span class="tag">Masz</span>
+        <span style="font-size:5.6pt">☐ klucz &nbsp; ☐ ostrze &nbsp; ☐ puklerz &nbsp; ☐ mikstura</span>{% endtrans %}
       </div>
       <div class="row">
-        <span class="tag">Lochy</span>
+        {% trans %}<span class="tag">Lochy</span>{% endtrans %}
         <span class="tick-boxes">{% for i in range(5) %}<span></span>{% endfor %}</span>
       </div>
     </div>
 
-    <h3>Skarb — rzuć k6</h3>
+    <h3>{{ _("Skarb — rzuć k6") }}</h3>
     <table class="roll"><tbody>
-      <tr><td class="d">1</td><td>1 złoto</td></tr>
-      <tr><td class="d">2</td><td>2 złota</td></tr>
-      <tr><td class="d">3</td><td><b>Mikstura</b> — wypij kiedy chcesz, +1 serce</td></tr>
-      <tr><td class="d">4</td><td><b>Ostrze</b> — +1 do rzutów w walce do końca lochu</td></tr>
-      <tr><td class="d">5</td><td><b>Puklerz</b> — raz zignoruj utratę serca</td></tr>
-      <tr><td class="d">6</td><td><b>Klejnot</b> — wart 5 złota</td></tr>
+      <tr><td class="d">1</td><td>{{ _("1 złoto") }}</td></tr>
+      <tr><td class="d">2</td><td>{{ _("2 złota") }}</td></tr>
+      <tr><td class="d">3</td><td>{% trans %}<b>Mikstura</b> — wypij kiedy chcesz, +1 serce{% endtrans %}</td></tr>
+      <tr><td class="d">4</td><td>{% trans %}<b>Ostrze</b> — +1 do rzutów w walce do końca lochu{% endtrans %}</td></tr>
+      <tr><td class="d">5</td><td>{% trans %}<b>Puklerz</b> — raz zignoruj utratę serca{% endtrans %}</td></tr>
+      <tr><td class="d">6</td><td>{% trans %}<b>Klejnot</b> — wart 5 złota{% endtrans %}</td></tr>
     </tbody></table>
 
     <p style="margin-top:auto;font-size:5.4pt;color:var(--ink-soft)">
-      Po ukończeniu lochu zamaluj kratkę „Lochy”, odzyskaj pełne serca i idź dalej.
-      Złoto i przedmioty zostają.</p>
+      {% trans %}Po ukończeniu lochu zamaluj kratkę „Lochy”, odzyskaj pełne serca i idź dalej.
+      Złoto i przedmioty zostają.{% endtrans %}</p>
   {% endcall %}
 
 {% endcall %}
 
-{{ z.instructions("Loch w kieszeni") }}
+{{ z.instructions(_("Loch w kieszeni")) }}
 {% endblock %}

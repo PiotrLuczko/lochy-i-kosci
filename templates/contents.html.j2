@@ -28,57 +28,57 @@ table.contents .badge.paper  { color: var(--monster);   background: var(--monste
 
 {# The "Durability" column splits the kit into two piles: what goes into
    lamination once and for all, and the two or three sheets that actually get used up. #}
-{% set DURABILITY_LABELS = {"laminate": "laminat", "paper": "papier"} %}
+{% set DURABILITY_LABELS = {"laminate": _("laminat"), "paper": _("papier")} %}
 {% set SHEETS = {
   "crawl": [
-    ("01", "Zasady — Szybki Loch", "1 strona", "1×", "laminate", "Powieś obok stołu. Wszystko, co trzeba, mieści się tu."),
-    ("02", "Karta postaci", "1 strona = 2 karty", "po 1 na gracza", "laminate", "Zostają tylko wartości między partiami — flamaster suchościeralny."),
-    ("03", "Arkusz wyprawy", "1 strona = 2 arkusze", "1 na każdy loch", "paper", "Jedyna kartka, po której się pisze ołówkiem."),
-    ("04", "Mapy — 24 lochy", "24 strony", "6 na wyprawę", "laminate", "Nie ma na nich ani jednego pola do wypełnienia."),
-    ("05", "Rysuj własny loch", "4 strony", "1× + kratkownice na zapas", "paper", "Tu z założenia rysujesz — nie laminuj."),
-    ("06", "Tabele losowe", "5 stron", "1×", "laminate", "Trzymaj obok planszy — zaglądasz tu najczęściej."),
-    ("07", "Dziennik wyprawy", "1 strona", "1× na kampanię", "paper", "Trwały zapis kampanii — ma zostać na papierze."),
-    ("08", "Znaczniki i kostka", "2 strony", "wg potrzeby", "laminate", "Laminuj przed cięciem — żetony przeżyją wszystko."),
-    ("09", "Przykładowa rozgrywka", "2 strony", "1×", "laminate", "Przeczytaj przed pierwszą partią.")
+    ("01", _("Zasady — Szybki Loch"), _("1 strona"), "1×", "laminate", _("Powieś obok stołu. Wszystko, co trzeba, mieści się tu.")),
+    ("02", _("Karta postaci"), _("1 strona = 2 karty"), _("po 1 na gracza"), "laminate", _("Zostają tylko wartości między partiami — flamaster suchościeralny.")),
+    ("03", _("Arkusz wyprawy"), _("1 strona = 2 arkusze"), _("1 na każdy loch"), "paper", _("Jedyna kartka, po której się pisze ołówkiem.")),
+    ("04", _("Mapy — 24 lochy"), _("24 strony"), _("6 na wyprawę"), "laminate", _("Nie ma na nich ani jednego pola do wypełnienia.")),
+    ("05", _("Rysuj własny loch"), _("4 strony"), _("1× + kratkownice na zapas"), "paper", _("Tu z założenia rysujesz — nie laminuj.")),
+    ("06", _("Tabele losowe"), _("5 stron"), "1×", "laminate", _("Trzymaj obok planszy — zaglądasz tu najczęściej.")),
+    ("07", _("Dziennik wyprawy"), _("1 strona"), _("1× na kampanię"), "paper", _("Trwały zapis kampanii — ma zostać na papierze.")),
+    ("08", _("Znaczniki i kostka"), _("2 strony"), _("wg potrzeby"), "laminate", _("Laminuj przed cięciem — żetony przeżyją wszystko.")),
+    ("09", _("Przykładowa rozgrywka"), _("2 strony"), "1×", "laminate", _("Przeczytaj przed pierwszą partią."))
   ],
   "rpg": [
-    ("01", "Zasady — Pełna Wyprawa", "2 strony", "1×", "laminate", "Przeczytaj raz, potem zaglądasz sporadycznie."),
-    ("02", "Karta postaci", "1 strona", "po 1 na gracza", "laminate", "Atrybuty, poziom, ekwipunek — flamaster suchościeralny."),
-    ("03", "Arkusz wyprawy", "1 strona = 2 arkusze", "1 na każdy loch", "paper", "Jedyna kartka, po której się pisze ołówkiem."),
-    ("04", "Klasy, zdolności i czary", "2 strony", "1× (lub po 1 na gracza)", "laminate", "Przy tworzeniu postaci i przy awansie."),
-    ("05", "Mapy — 24 lochy", "24 strony", "6 na wyprawę", "laminate", "Nie ma na nich ani jednego pola do wypełnienia."),
-    ("06", "Rysuj własny loch", "4 strony", "1× + kratkownice na zapas", "paper", "Tu z założenia rysujesz — nie laminuj."),
-    ("07", "Tabele losowe", "5 stron", "1×", "laminate", "Potwory, łupy, wydarzenia, imiona."),
-    ("08", "Dziennik wyprawy", "1 strona", "1× na kampanię", "paper", "Trwały zapis kampanii — ma zostać na papierze."),
-    ("09", "Znaczniki i kostka", "2 strony", "wg potrzeby", "laminate", "Laminuj przed cięciem — żetony przeżyją wszystko."),
-    ("10", "Przykładowa rozgrywka", "2 strony", "1×", "laminate", "Przeczytaj przed pierwszą partią.")
+    ("01", _("Zasady — Pełna Wyprawa"), _("2 strony"), "1×", "laminate", _("Przeczytaj raz, potem zaglądasz sporadycznie.")),
+    ("02", _("Karta postaci"), _("1 strona"), _("po 1 na gracza"), "laminate", _("Atrybuty, poziom, ekwipunek — flamaster suchościeralny.")),
+    ("03", _("Arkusz wyprawy"), _("1 strona = 2 arkusze"), _("1 na każdy loch"), "paper", _("Jedyna kartka, po której się pisze ołówkiem.")),
+    ("04", _("Klasy, zdolności i czary"), _("2 strony"), _("1× (lub po 1 na gracza)"), "laminate", _("Przy tworzeniu postaci i przy awansie.")),
+    ("05", _("Mapy — 24 lochy"), _("24 strony"), _("6 na wyprawę"), "laminate", _("Nie ma na nich ani jednego pola do wypełnienia.")),
+    ("06", _("Rysuj własny loch"), _("4 strony"), _("1× + kratkownice na zapas"), "paper", _("Tu z założenia rysujesz — nie laminuj.")),
+    ("07", _("Tabele losowe"), _("5 stron"), "1×", "laminate", _("Potwory, łupy, wydarzenia, imiona.")),
+    ("08", _("Dziennik wyprawy"), _("1 strona"), _("1× na kampanię"), "paper", _("Trwały zapis kampanii — ma zostać na papierze.")),
+    ("09", _("Znaczniki i kostka"), _("2 strony"), _("wg potrzeby"), "laminate", _("Laminuj przed cięciem — żetony przeżyją wszystko.")),
+    ("10", _("Przykładowa rozgrywka"), _("2 strony"), "1×", "laminate", _("Przeczytaj przed pierwszą partią."))
   ]
 } %}
 
 {% block content %}
 <div class="page">
-  {{ m.head("Lochy i Kości", system_names[system] ~ " · spis treści i lista wydruku") }}
+  {{ m.head(_("Lochy i Kości"), system_names[system] ~ _(" · spis treści i lista wydruku")) }}
 
   <div class="panel accent-healing" style="margin-bottom:4mm">
-    <h2>Zanim zaczniesz</h2>
+    <h2>{{ _("Zanim zaczniesz") }}</h2>
     <div class="start">
       <div class="start-step"><div class="n">1</div>
-        <p>Wydrukuj <b>zasady</b>, <b>tabele</b>, <b>kartę postaci</b>, kilka <b>arkuszy wyprawy</b>
-        i <b>6 map pierwszej wyprawy</b>. To wystarczy na kilka wieczorów.</p></div>
+        <p>{% trans %}Wydrukuj <b>zasady</b>, <b>tabele</b>, <b>kartę postaci</b>, kilka <b>arkuszy wyprawy</b>
+        i <b>6 map pierwszej wyprawy</b>. To wystarczy na kilka wieczorów.{% endtrans %}</p></div>
       <div class="start-step"><div class="n">2</div>
-        <p>Zalaminuj wszystko poza <b>arkuszem wyprawy</b>, <b>dziennikiem</b> i kratkownicami —
-        patrz kolumna <b>Trwałość</b> w tabeli obok.</p></div>
+        <p>{% trans %}Zalaminuj wszystko poza <b>arkuszem wyprawy</b>, <b>dziennikiem</b> i kratkownicami —
+        patrz kolumna <b>Trwałość</b> w tabeli obok.{% endtrans %}</p></div>
       <div class="start-step"><div class="n">3</div>
-        <p>Weź <b>dwie kostki k6</b>, <b>ołówek z gumką</b> i <b>flamaster suchościeralny</b>.
-        Nie masz kostek? Arkusz znaczników ma papierową do sklejenia.</p></div>
+        <p>{% trans %}Weź <b>dwie kostki k6</b>, <b>ołówek z gumką</b> i <b>flamaster suchościeralny</b>.
+        Nie masz kostek? Arkusz znaczników ma papierową do sklejenia.{% endtrans %}</p></div>
       <div class="start-step"><div class="n">4</div>
-        <p>Połóż <b>mapę 01</b> przed sobą, postaw pionek na zielonej strzałce i rzuć kostką. Gra prowadzi się sama.</p></div>
+        <p>{% trans %}Połóż <b>mapę 01</b> przed sobą, postaw pionek na zielonej strzałce i rzuć kostką. Gra prowadzi się sama.{% endtrans %}</p></div>
     </div>
   </div>
 
   <table class="contents" style="margin-bottom:4mm">
     <thead>
-      <tr><th>Arkusz</th><th>Co to jest</th><th>Ile stron</th><th>Ile kopii</th><th>Trwałość</th><th>Uwagi</th><th>Gotowe</th></tr>
+      <tr><th>{{ _("Arkusz") }}</th><th>{{ _("Co to jest") }}</th><th>{{ _("Ile stron") }}</th><th>{{ _("Ile kopii") }}</th><th>{{ _("Trwałość") }}</th><th>{{ _("Uwagi") }}</th><th>{{ _("Gotowe") }}</th></tr>
     </thead>
     <tbody>
       {% for number, name, page_count, copies, durability, note in SHEETS[system] %}
@@ -98,9 +98,9 @@ table.contents .badge.paper  { color: var(--monster);   background: var(--monste
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
     <div class="panel">
-      <h2>Cztery wyprawy w tym zestawie</h2>
+      <h2>{{ _("Cztery wyprawy w tym zestawie") }}</h2>
       <table class="roll">
-        <thead><tr><th>Mapy</th><th>Wyprawa</th><th>Władca</th></tr></thead>
+        <thead><tr><th>{{ _("Mapy") }}</th><th>{{ _("Wyprawa") }}</th><th>{{ _("Władca") }}</th></tr></thead>
         <tbody>
           {% for w in data.campaigns[system].quests %}
           <tr>
@@ -112,34 +112,34 @@ table.contents .badge.paper  { color: var(--monster);   background: var(--monste
         </tbody>
       </table>
       <p class="tiny" style="margin:2mm 0 0">
-        Trudność rośnie w obrębie wyprawy (mapa 1 najłatwiejsza, 6 najtrudniejsza) i między wyprawami.
-        Zacznij od pierwszej — nawet jeśli grałeś już w takie gry.
+        {% trans %}Trudność rośnie w obrębie wyprawy (mapa 1 najłatwiejsza, 6 najtrudniejsza) i między wyprawami.
+        Zacznij od pierwszej — nawet jeśli grałeś już w takie gry.{% endtrans %}
       </p>
     </div>
 
     <div class="panel accent-treasure">
-      <h2>Laminowanie — komplet na lata</h2>
+      <h2>{{ _("Laminowanie — komplet na lata") }}</h2>
       <ul class="rule-list">
-        <li><b>Cały stan partii mieszka na jednym arkuszu.</b> Życie, złoto, łup, przebieg walki
+        <li>{% trans %}<b>Cały stan partii mieszka na jednym arkuszu.</b> Życie, złoto, łup, przebieg walki
             i rozpatrzone komnaty zapisujesz na <b>Arkuszu wyprawy</b> (03). Reszta kompletu jest
-            czysta z założenia — nie ma tam czego wypełniać.</li>
-        <li><b>Zużywasz tylko dwa arkusze:</b> arkusz wyprawy (jeden na loch) i dziennik kampanii
-            (jeden na całą kampanię). Wszystko inne drukujesz raz.</li>
-        <li><b>Folia 80 mikronów</b> na mapy i tabele — sztywna, leży płasko na stole.
-            Karty postaci wygodniej w 125 mikronach.</li>
-        <li><b>Zostaw 4-5 mm marginesu folii</b> przy cięciu, inaczej laminat się rozwarstwia.
-            Arkusze mają 10 mm własnego marginesu, więc nic nie utniesz.</li>
-        <li><b>Suchościeralny, nie permanentny.</b> Alkoholowy zmywacz zdejmie też ślad po pomyłce.
-            Kto nie ma flamastra, kładzie żetony z arkusza znaczników.</li>
-        <li><b>Nie laminuj kratkownic</b> — tam się rysuje ołówkiem i gumkuje.</li>
-        <li><b>Wersja kieszonkowa</b> (folder <i>kieszonkowe</i>) to ta sama gra złożona w książeczkę
+            czysta z założenia — nie ma tam czego wypełniać.{% endtrans %}</li>
+        <li>{% trans %}<b>Zużywasz tylko dwa arkusze:</b> arkusz wyprawy (jeden na loch) i dziennik kampanii
+            (jeden na całą kampanię). Wszystko inne drukujesz raz.{% endtrans %}</li>
+        <li>{% trans %}<b>Folia 80 mikronów</b> na mapy i tabele — sztywna, leży płasko na stole.
+            Karty postaci wygodniej w 125 mikronach.{% endtrans %}</li>
+        <li>{% trans %}<b>Zostaw 4-5 mm marginesu folii</b> przy cięciu, inaczej laminat się rozwarstwia.
+            Arkusze mają 10 mm własnego marginesu, więc nic nie utniesz.{% endtrans %}</li>
+        <li>{% trans %}<b>Suchościeralny, nie permanentny.</b> Alkoholowy zmywacz zdejmie też ślad po pomyłce.
+            Kto nie ma flamastra, kładzie żetony z arkusza znaczników.{% endtrans %}</li>
+        <li>{% trans %}<b>Nie laminuj kratkownic</b> — tam się rysuje ołówkiem i gumkuje.{% endtrans %}</li>
+        <li>{% trans %}<b>Wersja kieszonkowa</b> (folder <i>kieszonkowe</i>) to ta sama gra złożona w książeczkę
             wielkości dłoni — składana z papieru, nie do laminowania. Wariant
-            <i>kieszonkowe-bez-kostek</i> dokłada 600 gotowych rzutów w tabeli.</li>
+            <i>kieszonkowe-bez-kostek</i> dokłada 600 gotowych rzutów w tabeli.{% endtrans %}</li>
       </ul>
     </div>
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Spis treści") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Spis treści")) }}
 </div>
 {% endblock %}

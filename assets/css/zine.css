@@ -65,7 +65,7 @@
   border-top: 1.2pt solid var(--ink);
 }
 .zine-lines .notch::before {
-  content: "✂ tu naciąć";
+  content: var(--cut-label);
   position: absolute; left: 50%; top: -3.6mm; transform: translateX(-50%);
   font-family: var(--f-body); font-size: 6pt; letter-spacing: .08em;
   background: #fff; padding: 0 1.5mm; color: var(--ink);

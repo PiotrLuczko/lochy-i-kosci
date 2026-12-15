@@ -19,13 +19,22 @@ from i18n import (MissingTranslationError, Translator, load_translator, normaliz
                   translate_data)
 from build import OUT, build_environment, load_data, output_path  # noqa: E402
 from i18n_sources import all_messages  # noqa: E402
-from i18n_helpers import MarkerTranslator, RecordingTranslator, render_all_documents  # noqa: E402
+from i18n_helpers import (MarkerTranslator, RecordingTranslator, render_all_documents,  # noqa: E402
+                          visible_text_outside_markers)
 import example_game  # noqa: E402
 
 # Catalog entries whose numbers differ from the source on purpose: each one needs its reason beside it.
 NUMBER_EXCEPTIONS: frozenset[str] = frozenset()
 MARKUP_AND_PLACEHOLDERS = re.compile(r"</?\w+[^>]*>|&\w+;|%\(\w+\)s|%%|\{\w*\}")
 POLISH_LETTERS = re.compile("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+# The templates whose text is marked so far: task 11 marks the rest and removes this filter.
+TEMPLATES_TO_CHECK = frozenset({
+    "contents.html.j2", "quest_sheet.html.j2", "maps.html.j2", "tokens.html.j2", "grid.html.j2",
+    "campaign.html.j2", "tables.html.j2", "classes_spells.html.j2", "example_game.html.j2",
+    "zine_tables.html.j2", "zine_spells.html.j2", "zine_no_dice.html.j2", "zine_game.html.j2",
+})
+# Letters on the page that are not words of any language.
+ALLOWED_UNMARKED: frozenset[str] = frozenset()
 # The words of the example game: the game itself is what lies under them.
 PRINTED_TEXT = frozenset({"description", "name", "hero_class", "monster", "quest_name", "boss_name"})
 
@@ -41,8 +50,12 @@ class TestTranslator(unittest.TestCase):
                          "Character sheet")
 
     def test_english_ignores_whitespace_layout(self):
-        self.assertEqual(Translator("en", {"Karta postaci": "Character sheet"}).translate("Karta\n    postaci "),
+        self.assertEqual(Translator("en", {"Karta postaci": "Character sheet"}).translate("Karta\n    postaci"),
                          "Character sheet")
+
+    def test_english_keeps_the_whitespace_around_the_message(self):
+        translator = Translator("en", {"Lochy i Kości ·": "Dungeons & Dice ·"})
+        self.assertEqual(translator.translate("Lochy i Kości · ") + "Quick Dungeon", "Dungeons & Dice · Quick Dungeon")
 
     def test_english_without_entry_raises(self):
         with self.assertRaises(MissingTranslationError):
@@ -93,6 +106,15 @@ class TestCatalog(unittest.TestCase):
         for key, value in load_translator("en").catalog.items():
             self.assertEqual(Counter(MARKUP_AND_PLACEHOLDERS.findall(key)),
                              Counter(MARKUP_AND_PLACEHOLDERS.findall(value)), key)
+
+
+class TestMarkedText(unittest.TestCase):
+    def test_all_printed_text_is_marked(self):
+        for document, page in render_all_documents(MarkerTranslator()):
+            if document.template in TEMPLATES_TO_CHECK:
+                leftover = re.findall(r"[^\W\d_]{2,}", visible_text_outside_markers(page))
+                self.assertEqual([w for w in leftover if w not in ALLOWED_UNMARKED], [],
+                                 f"{document.system}/{document.stem}")
 
 
 class TestTranslatedData(unittest.TestCase):

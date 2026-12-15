@@ -28,12 +28,12 @@ table.journal td.log-entry { border-left: 0.7pt solid var(--ink-faint); }
 
 {% block content %}
 <div class="page">
-  {{ m.head("Dziennik wyprawy", system_names[system] ~ " · zapisuj postępy, żeby wrócić do gry po tygodniu") }}
+  {{ m.head(_("Dziennik wyprawy"), system_names[system] ~ _(" · zapisuj postępy, żeby wrócić do gry po tygodniu")) }}
 
   <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
-      Po każdej ukończonej mapie zamaluj kwadracik, wpisz datę i to, z czym z niej wyszedłeś.
-      Dzięki temu możesz odłożyć grę w dowolnym momencie i wrócić do niej bez zaglądania nigdzie indziej.
+      {% trans %}Po każdej ukończonej mapie zamaluj kwadracik, wpisz datę i to, z czym z niej wyszedłeś.
+      Dzięki temu możesz odłożyć grę w dowolnym momencie i wrócić do niej bez zaglądania nigdzie indziej.{% endtrans %}
     </p>
   </div>
 
@@ -42,12 +42,12 @@ table.journal td.log-entry { border-left: 0.7pt solid var(--ink-faint); }
     {% for w in quests %}
     <div class="quest-block">
       <div class="head">
-        <span class="short-title">{{ w.name }}</span>
-        <span class="lord">Władca: {{ w.boss }}</span>
+        {% trans name=w.name, boss=w.boss %}<span class="short-title">{{ name }}</span>
+        <span class="lord">Władca: {{ boss }}</span>{% endtrans %}
       </div>
       <table class="journal">
         <thead>
-          <tr><th></th><th>Mapa</th><th>Data</th><th>Złoto / łup</th><th>✓</th></tr>
+          <tr><th></th><th>{{ _("Mapa") }}</th><th>{{ _("Data") }}</th><th>{{ _("Złoto / łup") }}</th><th>✓</th></tr>
         </thead>
         <tbody>
           {% for map_entry in w.maps %}
@@ -67,21 +67,21 @@ table.journal td.log-entry { border-left: 0.7pt solid var(--ink-faint); }
 
   <div class="grid g3" style="margin-top:4mm">
     <div class="panel">
-      <h2>Bohaterowie tej kampanii</h2>
+      <h2>{{ _("Bohaterowie tej kampanii") }}</h2>
       {{ m.lines(4) }}
-      <p class="tiny" style="margin:1.5mm 0 0">Także ci polegli — wpisz przy nich, gdzie zginęli.</p>
+      <p class="tiny" style="margin:1.5mm 0 0">{{ _("Także ci polegli — wpisz przy nich, gdzie zginęli.") }}</p>
     </div>
     <div class="panel accent-treasure">
-      <h2>Najlepsze znaleziska</h2>
+      <h2>{{ _("Najlepsze znaleziska") }}</h2>
       {{ m.lines(4) }}
     </div>
     <div class="panel accent-monster">
-      <h2>Gdzie się wysypaliśmy</h2>
+      <h2>{{ _("Gdzie się wysypaliśmy") }}</h2>
       {{ m.lines(4) }}
-      <p class="tiny" style="margin:1.5mm 0 0">Mapa, na której zginąłeś najwięcej razy — wróć tam mocniejszy.</p>
+      <p class="tiny" style="margin:1.5mm 0 0">{% trans %}Mapa, na której zginąłeś najwięcej razy — wróć tam mocniejszy.{% endtrans %}</p>
     </div>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Dziennik wyprawy") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Dziennik wyprawy")) }}
 </div>
 {% endblock %}

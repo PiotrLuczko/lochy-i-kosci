@@ -77,11 +77,11 @@
 {% block content %}
 {% set is_kids = system == "kids" %}
 <div class="page">
-  {{ m.head("Znaczniki i kostka", "Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków") }}
+  {{ m.head(_("Znaczniki i kostka"), _("Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków")) }}
 
   <div class="block" style="display:flex; gap:6mm; align-items:flex-start">
     <div style="flex:0 0 auto">
-      <h2 style="width:88mm">Kostka k6 do sklejenia</h2>
+      <h2 style="width:88mm">{{ _("Kostka k6 do sklejenia") }}</h2>
       {# A cross-shaped net: 1 at the top, 6 at the bottom, 2·3·5·4 in the middle.
          This layout gives 7 on every pair of opposite faces.
          A cube has 12 edges, five of them are folds in the net, the other
@@ -107,27 +107,27 @@
     </div>
 
     <div style="flex:1 1 auto">
-      <h2>Jak to złożyć</h2>
+      <h2>{{ _("Jak to złożyć") }}</h2>
       <ul class="rule-list">
-        <li><b>Kostka:</b> wytnij po zewnętrznym obrysie <b>razem z zakreskowanymi klapkami</b>.
+        <li>{% trans %}<b>Kostka:</b> wytnij po zewnętrznym obrysie <b>razem z zakreskowanymi klapkami</b>.
             Zegnij wszystkie linie kreskowane w tę samą stronę, złóż bryłę i <b>wsuń klapki do środka</b> —
-            skośne boki zaklinują się o ścianki i kostka trzyma się <b>bez kleju</b>.</li>
-        <li>Ścianki naprzeciwległe dają w sumie 7 — tak jak w prawdziwej kostce.</li>
-        <li><b>Zrób dwie</b> — w wielu tabelach rzuca się 2k6.</li>
-        <li><b>Stojaki:</b> zegnij na pół wzdłuż środkowej kreski, a zakreskowany pasek zagnij
-            do tyłu jako podstawkę. Figurka stanie sama.</li>
-        <li><b>Papier:</b> na 160-200 g klapki trzymają same. Na zwykłym 80 g bryła jest miękka —
-            zagnieć krawędzie paznokciem albo przeklej jedną taśmą.</li>
-        <li><b>Rzuca krzywo?</b> Kostka z papieru bywa lekko niesymetryczna. Do ważnych rzutów
-            turlaj ją długo albo użyj ołówka z cyframi na ściankach.</li>
-        <li>Nie masz nożyczek ani kleju? Wersja kieszonkowa <b>bez kostek</b> ma tabelę
-            600 gotowych rzutów — wystarczy ołówek.</li>
+            skośne boki zaklinują się o ścianki i kostka trzyma się <b>bez kleju</b>.{% endtrans %}</li>
+        <li>{% trans %}Ścianki naprzeciwległe dają w sumie 7 — tak jak w prawdziwej kostce.{% endtrans %}</li>
+        <li>{% trans %}<b>Zrób dwie</b> — w wielu tabelach rzuca się 2k6.{% endtrans %}</li>
+        <li>{% trans %}<b>Stojaki:</b> zegnij na pół wzdłuż środkowej kreski, a zakreskowany pasek zagnij
+            do tyłu jako podstawkę. Figurka stanie sama.{% endtrans %}</li>
+        <li>{% trans %}<b>Papier:</b> na 160-200 g klapki trzymają same. Na zwykłym 80 g bryła jest miękka —
+            zagnieć krawędzie paznokciem albo przeklej jedną taśmą.{% endtrans %}</li>
+        <li>{% trans %}<b>Rzuca krzywo?</b> Kostka z papieru bywa lekko niesymetryczna. Do ważnych rzutów
+            turlaj ją długo albo użyj ołówka z cyframi na ściankach.{% endtrans %}</li>
+        <li>{% trans %}Nie masz nożyczek ani kleju? Wersja kieszonkowa <b>bez kostek</b> ma tabelę
+            600 gotowych rzutów — wystarczy ołówek.{% endtrans %}</li>
       </ul>
     </div>
   </div>
 
   <div class="block">
-    <h2>Stojaki bohaterów</h2>
+    <h2>{{ _("Stojaki bohaterów") }}</h2>
     <div class="stands">
       {% set heroes_for = classes.kids if is_kids else classes.crawl %}
       {% for b in heroes_for %}
@@ -142,22 +142,22 @@
       {% endfor %}
       <div class="stand">
         <div class="half top i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-merchant"/></svg>
-          <span class="caption">Kupiec</span></div>
+          {% trans %}<span class="caption">Kupiec</span>{% endtrans %}</div>
         <div class="fold"></div>
         <div class="half i-treasure"><svg viewBox="0 0 64 64"><use href="#icon-merchant"/></svg>
-          <span class="caption">Kupiec</span></div>
+          {% trans %}<span class="caption">Kupiec</span>{% endtrans %}</div>
         <div class="stand-base"></div>
       </div>
     </div>
   </div>
 
   <div class="block">
-    <h2>Stojaki potworów</h2>
+    <h2>{{ _("Stojaki potworów") }}</h2>
     <div class="stands">
       {% for ik, name, color in [("monster1","★","i-monster"), ("monster2","★★","i-monster"),
                                   ("monster3","★★★","i-monster"), ("monster1","★","i-monster"),
                                   ("monster2","★★","i-monster"), ("monster3","★★★","i-monster"),
-                                  ("boss","BOSS","i-boss")] %}
+                                  ("boss",_("BOSS"),"i-boss")] %}
       <div class="stand">
         <div class="half top {{ color }}"><svg viewBox="0 0 64 64"><use href="#icon-{{ ik }}"/></svg>
           <span class="caption">{{ name }}</span></div>
@@ -170,31 +170,31 @@
     </div>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 1/2 · kostka i stojaki") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Znaczniki 1/2 · kostka i stojaki")) }}
 </div>
 
 {# ---------------------------------------------- PAGE 2: TOKENS #}
 <div class="page">
-  {{ m.head("Żetony", "Zalaminuj, potem wytnij · przeżyją całą kampanię") }}
+  {{ m.head(_("Żetony"), _("Zalaminuj, potem wytnij · przeżyją całą kampanię")) }}
 
   <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
-      <b>Laminuj tę stronę przed cięciem</b> — folia trzyma się nawet na 8 mm kółku, a żeton
+      {% trans %}<b>Laminuj tę stronę przed cięciem</b> — folia trzyma się nawet na 8 mm kółku, a żeton
       przestaje się zaginać. Kładź żetony na rozpatrzonych komnatach mapy i na torach
-      Arkusza wyprawy, zamiast cokolwiek skreślać: wtedy nawet ołówek nie jest potrzebny.
-      {% if not is_kids %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endif %}
+      Arkusza wyprawy, zamiast cokolwiek skreślać: wtedy nawet ołówek nie jest potrzebny.{% endtrans %}
+      {% if not is_kids %} {% trans %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endtrans %}{% endif %}
     </p>
   </div>
 
   <div class="block">
-    <h2>{{ "Serca" if is_kids else "Życie" }} — 32 sztuki</h2>
+    <h2>{% trans label=_("Serca") if is_kids else _("Życie") %}{{ label }} — 32 sztuki{% endtrans %}</h2>
     <div class="tokens">
       {% for i in range(32) %}<div class="token token-life"><svg viewBox="0 0 64 64"><use href="#icon-heart"/></svg></div>{% endfor %}
     </div>
   </div>
 
   <div class="block">
-    <h2>{{ "Klejnoty" if is_kids else "Złoto" }} — 32 sztuki</h2>
+    <h2>{% trans label=_("Klejnoty") if is_kids else _("Złoto") %}{{ label }} — 32 sztuki{% endtrans %}</h2>
     <div class="tokens">
       {% for i in range(32) %}<div class="token token-gold"><svg viewBox="0 0 64 64"><use href="#icon-{{ "gem" if is_kids else "gold" }}"/></svg></div>{% endfor %}
     </div>
@@ -202,7 +202,7 @@
 
   {% if not is_kids %}
   <div class="block">
-    <h2>Rany potworów — 32 sztuki</h2>
+    <h2>{{ _("Rany potworów — 32 sztuki") }}</h2>
     <div class="tokens">
       {% for i in range(32) %}<div class="token token-monster"><svg viewBox="0 0 64 64"><use href="#icon-skull"/></svg></div>{% endfor %}
     </div>
@@ -210,7 +210,7 @@
   {% endif %}
 
   <div class="block">
-    <h2>Pionki na mapę</h2>
+    <h2>{{ _("Pionki na mapę") }}</h2>
     <div class="tokens">
       {% for b in (classes.kids if is_kids else classes.crawl) %}
         {% for i in range(4) %}
@@ -220,11 +220,11 @@
       {% endfor %}
     </div>
     <p class="tiny" style="margin-top:2mm">
-      Po cztery pionki na każdą klasę — starczy dla całej drużyny i na zapas, bo najmniejsze
-      kółka lubią ginąć pod stołem. Kto woli figurki stojące, znajdzie stojaki na poprzedniej stronie.
+      {% trans %}Po cztery pionki na każdą klasę — starczy dla całej drużyny i na zapas, bo najmniejsze
+      kółka lubią ginąć pod stołem. Kto woli figurki stojące, znajdzie stojaki na poprzedniej stronie.{% endtrans %}
     </p>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 2/2 · żetony") }}
+  {{ m.foot(_("Lochy i Kości · ") ~ system_names[system], _("Znaczniki 2/2 · żetony")) }}
 </div>
 {% endblock %}

@@ -45,8 +45,14 @@ def messages_in_template(name: str) -> set[str]:
     """
     environment = template_environment()
     source, _, _ = environment.loader.get_source(environment, name)
-    return {normalize(message) for _, _, message in environment.extract_translations(source)
-            if isinstance(message, str)}
+    messages = (constant_message(arguments) for _, _, arguments in environment.extract_translations(source))
+    return {normalize(message) for message in messages if message is not None}
+
+
+def constant_message(arguments: str | tuple | None) -> str | None:
+    """The message of one extracted call: a call with variables comes as (message, None, …)."""
+    message = arguments[0] if isinstance(arguments, tuple) else arguments
+    return message if isinstance(message, str) else None
 
 
 def python_messages() -> set[str]:

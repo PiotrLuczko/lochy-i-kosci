@@ -5,34 +5,38 @@
 {% macro class_panel(k) %}
 <h3 style="margin-top:0">{{ k.name }}</h3>
 <p style="font-size:5.8pt;color:var(--ink-soft);margin-bottom:1mm">
-  SIŁA {{ k.attributes.strength }} · ZR {{ k.attributes.dexterity }} · UM {{ k.attributes.mind }}
-  · ŻYCIE {{ k.base_life }} · OBR {{ k.defense }}
+  {% trans strength=k.attributes.strength,
+           dexterity=k.attributes.dexterity,
+           mind=k.attributes.mind,
+           base_life=k.base_life,
+           defense=k.defense %}SIŁA {{ strength }} · ZR {{ dexterity }} · UM {{ mind }}
+  · ŻYCIE {{ base_life }} · OBR {{ defense }}{% endtrans %}
 </p>
-<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Start:</b> {{ k.equipment | join(" · ") }}</p>
+<p style="font-size:5.8pt;color:var(--ink-soft)">{% trans equipment=k.equipment | join(" · ") %}<b>Start:</b> {{ equipment }}{% endtrans %}</p>
 {% for ability_text in k.abilities %}
 <p><b>{{ ability_text.name }}</b> — {{ ability_text.description }}</p>
 {% endfor %}
-<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Awans:</b> {{ k.advancement }}</p>
+<p style="font-size:5.8pt;color:var(--ink-soft)">{% trans advancement=k.advancement %}<b>Awans:</b> {{ advancement }}{% endtrans %}</p>
 {% endmacro %}
 
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Klasy i czary", "Pełna Wyprawa", "scroll") }}
+  {{ z.cover(1, _("Klasy i czary"), _("Pełna Wyprawa"), "scroll") }}
 
-  {% call z.page(2, "Wojownik · Łotrzyk") %}
+  {% call z.page(2, _("Wojownik · Łotrzyk")) %}
     {{ class_panel(classes.rpg[0]) }}
     <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
     {{ class_panel(classes.rpg[1]) }}
   {% endcall %}
 
-  {% call z.page(3, "Mag · Kapłan") %}
+  {% call z.page(3, _("Mag · Kapłan")) %}
     {{ class_panel(classes.rpg[2]) }}
     <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
     {{ class_panel(classes.rpg[3]) }}
   {% endcall %}
 
-  {% call z.page(4, "Czary Maga") %}
+  {% call z.page(4, _("Czary Maga")) %}
     <table class="roll"><tbody>
       {% for c in spells.mage %}
       <tr><td class="d">{{ c.d }}</td><td><b>{{ c.name }}</b> ({{ c.cost }})<br>
@@ -40,10 +44,10 @@
       {% endfor %}
     </tbody></table>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Nie wiesz, co wybrać? Rzuć k6 trzy razy, powtórzenia przerzuć.</p>
+      {% trans %}Nie wiesz, co wybrać? Rzuć k6 trzy razy, powtórzenia przerzuć.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(5, "Czary Kapłana") %}
+  {% call z.page(5, _("Czary Kapłana")) %}
     <table class="roll"><tbody>
       {% for c in spells.priest %}
       <tr><td class="d">{{ c.d }}</td><td><b>{{ c.name }}</b> ({{ c.cost }})<br>
@@ -51,12 +55,12 @@
       {% endfor %}
     </tbody></table>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Kapłan zawsze może wymienić czar na <b>Uzdrowienie</b>.</p>
+      {% trans %}Kapłan zawsze może wymienić czar na <b>Uzdrowienie</b>.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(6, "Zdolności bossów") %}
+  {% call z.page(6, _("Zdolności bossów")) %}
     <table class="roll">
-      <thead><tr><th>Mapa</th><th>Zdolność strażnika</th></tr></thead>
+      <thead><tr><th>{{ _("Mapa") }}</th><th>{{ _("Zdolność strażnika") }}</th></tr></thead>
       <tbody>
         {% for ability_text in monsters.bosses.abilities %}
         <tr><td class="d">{{ loop.index }}·{{ loop.index + 6 }}<br>{{ loop.index + 12 }}·{{ loop.index + 18 }}</td>
@@ -66,39 +70,39 @@
     </table>
   {% endcall %}
 
-  {% call z.page(7, "Władcy Wypraw") %}
-    <p>Mapy <b>6, 12, 18 i 24</b> kończą się walką z Władcą Wyprawy: <b>14 życia, ATAK +4</b>.</p>
-    <h3>Dwie fazy</h3>
+  {% call z.page(7, _("Władcy Wypraw")) %}
+    <p>{% trans %}Mapy <b>6, 12, 18 i 24</b> kończą się walką z Władcą Wyprawy: <b>14 życia, ATAK +4</b>.{% endtrans %}</p>
+    <h3>{{ _("Dwie fazy") }}</h3>
     {% for f in monsters.bosses.final_phases %}<p>{{ f }}</p>{% endfor %}
-    <h3>Odporności</h3>
-    <p style="font-size:5.8pt">Każdy Władca jest odporny na jeden typ ataku — odkrywasz to
-       po pierwszym nieudanym ciosie tego rodzaju.</p>
+    <h3>{{ _("Odporności") }}</h3>
+    <p style="font-size:5.8pt">{% trans %}Każdy Władca jest odporny na jeden typ ataku — odkrywasz to
+       po pierwszym nieudanym ciosie tego rodzaju.{% endtrans %}</p>
     {% for o in monsters.bosses.resistances %}
     <p style="font-size:5.8pt">• {{ o }}</p>
     {% endfor %}
-    <p style="margin-top:auto"><b>Nagroda:</b> 20 PD, skarbiec wyprawy i +1 do rzutów
-       przeciw potworom tego motywu na stałe.</p>
+    <p style="margin-top:auto">{% trans %}<b>Nagroda:</b> 20 PD, skarbiec wyprawy i +1 do rzutów
+       przeciw potworom tego motywu na stałe.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(8, "Znane czary") %}
-    <p style="font-size:5.8pt;color:var(--ink-soft)">Wpisz czary, które zna twoja postać.</p>
+  {% call z.page(8, _("Znane czary")) %}
+    <p style="font-size:5.8pt;color:var(--ink-soft)">{{ _("Wpisz czary, które zna twoja postać.") }}</p>
     {% for i in range(1, 7) %}
     <div style="display:flex;align-items:flex-end;gap:1.5mm;margin-bottom:1.5mm">
       <span style="font-size:5.6pt;color:var(--ink-faint);width:3mm">{{ i }}</span>
       <span style="flex:1 1 auto;border-bottom:0.8pt solid var(--ink-faint);height:5mm"></span>
     </div>
     {% endfor %}
-    <h3>Mana / wiara</h3>
+    <h3>{{ _("Mana / wiara") }}</h3>
     <div style="display:flex;gap:1.2mm">
       {% for i in range(6) %}
       <span style="width:4.5mm;height:4.5mm;border:0.9pt solid var(--line);border-radius:0.6mm"></span>
       {% endfor %}
     </div>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Punkty wracają w całości przy każdym ognisku i między mapami wyprawy.</p>
+      {% trans %}Punkty wracają w całości przy każdym ognisku i między mapami wyprawy.{% endtrans %}</p>
   {% endcall %}
 
 {% endcall %}
 
-{{ z.instructions("Klasy i czary") }}
+{{ z.instructions(_("Klasy i czary")) }}
 {% endblock %}

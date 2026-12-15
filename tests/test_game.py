@@ -695,7 +695,10 @@ class TestRulesMatchData(unittest.TestCase):
         text = self.templates["quest_sheet.html.j2"]
         tracks = {}
         for label, expression in re.findall(
-                r'field-label-mini">([^<]+?)(?:\s*—[^<]*)?</div>\s*\{\{ m\.track\(([^,]+),', text):
+                # the label is plain, in _("…") or opens a {% trans %} block
+                r'field-label-mini">(?:\{\{ _\("|\{% trans [^%]*%\})?([^<"{]+?)(?:\s*—[^<"]*?)?'
+                r'(?:"\) \}\}|\{% endtrans %\})?</div>\s*'
+                r'\{\{ m\.track\(([^,]+),', text):
             tracks.setdefault(label.strip(), []).append(expression.strip())
 
         classes = self.d["classes"]

@@ -21,13 +21,13 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Bez kostek", "Gdy nie masz czym rzucać", "scroll") }}
+  {{ z.cover(1, _("Bez kostek"), _("Gdy nie masz czym rzucać"), "scroll") }}
 
-  {% call z.page(2, "Trzy sposoby") %}
+  {% call z.page(2, _("Trzy sposoby")) %}
     <div class="method">
-      <h3>1 · Ołówek jako kostka</h3>
-      <p>Zwykły ołówek jest <b>sześciokątny</b>. Napisz na sześciu ściankach cyfry 1-6
-         (blisko końcówki, żeby były widoczne) i turlaj po stole. Wypada ta, która jest na wierzchu.</p>
+      <h3>{{ _("1 · Ołówek jako kostka") }}</h3>
+      <p>{% trans %}Zwykły ołówek jest <b>sześciokątny</b>. Napisz na sześciu ściankach cyfry 1-6
+         (blisko końcówki, żeby były widoczne) i turlaj po stole. Wypada ta, która jest na wierzchu.{% endtrans %}</p>
       <svg class="pencil-sketch" viewBox="0 0 120 30">
         <path d="M8 10h86l18 5-18 5H8z" fill="none" stroke="#191512" stroke-width="1.6"
               stroke-linejoin="round"/>
@@ -40,56 +40,58 @@
         <text x="62" y="18" font-size="7" font-family="monospace">5</text>
         <text x="74" y="18" font-size="7" font-family="monospace">6</text>
       </svg>
-      <p style="font-size:5.8pt;color:var(--ink-soft)">Najlepszy sposób w podróży — ołówek i tak musisz mieć.</p>
+      <p style="font-size:5.8pt;color:var(--ink-soft)">{{ _("Najlepszy sposób w podróży — ołówek i tak musisz mieć.") }}</p>
     </div>
 
     <div class="method">
-      <h3>2 · Moneta</h3>
-      <p>Rzuć <b>trzy razy</b>. Orzeł = 1, reszka = 0. Czytaj jako liczbę:</p>
+      <h3>{{ _("2 · Moneta") }}</h3>
+      <p>{% trans %}Rzuć <b>trzy razy</b>. Orzeł = 1, reszka = 0. Czytaj jako liczbę:{% endtrans %}</p>
       <p style="font-family:var(--f-mono);font-size:5.6pt;line-height:1.5">
-        000→1 &nbsp; 001→2 &nbsp; 010→3<br>
+        {% trans %}000→1 &nbsp; 001→2 &nbsp; 010→3<br>
         011→4 &nbsp; 100→5 &nbsp; 101→6<br>
-        110 i 111 → rzuć jeszcze raz
+        110 i 111 → rzuć jeszcze raz{% endtrans %}
       </p>
     </div>
 
     <div class="method" style="margin-bottom:0">
-      <h3>3 · Tabela z tej książeczki</h3>
-      <p>Strony 4-7 to <b>600 gotowych rzutów</b>. Nic nie musisz mieć przy sobie
-         poza ołówkiem. Jak jej używać — następna strona.</p>
+      <h3>{{ _("3 · Tabela z tej książeczki") }}</h3>
+      <p>{% trans %}Strony 4-7 to <b>600 gotowych rzutów</b>. Nic nie musisz mieć przy sobie
+         poza ołówkiem. Jak jej używać — następna strona.{% endtrans %}</p>
     </div>
   {% endcall %}
 
-  {% call z.page(3, "Jak czytać tabelę") %}
-    <p>Każde pole to <b>dwa rzuty</b> zapisane obok siebie, np. <b style="font-family:var(--f-mono)">35</b>:</p>
+  {% call z.page(3, _("Jak czytać tabelę")) %}
+    <p>{% trans %}Każde pole to <b>dwa rzuty</b> zapisane obok siebie, np. <b style="font-family:var(--f-mono)">35</b>:{% endtrans %}</p>
     <ul>
-      <li>Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).</li>
+      <li>{% trans %}Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).{% endtrans %}</li>
       {# Little Heroes have not a single 2d6 table: there is no point in teaching addition #}
       {% if system != "kids" %}
-      <li>Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).</li>
-      <li>Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.</li>
+      <li>{% trans %}Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).{% endtrans %}</li>
+      <li>{% trans %}Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.{% endtrans %}</li>
       {% else %}
-      <li>Drugiej cyfry <b>nie potrzebujesz</b> — w tej grze rzucasz zawsze jedną kostką.</li>
+      <li>{% trans %}Drugiej cyfry <b>nie potrzebujesz</b> — w tej grze rzucasz zawsze jedną kostką.{% endtrans %}</li>
       {% endif %}
     </ul>
-    <h3>Kolejność</h3>
-    <p>Czytasz <b>wierszami, od lewej do prawej</b>, blok po bloku: A → B → C → D.
-       Po zużyciu bloku D wracasz do A.</p>
-    <h3>Gdzie skończyłeś</h3>
-    <p>Zaznaczaj ołówkiem <b>kropkę obok ostatniego użytego pola</b> albo wsuwaj tam
-       pasek papieru. Przy następnej partii ruszasz od następnego pola.</p>
-    <h3>Pierwsza partia</h3>
-    <p>Żeby nie zaczynać zawsze tak samo: wystartuj od wiersza o numerze
-       <b>dzisiejszego dnia miesiąca</b>. Kolejna sesja — kolejny blok.</p>
+    <h3>{{ _("Kolejność") }}</h3>
+    <p>{% trans %}Czytasz <b>wierszami, od lewej do prawej</b>, blok po bloku: A → B → C → D.
+       Po zużyciu bloku D wracasz do A.{% endtrans %}</p>
+    <h3>{{ _("Gdzie skończyłeś") }}</h3>
+    <p>{% trans %}Zaznaczaj ołówkiem <b>kropkę obok ostatniego użytego pola</b> albo wsuwaj tam
+       pasek papieru. Przy następnej partii ruszasz od następnego pola.{% endtrans %}</p>
+    <h3>{{ _("Pierwsza partia") }}</h3>
+    <p>{% trans %}Żeby nie zaczynać zawsze tak samo: wystartuj od wiersza o numerze
+       <b>dzisiejszego dnia miesiąca</b>. Kolejna sesja — kolejny blok.{% endtrans %}</p>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Nie podglądaj do przodu — psuje to zabawę.</p>
+      {{ _("Nie podglądaj do przodu — psuje to zabawę.") }}</p>
   {% endcall %}
 
   {% for block in random_blocks %}
   {% call z.page(4 + loop.index0) %}
     <div class="block-head">
-      <span>BLOK <b>{{ block.letter }}</b></span>
-      <span>pola {{ block.first }}–{{ block.first + 149 }}</span>
+      {% trans letter=block.letter,
+               first=block.first,
+               last=block.first + 149 %}<span>BLOK <b>{{ letter }}</b></span>
+      <span>pola {{ first }}–{{ last }}</span>{% endtrans %}
     </div>
     <table class="random-table">
       {% for row in block.rows %}
@@ -102,43 +104,43 @@
   {% endcall %}
   {% endfor %}
 
-  {% call z.page(8, "Kiedy czym rzucasz") %}
+  {% call z.page(8, _("Kiedy czym rzucasz")) %}
     {# Little Heroes have no 2d6 table at all: the whole game runs on one d6,
        so the list of rolls must be different from Quick Dungeon and Full Quest. #}
     {% if system == "kids" %}
     <table class="roll"><tbody>
-      <tr><td class="d">k6</td><td>Ruch — tyle pól przechodzisz</td></tr>
-      <tr><td class="d">k6</td><td>Walka z potworem i z bossem</td></tr>
-      <tr><td class="d">k6</td><td>Zagadka (4-6 — klejnot)</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Ruch — tyle pól przechodzisz") }}</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Walka z potworem i z bossem") }}</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Zagadka (4-6 — klejnot)") }}</td></tr>
     </tbody></table>
-    <h3>Bierz tylko pierwszą cyfrę</h3>
-    <p>W tej grze <b>nigdy nie sumujesz</b> dwóch kostek. Z każdego pola czytasz
-       <b>pierwszą cyfrę</b> i przechodzisz do następnego pola.</p>
-    <h3>Zapas</h3>
-    <p>600 pól starczy na <b>kilka map</b>. Gdy się skończą, zacznij od bloku A.</p>
+    <h3>{{ _("Bierz tylko pierwszą cyfrę") }}</h3>
+    <p>{% trans %}W tej grze <b>nigdy nie sumujesz</b> dwóch kostek. Z każdego pola czytasz
+       <b>pierwszą cyfrę</b> i przechodzisz do następnego pola.{% endtrans %}</p>
+    <h3>{{ _("Zapas") }}</h3>
+    <p>{% trans %}600 pól starczy na <b>kilka map</b>. Gdy się skończą, zacznij od bloku A.{% endtrans %}</p>
     {% else %}
     <table class="roll"><tbody>
-      <tr><td class="d">k6</td><td>Ruch — tyle komnat przechodzisz</td></tr>
-      <tr><td class="d">k6</td><td>Runda walki (twoja i przeciwnika — bierz obie cyfry z pola)</td></tr>
-      <tr><td class="d">2k6</td><td>Który potwór (tabela poziomu ★/★★/★★★)</td></tr>
-      <tr><td class="d">2k6</td><td>Skrzynia, pułapka, zagadka</td></tr>
-      <tr><td class="d">k6</td><td>Złoto, klejnot, mikstura, ołtarz, kupiec, ognisko</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Ruch — tyle komnat przechodzisz") }}</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Runda walki (twoja i przeciwnika — bierz obie cyfry z pola)") }}</td></tr>
+      <tr><td class="d">{{ _("2k6") }}</td><td>{{ _("Który potwór (tabela poziomu ★/★★/★★★)") }}</td></tr>
+      <tr><td class="d">{{ _("2k6") }}</td><td>{{ _("Skrzynia, pułapka, zagadka") }}</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Złoto, klejnot, mikstura, ołtarz, kupiec, ognisko") }}</td></tr>
       {% if system == "rpg" %}
-      <tr><td class="d">k6</td><td>Test atrybutu (k6 + atrybut ≥ próg)</td></tr>
+      <tr><td class="d">{{ _("k6") }}</td><td>{{ _("Test atrybutu (k6 + atrybut ≥ próg)") }}</td></tr>
       {% endif %}
     </tbody></table>
-    <h3>Walka bez kostek</h3>
-    <p>Jedno pole tabeli obsługuje <b>całą rundę</b>: pierwsza cyfra to twój rzut,
-       druga rzut przeciwnika. Dodajcie swoje ATAKI i porównajcie.</p>
-    <h3>Zapas</h3>
-    <p>600 pól to około <b>dwóch pełnych map</b>. Gdy się skończą, zacznij od bloku A —
-       przy innym punkcie startu ciąg zachowa się inaczej niż poprzednio.</p>
+    <h3>{{ _("Walka bez kostek") }}</h3>
+    <p>{% trans %}Jedno pole tabeli obsługuje <b>całą rundę</b>: pierwsza cyfra to twój rzut,
+       druga rzut przeciwnika. Dodajcie swoje ATAKI i porównajcie.{% endtrans %}</p>
+    <h3>{{ _("Zapas") }}</h3>
+    <p>{% trans %}600 pól to około <b>dwóch pełnych map</b>. Gdy się skończą, zacznij od bloku A —
+       przy innym punkcie startu ciąg zachowa się inaczej niż poprzednio.{% endtrans %}</p>
     {% endif %}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Lochy i Kości · {{ system_names[system] }}</p>
+      {% trans system_name=system_names[system] %}Lochy i Kości · {{ system_name }}{% endtrans %}</p>
   {% endcall %}
 
 {% endcall %}
 
-{{ z.instructions("Bez kostek") }}
+{{ z.instructions(_("Bez kostek")) }}
 {% endblock %}

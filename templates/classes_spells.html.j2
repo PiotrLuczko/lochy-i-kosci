@@ -27,26 +27,27 @@
 
 {# ------------------------------------------- PAGE 1: CLASSES #}
 <div class="page">
-  {{ m.head("Cztery klasy", "Wybierz jedną · atrybuty startowe rozdziel dalej wg zasad") }}
+  {{ m.head(_("Cztery klasy"), _("Wybierz jedną · atrybuty startowe rozdziel dalej wg zasad")) }}
 
   <div class="panel accent-healing" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
-      Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
+      {% trans %}Klasa daje ci <b>atrybuty startowe</b>, <b>życie</b>, <b>obronę</b>, <b>ekwipunek</b> i <b>dwie zdolności</b>.
       Po wyborze rozdziel jeszcze <b>2 punkty</b> między SIŁĘ, ZRĘCZNOŚĆ i UMYSŁ (maksimum 5 w jednym atrybucie).
       <b>ATAK</b> = bonus broni + <b>połowa SIŁY</b> (w dół); Łotrzyk liczy ZRĘCZNOŚĆ zamiast SIŁY.
-      Bez rozdanych punktów daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
+      Bez rozdanych punktów daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.{% endtrans %}
     </p>
     {# Polish attribute names: the JSON keys are English (strength, dexterity) #}
-    {% set ATTRIBUTE_NAMES = {"strength": "SIŁA", "dexterity": "ZRĘCZNOŚĆ", "mind": "UMYSŁ"} %}
+    {% set ATTRIBUTE_NAMES = {"strength": _("SIŁA"), "dexterity": _("ZRĘCZNOŚĆ"), "mind": _("UMYSŁ")} %}
     {# the order the printed sheets have always used #}
     {% set ATTRIBUTE_ORDER = ["strength", "mind", "dexterity"] %}
     <p class="tiny" style="margin:1.5mm 0 0">
-      <b>Nie wiesz, gdzie rozdać te 2 punkty?</b> ATAK liczy się z <i>połowy</i> atrybutu,
-      więc opłaca się dobić go do liczby parzystej. Propozycja:
+      {% trans %}<b>Nie wiesz, gdzie rozdać te 2 punkty?</b> ATAK liczy się z <i>połowy</i> atrybutu,
+      więc opłaca się dobić go do liczby parzystej.{% endtrans %}
+      {{ _("Propozycja:") }}
       {% for k in classes.rpg %}<b>{{ k.name }}</b>&nbsp;{% for a in ATTRIBUTE_ORDER if a in k.starting_allocation
         %}{% set count = k.starting_allocation[a] %}{{ ATTRIBUTE_NAMES[a] }}{{ " ×2" if count > 1 }}{{ " + " if not loop.last }}{% endfor
-        %}{{ "" if loop.last else " · " }}{% endfor %}.
-      Na tych wartościach policzone są tabele bossów.
+        %}{{ "" if loop.last else " · " }}{% endfor %}{% trans %}.
+      Na tych wartościach policzone są tabele bossów.{% endtrans %}
     </p>
   </div>
 
@@ -59,45 +60,49 @@
       </div>
 
       <div class="stats-line">
-        <span class="chip">SIŁA <b>{{ k.attributes.strength }}</b></span>
-        <span class="chip">ZRĘCZ. <b>{{ k.attributes.dexterity }}</b></span>
-        <span class="chip">UMYSŁ <b>{{ k.attributes.mind }}</b></span>
-        <span class="chip">ŻYCIE <b>{{ k.base_life }}</b></span>
-        <span class="chip">OBRONA <b>{{ k.defense }}</b></span>
+        {% trans strength=k.attributes.strength,
+                 dexterity=k.attributes.dexterity,
+                 mind=k.attributes.mind,
+                 base_life=k.base_life,
+                 defense=k.defense %}<span class="chip">SIŁA <b>{{ strength }}</b></span>
+        <span class="chip">ZRĘCZ. <b>{{ dexterity }}</b></span>
+        <span class="chip">UMYSŁ <b>{{ mind }}</b></span>
+        <span class="chip">ŻYCIE <b>{{ base_life }}</b></span>
+        <span class="chip">OBRONA <b>{{ defense }}</b></span>{% endtrans %}
       </div>
 
-      <div class="equipment"><b>Na start:</b> {{ k.equipment | join(" · ") }}</div>
+      <div class="equipment">{% trans equipment=k.equipment | join(" · ") %}<b>Na start:</b> {{ equipment }}{% endtrans %}</div>
 
       {% for z in k.abilities %}
       <div class="ability"><b>{{ z.name }}</b> — {{ z.description }}</div>
       {% endfor %}
 
-      <div class="equipment" style="margin-top:auto"><b>Awans:</b> {{ k.advancement }}</div>
+      <div class="equipment" style="margin-top:auto">{% trans advancement=k.advancement %}<b>Awans:</b> {{ advancement }}{% endtrans %}</div>
     </div>
     {% endfor %}
   </div>
 
-  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 04 · klasy 1/2") }}
+  {{ m.foot(_("Lochy i Kości · Pełna Wyprawa"), _("Arkusz 04 · klasy 1/2")) }}
 </div>
 
 {# ------------------------------------------- PAGE 2: SPELLS #}
 <div class="page">
-  {{ m.head("Czary", "Mag rzuca za manę, Kapłan za wiarę · punktów masz tyle, ile UMYSŁU") }}
+  {{ m.head(_("Czary"), _("Mag rzuca za manę, Kapłan za wiarę · punktów masz tyle, ile UMYSŁU")) }}
 
   <div class="panel" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
-      Czar rzucasz <b>zamiast rundy walki</b> — działa od razu, bez rzutu kością. Kosztuje <b>1 punkt</b>
+      {% trans %}Czar rzucasz <b>zamiast rundy walki</b> — działa od razu, bez rzutu kością. Kosztuje <b>1 punkt</b>
       (Rozpad i Wskrzeszenie: 2). Punkty wracają w całości <b>przy każdym ognisku</b> i między mapami wyprawy.
-      Na start znasz <b>3 czary</b>, kolejne dochodzą co drugi poziom.
+      Na start znasz <b>3 czary</b>, kolejne dochodzą co drugi poziom.{% endtrans %}
     </p>
   </div>
 
   <div class="grid g2" style="flex:1 1 auto; align-content:start">
 
     <div class="panel accent-magic">
-      <h2>Czary Maga</h2>
+      <h2>{{ _("Czary Maga") }}</h2>
       <table class="roll">
-        <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
+        <thead><tr><th>{{ _("k6") }}</th><th>{{ _("Czar") }}</th><th>{{ _("Koszt") }}</th><th>{{ _("Działanie") }}</th></tr></thead>
         <tbody>
           {% for c in spells.mage %}
           <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.name }}</td>
@@ -106,14 +111,14 @@
         </tbody>
       </table>
       <p class="tiny" style="margin:2mm 0 0">
-        Nie wiesz, co wybrać? Rzuć k6 trzy razy — powtórzenia przerzucaj.
+        {% trans %}Nie wiesz, co wybrać? Rzuć k6 trzy razy — powtórzenia przerzucaj.{% endtrans %}
       </p>
     </div>
 
     <div class="panel accent-healing">
-      <h2>Czary Kapłana</h2>
+      <h2>{{ _("Czary Kapłana") }}</h2>
       <table class="roll">
-        <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
+        <thead><tr><th>{{ _("k6") }}</th><th>{{ _("Czar") }}</th><th>{{ _("Koszt") }}</th><th>{{ _("Działanie") }}</th></tr></thead>
         <tbody>
           {% for c in spells.priest %}
           <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.name }}</td>
@@ -122,27 +127,27 @@
         </tbody>
       </table>
       <p class="tiny" style="margin:2mm 0 0">
-        Kapłan zawsze może wymienić przygotowany czar na <b>Uzdrowienie</b> — bogowie rozumieją sytuację.
+        {% trans %}Kapłan zawsze może wymienić przygotowany czar na <b>Uzdrowienie</b> — bogowie rozumieją sytuację.{% endtrans %}
       </p>
     </div>
 
     <div class="panel" style="grid-column: span 2">
-      <h2>Zdolności bossów — z czym się mierzysz</h2>
+      <h2>{{ _("Zdolności bossów — z czym się mierzysz") }}</h2>
       <div class="grid g2" style="gap:2mm 4mm">
         {% for z in monsters.bosses.abilities %}
         <div class="tiny" style="line-height:1.3">• {{ z }}</div>
         {% endfor %}
       </div>
       <p class="tiny" style="margin:2mm 0 0">
-        Każdy strażnik ma jedną z tych zdolności — <b>wypisaną na jego mapie</b>, więc nie musisz
+        {% trans %}Każdy strażnik ma jedną z tych zdolności — <b>wypisaną na jego mapie</b>, więc nie musisz
         niczego wyszukiwać. Ta lista jest po to, żebyś wiedział, co potrafi się trafić.
         <b>Władcy Wypraw</b> (mapy 6, 12, 18, 24) mają dodatkowo <b>dwie fazy</b>
-        i odporność na jeden typ ataku.
+        i odporność na jeden typ ataku.{% endtrans %}
       </p>
     </div>
 
   </div>
 
-  {{ m.foot("Lochy i Kości · Pełna Wyprawa", "Arkusz 04 · czary 2/2") }}
+  {{ m.foot(_("Lochy i Kości · Pełna Wyprawa"), _("Arkusz 04 · czary 2/2")) }}
 </div>
 {% endblock %}

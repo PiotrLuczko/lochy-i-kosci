@@ -53,7 +53,10 @@ class Translator:
         key = normalize(message)
         if key not in self.catalog:
             raise MissingTranslationError(message)
-        return self.catalog[key]
+        # the key is trimmed, but a space at the edge of a message joins it to its neighbour
+        leading = message[: len(message) - len(message.lstrip())]
+        trailing = message[len(message.rstrip()):]
+        return leading + self.catalog[key] + trailing
 
 
 def translate_data(data: dict, translate: Callable[[str], str]) -> dict:

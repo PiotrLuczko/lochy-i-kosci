@@ -4,7 +4,7 @@
 
 {% macro monster_table(items) %}
 <table class="roll">
-  <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th></tr></thead>
+  <thead><tr><th>{{ _("2k6") }}</th><th>{{ _("Potwór") }}</th><th>{{ _("Ż") }}</th><th>{{ _("A") }}</th></tr></thead>
   <tbody>
     {% for p in items %}
     <tr><td class="d">{{ p.sum }}</td><td>{{ p.name }}</td>
@@ -17,25 +17,25 @@
 {% block content %}
 {% call z.sheet() %}
 
-  {{ z.cover(1, "Tabele", "Wszystkie rzuty w kieszeni", "scroll") }}
+  {{ z.cover(1, _("Tabele"), _("Wszystkie rzuty w kieszeni"), "scroll") }}
 
-  {% call z.page(2, "★ Potwory słabe") %}
+  {% call z.page(2, _("★ Potwory słabe")) %}
     {{ monster_table(monsters.level1) }}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Ż = życie potwora, A = jego bonus do rzutu. Zdolności specjalne — pełny arkusz A4.</p>
+      {% trans %}Ż = życie potwora, A = jego bonus do rzutu. Zdolności specjalne — pełny arkusz A4.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(3, "★★ Potwory groźne") %}
+  {% call z.page(3, _("★★ Potwory groźne")) %}
     {{ monster_table(monsters.level2) }}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Środek tabeli (6-8) wypada najczęściej. 2 i 12 to rzadkie spotkania.</p>
+      {% trans %}Środek tabeli (6-8) wypada najczęściej. 2 i 12 to rzadkie spotkania.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(4, "★★★ Potwory śmiertelne") %}
+  {% call z.page(4, _("★★★ Potwory śmiertelne")) %}
     {{ monster_table(monsters.level3) }}
   {% endcall %}
 
-  {% call z.page(5, "Skrzynia — 2k6") %}
+  {% call z.page(5, _("Skrzynia — 2k6")) %}
     <table class="roll"><tbody>
       {% for s in treasures.chest %}
       <tr><td class="d">{{ s.sum }}</td><td><b>{{ s.name }}</b><br>
@@ -44,43 +44,43 @@
     </tbody></table>
   {% endcall %}
 
-  {% call z.page(6, "Pułapki — 2k6") %}
+  {% call z.page(6, _("Pułapki — 2k6")) %}
     <table class="roll"><tbody>
       {% for p in events.traps %}
       <tr><td class="d">{{ p.sum }}</td><td><b>{{ p.name }}</b> <span style="color:var(--ink-soft)">({{ p.test }})</span><br>
           <span style="color:var(--ink-soft)">{{ p.penalty }}</span></td></tr>
       {% endfor %}
     </tbody></table>
-    <p style="margin-top:1mm;font-size:5.6pt">W Szybkim Lochu bez atrybutów: rzuć k6, <b>4+</b> unikasz.</p>
+    <p style="margin-top:1mm;font-size:5.6pt">{% trans %}W Szybkim Lochu bez atrybutów: rzuć k6, <b>4+</b> unikasz.{% endtrans %}</p>
   {% endcall %}
 
-  {% call z.page(7, "Złoto · klejnot · mikstura") %}
-    <h3>Sakwa złota — k6</h3>
+  {% call z.page(7, _("Złoto · klejnot · mikstura")) %}
+    <h3>{{ _("Sakwa złota — k6") }}</h3>
     <table class="roll"><tbody>
       {% for s in treasures.gold %}<tr><td class="d">{{ s.d }}</td><td>{{ s.value }}</td></tr>{% endfor %}
     </tbody></table>
-    <h3>Klejnot — k6</h3>
+    <h3>{{ _("Klejnot — k6") }}</h3>
     <table class="roll"><tbody>
       {% for s in treasures.gem %}<tr><td class="d">{{ s.d }}</td><td>{{ s.name }} — {{ s.value }}</td></tr>{% endfor %}
     </tbody></table>
-    <h3>Mikstura — k6</h3>
+    <h3>{{ _("Mikstura — k6") }}</h3>
     <table class="roll"><tbody>
       {% for s in treasures.potion %}<tr><td class="d">{{ s.d }}</td><td>{{ s.effect }}</td></tr>{% endfor %}
     </tbody></table>
   {% endcall %}
 
-  {% call z.page(8, "Ognisko · ołtarz · kupiec") %}
-    <h3>Ognisko — k6</h3>
+  {% call z.page(8, _("Ognisko · ołtarz · kupiec")) %}
+    <h3>{{ _("Ognisko — k6") }}</h3>
     <table class="roll"><tbody>
       {% for o in events.campfire %}
       {% if o.d is defined %}<tr><td class="d">{{ o.d }}</td><td>{{ o.text }}</td></tr>{% endif %}
       {% endfor %}
     </tbody></table>
-    <h3>Ołtarz — k6</h3>
+    <h3>{{ _("Ołtarz — k6") }}</h3>
     <table class="roll"><tbody>
       {% for o in treasures.altar %}<tr><td class="d">{{ o.d }}</td><td>{{ o.effect }}</td></tr>{% endfor %}
     </tbody></table>
-    <h3>Kupiec — k6</h3>
+    <h3>{{ _("Kupiec — k6") }}</h3>
     <table class="roll"><tbody>
       {% for k in treasures.merchant %}<tr><td class="d">{{ k.d }}</td><td>{{ k.name }} — {{ k.price }}</td></tr>{% endfor %}
     </tbody></table>
@@ -88,5 +88,5 @@
 
 {% endcall %}
 
-{{ z.instructions("Tabele losowe") }}
+{{ z.instructions(_("Tabele losowe")) }}
 {% endblock %}

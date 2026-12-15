@@ -8,7 +8,8 @@
     <div class="fold" style="left: 148.5mm"></div>
     <div class="fold" style="left: 222.75mm"></div>
     <div class="fold-horizontal"></div>
-    <div class="notch"></div>
+    {# the label is printed, so it is set here, where it can be translated, and zine.css only shows it #}
+    <div class="notch" style='--cut-label: "{{ _("✂ tu naciąć") }}"'></div>
   </div>
 </div>
 {% endmacro %}
@@ -28,7 +29,7 @@
     <h1>{{ title }}</h1>
     <div class="subtitle">{{ subtitle }}</div>
     <div style="font-size:5.8pt;color:var(--ink-faint);margin-top:2mm">
-      Lochy i Kości · książeczka kieszonkowa
+      {{ _("Lochy i Kości · książeczka kieszonkowa") }}
     </div>
   </div>
 </div>
@@ -48,10 +49,10 @@
 
 {% macro instructions(title) %}
 <div class="instructions">
-  <h1>{{ title }} — jak złożyć</h1>
+  <h1>{% trans %}{{ title }} — jak złożyć{% endtrans %}</h1>
   <p style="margin:0;font-size:9pt;max-width:190mm">
-    Wydrukuj poprzednią stronę <b>na jednej kartce A4 poziomo</b> (bez skalowania, 100%).
-    Górny rząd jest celowo do góry nogami — po złożeniu stanie na nogi.
+    {% trans %}Wydrukuj poprzednią stronę <b>na jednej kartce A4 poziomo</b> (bez skalowania, 100%).
+    Górny rząd jest celowo do góry nogami — po złożeniu stanie na nogi.{% endtrans %}
   </p>
 
   <div class="steps">
@@ -63,8 +64,8 @@
         <path d="M28 35h40M60 29l8 6-8 6" fill="none" stroke="#a32222" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <p>Złóż kartkę <b>na pół w poprzek</b> (lewa połowa na prawą). Potem jeszcze raz na pół,
-         i jeszcze raz — wyjdzie osiem pól.</p>
+      <p>{% trans %}Złóż kartkę <b>na pół w poprzek</b> (lewa połowa na prawą). Potem jeszcze raz na pół,
+         i jeszcze raz — wyjdzie osiem pól.{% endtrans %}</p>
     </div>
 
     <div class="step">
@@ -74,8 +75,8 @@
         <path d="M28 12v46M50 12v46M72 12v46" stroke="#191512" stroke-width="1" stroke-dasharray="3 3"/>
         <path d="M6 35h88" stroke="#191512" stroke-width="1" stroke-dasharray="3 3"/>
       </svg>
-      <p><b>Rozłóż wszystko.</b> Powinieneś widzieć osiem prostokątów i zagniecenia
-         dokładnie po liniach kreskowanych na wydruku.</p>
+      <p>{% trans %}<b>Rozłóż wszystko.</b> Powinieneś widzieć osiem prostokątów i zagniecenia
+         dokładnie po liniach kreskowanych na wydruku.{% endtrans %}</p>
     </div>
 
     <div class="step">
@@ -84,10 +85,10 @@
         <rect x="6" y="12" width="88" height="46" fill="none" stroke="#191512" stroke-width="1.6"/>
         <path d="M50 12v46" stroke="#191512" stroke-width="1.4" stroke-dasharray="4 3"/>
         <path d="M28 35h44" stroke="#a32222" stroke-width="3" stroke-linecap="round"/>
-        <text x="50" y="28" font-size="8" text-anchor="middle" fill="#a32222">natnij</text>
+        <text x="50" y="28" font-size="8" text-anchor="middle" fill="#a32222">{{ _("natnij") }}</text>
       </svg>
-      <p>Złóż <b>na pół w poprzek</b> i natnij nożyczkami wzdłuż grubej linii ze znakiem
-         ✂ — od zgięcia do środka kartki.</p>
+      <p>{% trans %}Złóż <b>na pół w poprzek</b> i natnij nożyczkami wzdłuż grubej linii ze znakiem
+         ✂ — od zgięcia do środka kartki.{% endtrans %}</p>
     </div>
 
     <div class="step">
@@ -99,14 +100,14 @@
         <path d="M30 66c8-6 24-6 34 0" fill="none" stroke="#2f7d4f" stroke-width="2.2"
               stroke-linecap="round"/>
       </svg>
-      <p>Złóż wzdłuż długiej osi i <b>zepchnij końce do środka</b> — nacięcie otworzy się
-         w romb. Spłaszcz w książeczkę. Gotowe: 8 stron A7.</p>
+      <p>{% trans %}Złóż wzdłuż długiej osi i <b>zepchnij końce do środka</b> — nacięcie otworzy się
+         w romb. Spłaszcz w książeczkę. Gotowe: 8 stron A7.{% endtrans %}</p>
     </div>
   </div>
 
   <p style="margin:0;font-size:8pt;color:#5a504a">
-    Wskazówka: na papierze 80 g składa się najłatwiej. Na grubszym książeczka trzyma formę,
-    ale trzeba mocniej zagnieść zgięcia paznokciem albo linijką.
+    {% trans %}Wskazówka: na papierze 80 g składa się najłatwiej. Na grubszym książeczka trzyma formę,
+    ale trzeba mocniej zagnieść zgięcia paznokciem albo linijką.{% endtrans %}
   </p>
 </div>
 {% endmacro %}
