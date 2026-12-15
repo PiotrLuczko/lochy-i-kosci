@@ -141,7 +141,7 @@ Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
 make test
 ```
 
-**89 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk,
+**90 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk,
 kompletność tłumaczenia i zgodność tabel z zasadami wydrukowanymi na arkuszach. Ta ostatnia grupa łapie rozjazd,
 którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
 zasady obok niej.

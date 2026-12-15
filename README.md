@@ -142,7 +142,7 @@ Two checks, neither renders anything — seconds, not minutes:
 make test
 ```
 
-**89 tests** (unittest): the structure of the data in `data/*.json`, the maps, the combat balance,
+**90 tests** (unittest): the structure of the data in `data/*.json`, the maps, the combat balance,
 the completeness of the translation, and the agreement between the tables and the rules
 printed on the sheets. That last group catches a gap you cannot see in any single file —
 a table that says something other than the rules next to it.

@@ -655,6 +655,21 @@ class TestRulesMatchData(unittest.TestCase):
             self.assertIn(phrase, self.templates[template],
                           f"{template} does not print the limit of {count} slots")
 
+    def test_boss_regeneration_matches_the_rules(self):
+        """The simulator must give the boss back as much life as the rules print.
+
+        Every sheet said the boss "regains only 2 life", while the simulator gave back 3:
+        the measured win rates belonged to a harder game than the one on paper.
+        """
+        printed = {"monsters.json": self.d["monsters"]["bosses"]["return_to_boss"]}
+        printed |= {name: self.templates[name]
+                    for name in ("rules_crawl.html.j2", "rules_rpg.html.j2", "example_game.html.j2")}
+        for name, text in printed.items():
+            stated = {int(count) for count in re.findall(r"odzyskuje\s+tylko\s+(?:<b>)?(\d+)", text)}
+            self.assertEqual(stated, {simulation.BOSS_REGENERATION},
+                             f"{name}: the boss regains {sorted(stated)} life, "
+                             f"the simulator gives back {simulation.BOSS_REGENERATION}")
+
     def test_bosses_of_one_quest_do_not_repeat_abilities(self):
         """The ability and the loot come from the map's seed, not from its number in the quest.
 

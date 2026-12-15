@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 
 MAX_TURNS = 300           # protection against a game that never ends
-BOSS_REGENERATION = 3    # how much life the boss gets back before you return to it after a death
+BOSS_REGENERATION = 2    # how much life the boss gets back before you return to it after a death
 HEAL_THRESHOLD = 0.45     # below this share of life the bot looks for a campfire
 
 AVERAGE_LOOT = {"gold": 3.5, "treasure": 6.0, "gem": 9.8, "merchant": 0.0}
