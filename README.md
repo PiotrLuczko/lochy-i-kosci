@@ -1,199 +1,221 @@
-# Lochy i Kości
+# Dungeons & Dice
 
-Gra pen-and-paper do wydrukowania. Wchodzisz do lochu, walczysz z potworami, zbierasz
-skarby i pokonujesz bossa — potrzebujesz tylko wydruku, ołówka i kostki k6.
-Bez Mistrza Gry: mapa mówi, co jest w komnacie, tabele mówią, co się dzieje.
+Polska wersja: [README.pl.md](README.pl.md)
 
-**60 gotowych map**, trzy poziomy zasad, wersja kieszonkowa i wariant zupełnie bez kostek.
+A pen-and-paper game to print out. You go into a dungeon, fight monsters, collect
+treasure and beat the boss — all you need is a printout, a pencil and a d6.
+No Game Master: the map says what is in a room, the tables say what happens.
 
-Wszystko powstaje z danych JSON i szablonów jinja2, renderowanych przez Chrome headless.
-Generator lochów jest deterministyczny — to samo ziarno zawsze daje tę samą planszę.
+**60 ready-made maps**, three levels of rules, a pocket edition and a variant with no dice at all.
+
+Everything is made from JSON data and jinja2 templates, rendered by headless Chrome.
+The dungeon generator is deterministic — the same seed always gives the same board.
+
+The game was written in Polish as *Lochy i Kości*. The English edition is built from the
+same data and templates, translated through the catalog in `i18n/en.json`.
 
 ---
 
-# Dla grających
+# For players
 
-## Od czego zacząć
+## Where to start
 
-Wybierz system i wydrukuj jego komplet:
+Choose a system and print its kit:
 
-| Folder | Dla kogo | Sesja | Stron |
+| Folder | For whom | Session | Pages |
 |---|---|---|---|
-| `out/dzieci/a4/` | dzieci, pierwsza gra tego typu | 10-15 min | 17 |
-| `out/crawl/a4/` | szybka gra na wieczór | 20-40 min | 42 |
-| `out/rpg/a4/` | pełne RPG z rozwojem postaci | 1-2 h | 45 |
+| `out/en/kids/a4/` | children, a first game of this kind | 10-15 min | 17 |
+| `out/en/crawl/a4/` | a quick game for an evening | 20-40 min | 42 |
+| `out/en/rpg/a4/` | a full RPG with a character who grows | 1-2 h | 45 |
 
-W każdym folderze `KOMPLET-*.pdf` zawiera wszystko w jednym pliku; pierwsza strona to
-**spis treści z listą kontrolną wydruku** — ile czego wydrukować i w ilu kopiach.
+In each folder `KIT-*.pdf` holds everything in one file; its first page is the
+**contents with a print checklist** — what to print and how many copies.
 
-Nie musisz drukować wszystkiego naraz. Na pierwszy wieczór wystarczy: zasady, tabele,
-karta postaci i sześć map pierwszej wyprawy.
+You do not have to print everything at once. For the first evening you need the rules,
+the tables, a character sheet and the six maps of the first quest.
 
-## Wersje kieszonkowe
+## Pocket editions
 
-`out/*/kieszonkowe/zine-GRA-loch-w-kieszeni.pdf` — **cała gra w jednej książeczce**:
-uproszczone zasady na jeden k6 i **pięć mini-lochów** narysowanych wprost na stronach.
-Nie potrzebujesz do niej żadnych innych arkuszy — tylko kostka i ołówek.
+`out/en/*/pocket/zine-GAME-pocket-dungeon.pdf` — **the whole game in one booklet**:
+simplified rules for a single d6 and **five mini dungeons** drawn right on the pages.
+You need no other sheets for it — just a die and a pencil.
 
-Pozostałe pliki w `kieszonkowe/` to podręczne ściągi: pełne zasady i tabele w tym samym
-formacie, do noszenia obok dużych map.
+The other files in `pocket/` are cheat sheets: the full rules and tables in the same
+format, to keep next to the big maps.
 
-Jedna kartka A4 składa się w **8-stronicową książeczkę A7** wielkości dłoni.
-Trzy zgięcia i jedno nacięcie; instrukcja ze schematem jest na drugiej stronie pliku.
+One A4 sheet folds into an **8-page A7 booklet** the size of your palm.
+Three folds and one cut; the instructions with a diagram are on the second page of the file.
 
-`out/*/kieszonkowe-bez-kostek/` — to samo, plus **600 gotowych rzutów w tabeli** oraz
-dwa sposoby losowania bez kości: sześciokątnym ołówkiem i monetą. Na wyjazd, gdzie
-kostki zostają w domu.
+`out/en/*/pocket-no-dice/` — the same, plus **600 ready-made rolls in a table** and
+two ways to roll without dice: a hexagonal pencil and a coin. For a trip where the
+dice stay at home.
 
-## Jak się gra
+## How to play
 
-1. Rzuć **k6** — tyle komnat możesz przejść.
-2. Idź w górę, w dół, w lewo lub w prawo — ale **nigdy przez grubą czarną kreskę**, to ściana.
-3. Zaczynasz na zielonym polu **START** — tam, gdzie w zewnętrznym murze jest wyłom.
-4. Wejście do komnaty z ikoną kończy ruch. Ikona mówi, na którą tabelę rzucić.
-5. Rozpatrzoną komnatę zamaluj w rogu ołówkiem.
-6. Znajdź **klucz**, otwórz **zamknięte drzwi** i pokonaj **bossa** w najdalszej komnacie.
+1. Roll a **d6** — you may move through that many rooms.
+2. Go up, down, left or right — but **never through a thick black line**, that is a wall.
+3. You start on the green **START** square — where there is a breach in the outer wall.
+4. Stepping into a room with an icon ends your move. The icon tells you which table to roll on.
+5. Fill in the corner of a resolved room in pencil.
+6. Find the **key**, open the **locked door** and beat the **boss** in the farthest room.
 
-Sześć map tworzy jedną **wyprawę** o rosnącej trudności, zakończoną walką z Władcą Wyprawy.
-Postać przechodzi między mapami razem ze złotem i ekwipunkiem.
+Six maps make one **quest** of rising difficulty, ending with a fight against the Quest Lord.
+Your character goes from map to map with their gold and equipment.
 
-## Rady
+## Tips
 
-- Graj **ołówkiem** albo używaj żetonów z arkusza znaczników — jeden wydruk mapy
-  wystarczy wtedy na dziesiątki partii.
-- Włóż mapy w koszulki i pisz flamastrem suchościeralnym, jeśli masz.
-- Nie masz kostek? Arkusz znaczników ma **papierową k6 z klapkami** — składa się bez kleju.
-- Skończyły się mapy? Arkusze **„Rysuj własny loch"** dają nieskończenie wiele nowych.
+- Play in **pencil** or use the counters from the token sheet — then one printed map
+  lasts for dozens of games.
+- Slip the maps into sleeves and write with a dry-erase marker, if you have one.
+- No dice? The token sheet has a **paper d6 with flaps** — it folds together without glue.
+- Run out of maps? The **“Draw your own dungeon”** sheets give you as many new ones as you like.
 
 ---
 
-# Dla budujących
+# For builders
 
-## Wymagania
+## Requirements
 
-- **Python 3** z pakietem `jinja2`
-- **google-chrome** — render HTML → PDF (tryb headless)
-- **poppler-utils** — `pdfinfo` (kontrola rozmiaru stron), `pdftoppm` (podglądy PNG)
-- **pdfunite** — sklejanie kompletów
+- **Python 3** with `jinja2`
+- **google-chrome** — renders HTML → PDF (headless)
+- **poppler-utils** — `pdfinfo` (checks the page size), `pdftoppm` (PNG previews)
+- **pdfunite** — merges the kits
 
-Nie ma kroku instalacji ani virtualenva — wszystko uruchamia się `make`iem z katalogu
-projektu.
+There is no install step and no virtualenv — everything runs with `make` from the
+project directory.
 
-## Generowanie PDF-ów
+## Building the PDFs
 
 ```bash
 make all
 ```
 
-Buduje **wszystko** do `out/`. Przed renderem sam odpala walidację (`make check`), więc
-nie zbudujesz kompletu z zepsutą mapą. Trwa kilka minut — Chrome renderuje 37 dokumentów.
-
-Wynik:
-
-| Ścieżka | Co to jest |
-| --- | --- |
-| `out/<system>/a4/*.pdf` | pojedyncze arkusze A4, numerowane w kolejności wydruku |
-| `out/<system>/a4/KOMPLET-<system>.pdf` | wszystkie arkusze A4 sklejone w jeden plik |
-| `out/<system>/kieszonkowe/*.pdf` | zine 8×A7 na kartce A4 poziomo |
-| `out/<system>/kieszonkowe-bez-kostek/*.pdf` | jw. plus tabela 600 rzutów |
-
-Systemy (foldery w `out/`): `dzieci` (Wyprawy Malucha), `crawl` (Szybki Loch), `rpg` (Pełna Wyprawa).
-
-Węższe przebiegi, gdy nie potrzebujesz wszystkiego:
+Builds **everything** into `out/`, in English and in Polish. It runs the validation
+(`make check`) first, so you cannot build a kit with a broken map. It takes a few minutes —
+Chrome renders 37 documents for each language.
 
 ```bash
-make kids        # tylko jeden system
-make crawl
-make rpg
-make low         # wszystko w wersji oszczędnej tuszem (--ink low)
+LANGUAGES=en make all     # only the English edition; works for make check-content and make preview too
 ```
 
-Numeracja w nazwach plików (`01-zasady`, `02-karta-postaci`) steruje kolejnością
-sklejania kompletu przez `pdfunite` — zmiana nazwy zmienia kolejność w `KOMPLET-*.pdf`.
+Output:
 
-## Walidacja
+| Path | What it is |
+| --- | --- |
+| `out/en/<system>/a4/*.pdf` | single A4 sheets, numbered in print order |
+| `out/en/<system>/a4/KIT-<system>.pdf` | all the A4 sheets merged into one file |
+| `out/en/<system>/pocket/*.pdf` | an 8×A7 zine on a landscape A4 sheet |
+| `out/en/<system>/pocket-no-dice/*.pdf` | the same, plus a table of 600 rolls |
+
+Systems (folders in `out/en/`): `kids` (Little Heroes), `crawl` (Quick Dungeon), `rpg` (Full Quest).
+The Polish edition in `out/pl/` keeps its Polish folder and file names:
+`out/pl/dzieci/kieszonkowe/…`, `01-zasady.pdf`, `KOMPLET-<system>.pdf`.
+
+Narrower runs, when you do not need everything:
+
+```bash
+make kids        # just one system
+make crawl
+make rpg
+make low         # everything in the low-ink edition (--ink low)
+```
+
+The numbers in the file names (`01-rules`, `02-character-sheet`) set the order in which
+`pdfunite` merges the kit — renaming a file changes its place in `KIT-*.pdf`.
+
+## Validation
 
 ```bash
 make check
 ```
 
-Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
+Two checks, neither renders anything — seconds, not minutes:
 
-- **75 map** — 60 dużych plansz A4 i 15 mini-lochów z książeczek: czy każda jest
-  przechodzalna, da się dojść od startu do bossa, klucz leży przed drzwiami, które otwiera,
-  i żadna komnata nie jest odcięta.
-- **tabela liczb losowych** — czy 1200 rzutów k6 ma równomierny rozkład i ciągłą numerację
-  pól. To ona zastępuje kostkę w wersji bez kości, więc przekłamanie psuje całą grę.
+- **75 maps** — the 60 large A4 boards and the 15 mini dungeons from the booklets: whether each
+  can be completed, you can get from the start to the boss, the key lies before the door it
+  opens, and no room is cut off.
+- **the random number table** — whether its 1200 d6 rolls are evenly spread and its boxes
+  numbered without gaps. It stands in for the die in the no-dice edition, so a skew
+  spoils the whole game.
 
 ```bash
 make test
 ```
 
-**89 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
-i zgodność tabel z zasadami wydrukowanymi na arkuszach. Ta ostatnia grupa łapie rozjazd,
-którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
-zasady obok niej.
+**89 tests** (unittest): the structure of the data in `data/*.json`, the maps, the combat balance,
+the completeness of the translation, and the agreement between the tables and the rules
+printed on the sheets. That last group catches a gap you cannot see in any single file —
+a table that says something other than the rules next to it.
 
-**Uruchamiaj po każdej zmianie w `data/`.** Progi balansu i limity zdolności potworów
-są opisane w [`CLAUDE.md`](CLAUDE.md).
+**Run it after every change to `data/`.** The balance thresholds and the limits on monster
+abilities are described in [`CLAUDE.md`](CLAUDE.md).
 
 ```bash
 make check-layout
 ```
 
-Wykrywa arkusze, na których **treść jest ucinana**. Strony mają stałą wysokość
-i `overflow: hidden`, więc nadmiar znika bez śladu — tak przepadły kiedyś tabele złota
-i klejnotów. Diagnostyka renderuje arkusze na stronie 210×600 mm i mierzy, dokąd sięga
-tusz; wszystko powyżej 297 mm (210 mm dla książeczek) jest zgłaszane.
+Finds sheets whose **content gets cut off**. Pages have a fixed height and
+`overflow: hidden`, so anything extra disappears without a trace — that is how the gold
+and gem tables were once lost. The diagnostic run renders the sheets on a 210×600 mm page
+and measures how far the ink reaches; anything past 297 mm (210 mm for the booklets) is
+reported.
 
-**Uruchamiaj po każdej zmianie w `templates/`.** PDF-y z tego przebiegu są tymczasowe
-i mają zły rozmiar strony — potem przebuduj zwykłym `make all`.
+**Run it after every change to `templates/`.** The PDFs from this run are temporary and
+have the wrong page size — rebuild with a plain `make all` afterwards.
 
 ```bash
 make check-content
 ```
 
-Sprawdza dwie rzeczy: czy **treść z `data/*.json` faktycznie doszła do PDF-u** i czy pliki
-mają ustalone metadane (build jest powtarzalny co do bajtu — dwa przebiegi na tych samych
-danych dają identyczne pliki, więc `git status` po `make all` zostaje czysty). Pomiar
-tuszu nie widzi tekstu połkniętego wewnątrz `overflow: hidden` — panel książeczki potrafi
-uciąć trzy ostatnie wiersze tabeli i nie wyjść poza stronę. Ta kontrola bierze ostatnie
-pozycje tabel i szuka ich w gotowych plikach. Uruchamiaj po `make all`.
+Checks that **the content of `data/*.json` really reached the PDFs** and that the files
+have fixed metadata (the build is reproducible down to the byte: two runs on the same
+data give identical files, so `git status` stays clean after `make all`). Measuring the
+ink cannot see text swallowed inside `overflow: hidden` — a booklet panel can cut off the
+last three rows of a table without spilling off the page. This check takes the last entries
+of the tables and looks for them in the finished files. In the English edition it also
+reports any Polish word left in a PDF. Run it after `make all`.
 
-## Balans
+## Balance
 
 ```bash
-make simulate                                   # 60 powtórzeń
-python3 build/simulation.py --repeats 200        # ~48 000 partii, dokładniej
+make simulate                                   # 60 repeats
+python3 build/simulation.py --repeats 200        # ~48,000 games, more precise
 ```
 
-Bot rozgrywa partie i wypisuje raport: odsetek zwycięstw per system, per mapa i per klasa
-postaci. Uruchom po każdej zmianie statystyk potworów, klas albo bossów — progi, w które
-trzeba trafić, są w `tests/test_game.py::TestBalance`.
+A bot plays the games and prints a report: the share of wins per system, per map and per
+character class. Run it after every change to the stats of monsters, classes or bosses —
+the thresholds to hit are in `tests/test_game.py::TestBalance`.
 
-## Podgląd bez drukowania
+## Looking without printing
 
 ```bash
 make preview
 ```
 
-Zapisuje rendery PNG do `out/_preview/`: pierwsza strona każdego PDF-u plus kilka map
-z różnych wypraw. Szybsze niż otwieranie czterdziestu plików.
+Writes PNG renders to `out/<language>/_preview/`: the first page of every PDF plus a few
+maps from different quests. Quicker than opening forty files.
 
 ```bash
-make clean       # kasuje out/ i pośredni HTML
+make clean       # deletes out/ and the intermediate HTML
 ```
 
-## Zmiany w treści
+## Changing the content
 
-Treść gry mieszka w `data/*.json`, a szablony w `templates/` tylko układają ją na stronie. Nowy potwór, czar czy
-skarb to edycja JSON-a i `make all`.
+The game content lives in `data/*.json`; the templates in `templates/` only lay it out on
+the page. A new monster, spell or treasure is an edit of the JSON and `make all`.
 
-Ikony rysuj w `assets/svg/icons.svg` jako `<symbol id="icon-nazwa">`, bez emoji i fontów ikonowych, żeby wydruk
-wyglądał tak samo na każdej maszynie.
+The Polish text is the source. Every new piece of Polish text — in the data, a template or
+a script — needs an English entry in `i18n/en.json`, or `make test` fails.
+`python3 build/i18n_sources.py missing en` lists what is missing; how to mark text for
+translation is described in [`CLAUDE.md`](CLAUDE.md).
 
-Nie zmieniaj `base_seed` w `data/campaigns.json` bez potrzeby: unieważnia to wszystkie już wydrukowane mapy.
+Draw icons in `assets/svg/icons.svg` as `<symbol id="icon-name">`, with no emoji or icon
+fonts, so the print looks the same on every machine.
 
-Reguły projektowe, progi balansu i pułapki druku przez Chrome: [`CLAUDE.md`](CLAUDE.md).
-Historia decyzji i porzuconych kierunków: [`SESJA.md`](SESJA.md) — to dziennik pisany
-w czasie przeszłym, nie opis obecnego stanu.
+Do not change `base_seed` in `data/campaigns.json` without need: it invalidates every
+map that has already been printed.
+
+Design rules, balance thresholds and the pitfalls of printing through Chrome:
+[`CLAUDE.md`](CLAUDE.md). The history of decisions and abandoned directions:
+[`SESJA.md`](SESJA.md) — a journal written in the past tense, in Polish, not a description
+of the current state.

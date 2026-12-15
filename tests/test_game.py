@@ -906,7 +906,7 @@ class TestRulesMatchData(unittest.TestCase):
         map_count = sum(len(build_set(s, self.d["campaigns"]))
                         + len(build_pocket_set(s, self.d["campaigns"]))
                         for s in SYSTEMS)
-        for document in ("CLAUDE.md", "README.md"):
+        for document in ("CLAUDE.md", "README.md", "README.pl.md"):
             text = (ROOT / document).read_text(encoding="utf-8")
             for regex, expected, kind in ((r"(\d+)\s+test", test_count, "tests"),
                                           (r"(\d+)\s+map", map_count, "maps")):
