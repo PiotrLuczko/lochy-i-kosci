@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 
 from i18n import MissingTranslationError, Translator, load_translator, normalize  # noqa: E402
+from build import OUT, build_environment, load_data, output_path  # noqa: E402
 
 
 class TestTranslator(unittest.TestCase):
@@ -41,6 +42,21 @@ class TestTranslator(unittest.TestCase):
         for _ in range(500):
             text = "".join(rng.choice(" \n\tabąż%<>") for _ in range(rng.randint(0, 24)))
             self.assertEqual(normalize(normalize(text)), normalize(text))
+
+
+class TestLanguageInBuild(unittest.TestCase):
+    def test_output_path_uses_polish_names_for_polish(self):
+        self.assertEqual(output_path("pl", "kids", "pocket", "01-rules"),
+                         OUT / "pl" / "dzieci" / "kieszonkowe" / "01-zasady.pdf")
+
+    def test_output_path_uses_identifiers_for_english(self):
+        self.assertEqual(output_path("en", "kids", "pocket", "01-rules"),
+                         OUT / "en" / "kids" / "pocket" / "01-rules.pdf")
+
+    def test_html_lang_follows_language(self):
+        environment = build_environment("full", load_data(), Translator("en", {}))
+        html = environment.from_string('{% extends "base.html.j2" %}').render(title="x")
+        self.assertIn('<html lang="en"', html)
 
 
 if __name__ == "__main__":

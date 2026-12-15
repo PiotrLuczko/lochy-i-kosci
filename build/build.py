@@ -21,7 +21,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -30,7 +30,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dungeon import build_pocket_set, build_set  # noqa: E402
 import random_table  # noqa: E402
 import example_game  # noqa: E402
-from output_names import POLISH, kit_file_name, localized_name, localized_stem  # noqa: E402
+from i18n import LANGUAGES, SOURCE_LANGUAGE, Translator, load_translator  # noqa: E402
+from output_names import kit_file_name, localized_name, localized_stem  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
@@ -80,15 +81,21 @@ class Document:
     pages: int            # expected number of pages, checked after rendering
     context: dict = field(default_factory=dict)
     landscape: bool = False
+    language: str = SOURCE_LANGUAGE
 
     @property
     def pdf_path(self) -> Path:
-        return (OUT / localized_name(self.system, POLISH) / localized_name(self.format, POLISH)
-                / f"{localized_stem(self.stem, POLISH)}.pdf")
+        return output_path(self.language, self.system, self.format, self.stem)
 
     @property
     def html_path(self) -> Path:
-        return HTML_DIR / f"{self.system}-{self.format}-{self.stem}.html"
+        return HTML_DIR / f"{self.language}-{self.system}-{self.format}-{self.stem}.html"
+
+
+def output_path(language: str, system: str, format: str, stem: str) -> Path:
+    """Where a sheet is published: out/<language>/ with the folder and file names of that language."""
+    return (OUT / language / localized_name(system, language) / localized_name(format, language)
+            / f"{localized_stem(stem, language)}.pdf")
 
 
 def load_data() -> dict:
@@ -203,14 +210,23 @@ def manifest(data: dict) -> list[Document]:
 # ---------------------------------------------------------------- render
 
 
-def build_environment(ink: str, data: dict, diagnostics: bool = False) -> Environment:
+def refuse_plural(singular: str, plural: str, n: int) -> str:
+    raise NotImplementedError("Polish has three plural forms: write one _() per form")
+
+
+def build_environment(ink: str, data: dict, translator: Translator, diagnostics: bool = False) -> Environment:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES),
         undefined=StrictUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    env.add_extension("jinja2.ext.i18n")
+    # the catalog key is the trimmed text, so a line break in a template does not change it
+    env.policies["ext.i18n.trimmed"] = True
+    env.install_gettext_callables(translator.translate, refuse_plural, newstyle=True)
     env.globals.update(
+        language=translator.language,
         css_print=(ASSETS / "css" / "print.css").read_text(encoding="utf-8")
         + (DIAGNOSTIC_CSS if diagnostics else ""),
         css_map=(ASSETS / "css" / "map.css").read_text(encoding="utf-8"),
@@ -332,21 +348,33 @@ def content_extent_mm(pdf: Path, dpi: int = 30) -> list[float]:
         return results
 
 
-def merge_kits(documents: list[Document], systems: list[str]) -> None:
-    for system in systems:
-        parts = [d for d in documents if d.system == system and d.format == "a4"]
-        parts.sort(key=lambda d: d.stem)
-        pdf_files = [str(d.pdf_path) for d in parts if d.pdf_path.exists()]
-        if not pdf_files:
-            continue
-        target = OUT / localized_name(system, POLISH) / "a4" / kit_file_name(system, POLISH)
-        subprocess.run(["pdfunite", *pdf_files, str(target)], check=True)
-        fix_metadata(target)
-        info = subprocess.run(
-            ["pdfinfo", str(target)], capture_output=True, text=True
-        ).stdout
-        pages = next((line.split(":")[1].strip() for line in info.splitlines() if line.startswith("Pages")), "?")
-        print(f"  {target.name}: {pages} pages")
+def merge_kits(documents: list[Document], languages: list[str], systems: list[str]) -> None:
+    for language in languages:
+        for system in systems:
+            merge_kit(documents, language, system)
+
+
+def merge_kit(documents: list[Document], language: str, system: str) -> None:
+    parts = [d for d in documents if d.language == language and d.system == system and d.format == "a4"]
+    parts.sort(key=lambda d: d.stem)
+    pdf_files = [str(d.pdf_path) for d in parts if d.pdf_path.exists()]
+    if not pdf_files:
+        return
+    target = parts[0].pdf_path.parent / kit_file_name(system, language)
+    subprocess.run(["pdfunite", *pdf_files, str(target)], check=True)
+    fix_metadata(target)
+    info = subprocess.run(
+        ["pdfinfo", str(target)], capture_output=True, text=True
+    ).stdout
+    pages = next((line.split(":")[1].strip() for line in info.splitlines() if line.startswith("Pages")), "?")
+    print(f"  {target.name}: {pages} pages")
+
+
+def render_html(env: Environment, documents: list[Document]) -> None:
+    for document in documents:
+        template = env.get_template(document.template)
+        html = template.render(title=document.title, **document.context)
+        document.html_path.write_text(html, encoding="utf-8")
 
 
 # ---------------------------------------------------------------- main
@@ -362,6 +390,8 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=4, help="how many Chrome instances run in parallel")
     ap.add_argument("--check-layout", action="store_true",
                     help="turn off page clipping and report the pages whose content does not fit")
+    ap.add_argument("--language", nargs="+", choices=LANGUAGES, default=[SOURCE_LANGUAGE],
+                    help="which languages to build the kit in")
     args = ap.parse_args()
 
     if not CHROME:
@@ -375,16 +405,15 @@ def main() -> int:
         return 2
 
     data = load_data()
-    env = build_environment(args.ink, data, diagnostics=args.check_layout)
-    documents = [d for d in manifest(data) if d.system in systems]
+    sheets = [d for d in manifest(data) if d.system in systems]
+    documents = [replace(d, language=language) for language in args.language for d in sheets]
 
     HTML_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"Rendering HTML ({len(documents)} documents)…")
-    for document in documents:
-        template = env.get_template(document.template)
-        html = template.render(title=document.title, **document.context)
-        document.html_path.write_text(html, encoding="utf-8")
+    for language in args.language:
+        render_html(build_environment(args.ink, data, load_translator(language), diagnostics=args.check_layout),
+                    [d for d in documents if d.language == language])
 
     print(f"Chrome -> PDF (in parallel ×{args.jobs})…")
     problems: list[str] = []
@@ -399,10 +428,10 @@ def main() -> int:
             for future in jobs:
                 document, ok, err = future.result()
                 if not ok:
-                    problems.append(f"{document.system}/{document.stem}: {err}")
-                    print(f"  ✗ {document.system}/{document.format}/{document.stem}")
+                    problems.append(f"{document.language}/{document.system}/{document.stem}: {err}")
+                    print(f"  ✗ {document.language}/{document.system}/{document.format}/{document.stem}")
                 else:
-                    print(f"  ✓ {document.system}/{document.format}/{document.stem}")
+                    print(f"  ✓ {document.language}/{document.system}/{document.format}/{document.stem}")
 
     # In diagnostics the sheet is 210×600 mm on purpose, so both the page size and the
     # page count are bound to disagree with the manifest. Running this check then
@@ -426,14 +455,14 @@ def main() -> int:
             if bad:
                 overflowing += 1
                 description = ", ".join(f"p. {n}: {extent:.0f} mm" for n, extent in bad[:4])
-                print(f"  ✗ {document.system}/{document.stem}: content goes past {limit} mm ({description})")
+                print(f"  ✗ {document.language}/{document.system}/{document.stem}: content goes past {limit} mm ({description})")
             else:
-                print(f"  ✓ {document.system}/{document.stem}  (max {max(extents):.0f}/{limit} mm)")
+                print(f"  ✓ {document.language}/{document.system}/{document.stem}  (max {max(extents):.0f}/{limit} mm)")
         print(f"\nSheets that overflow: {overflowing}")
         print("NOTE: the PDFs from this run are diagnostic. Rebuild with a plain 'make all'.")
 
     print("Merging the kits…")
-    merge_kits(documents, systems)
+    merge_kits(documents, args.language, systems)
 
     if not args.keep_html:
         shutil.rmtree(HTML_DIR, ignore_errors=True)

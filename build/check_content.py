@@ -11,11 +11,12 @@ That is exactly how the gold and gem tables once disappeared.
 We check the ends of entries: clipping takes the end away, so if the last row of a table
 is in the PDF, the rest is there too.
 
-    python3 build/check_content.py
+    python3 build/check_content.py --language pl
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
@@ -26,6 +27,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "out"
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n import LANGUAGES, SOURCE_LANGUAGE  # noqa: E402
+from output_names import localized_name  # noqa: E402
 
 
 def load(name: str) -> dict:
@@ -46,8 +51,8 @@ def pdf_text(path: Path) -> str:
     return normalize(result.stdout)
 
 
-def expected_entries() -> dict[str, list[tuple[str, str]]]:
-    """Map: PDF path pattern -> list of (description, fragment that must be found).
+def expected_entries(language: str) -> dict[str, list[tuple[str, str]]]:
+    """Map: PDF path pattern under out/<language>/ -> list of (description, fragment that must be found).
 
     We take the last entries of the tables: clipping eats the end, not the beginning.
     """
@@ -70,32 +75,36 @@ def expected_entries() -> dict[str, list[tuple[str, str]]]:
         ("riddles, row 12", last_entry(events["riddles"])),
         ("dungeon entrance, row 6", last_entry(events["dungeon_entrance"])),
     ]
+    def name(identifier):
+        return localized_name(identifier, language)
+
+    a4, pocket, rpg = name("a4"), name("pocket"), name("rpg")
     return {
-        "*/a4/*tabele-losowe.pdf": tables,
-        "rpg/a4/*klasy-i-czary.pdf": [
+        f"*/{a4}/*{name('random-tables')}.pdf": tables,
+        f"{rpg}/{a4}/*{name('classes-and-spells')}.pdf": [
             ("mage spells, row 6", normalize(spells["mage"][-1]["effect"])),
             ("priest spells, row 6", normalize(spells["priest"][-1]["effect"])),
             ("advancement of the last class", normalize(classes["rpg"][-1]["advancement"])),
             ("last boss ability", normalize(monsters["bosses"]["abilities"][-1])),
         ],
-        "*/a4/*kratkownica.pdf": [
+        f"*/{a4}/*{name('grid')}.pdf": [
             ("room shape, row 12", last_entry(drawing["rooms"])),
             ("contents, row 12", last_entry(drawing["contents"])),
             ("direction, row 6", last_entry(drawing["direction"])),
             ("dungeon level, last point", normalize(drawing["dungeon_level"][-1])),
             ("key and end, last point", normalize(drawing["key_and_end"][-1])),
         ],
-        "rpg/kieszonkowe/zine-zasady.pdf": [
+        f"{rpg}/{pocket}/{name('zine-rules')}.pdf": [
             ("advancement of the last class", normalize(classes["rpg"][-1]["advancement"])),
             ("last XP level", normalize(classes["rpg_levels"][-1]["reward"])),
         ],
-        "rpg/kieszonkowe/zine-czary.pdf": [
+        f"{rpg}/{pocket}/{name('zine-spells')}.pdf": [
             ("mage spells, row 6", normalize(spells["mage"][-1]["name"])),
             ("priest spells, row 6", normalize(spells["priest"][-1]["name"])),
         ],
         # The block letter sits in its own <b>, so pdftotext separates it from the word "BLOK".
         # We take the range of positions instead: it is one run of text and disappears with the block.
-        "*/kieszonkowe*/zine-bez-kostek.pdf": [
+        f"*/{pocket}*/{name('zine-no-dice')}.pdf": [
             ("last block of the random number table (positions 451-600)", "pola 451–600"),
         ],
     }
@@ -121,18 +130,22 @@ def check_reproducibility(pdf: Path) -> str | None:
 
 
 def main() -> int:
-    if not OUT.exists():
-        print("No out/: run `make all` first.", file=sys.stderr)
+    ap = argparse.ArgumentParser(description="Checks that the content of data/ reached the PDFs")
+    ap.add_argument("--language", choices=LANGUAGES, default=SOURCE_LANGUAGE, help="which edition to check")
+    args = ap.parse_args()
+    root = OUT / args.language
+    if not root.exists():
+        print(f"No {root.relative_to(ROOT)}/: run `make all` first.", file=sys.stderr)
         return 2
 
     missing_entries: list[str] = []
-    for pdf in sorted(OUT.glob("*/*/*.pdf")):
+    for pdf in sorted(root.glob("*/*/*.pdf")):
         problem = check_reproducibility(pdf)
         if problem:
             missing_entries.append(f"{pdf.relative_to(OUT)}: {problem}, the build is not reproducible")
     checked = 0
-    for pattern, entries in expected_entries().items():
-        pdfs = sorted(OUT.glob(pattern))
+    for pattern, entries in expected_entries(args.language).items():
+        pdfs = sorted(root.glob(pattern))
         if not pdfs:
             missing_entries.append(f"no PDF matches {pattern}")
             continue
@@ -146,7 +159,7 @@ def main() -> int:
                         f"missing fragment: {fragment[:70]}"
                     )
 
-    print(f"Checked {checked} content fragments in {len(list(OUT.glob('*/*/*.pdf')))} files.")
+    print(f"Checked {checked} content fragments in {len(list(root.glob('*/*/*.pdf')))} files.")
     for entry in missing_entries:
         print("MISSING:", entry, file=sys.stderr)
     print("Content check:", "OK" if not missing_entries else f"{len(missing_entries)} missing")

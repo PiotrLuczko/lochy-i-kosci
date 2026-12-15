@@ -1,9 +1,10 @@
 # Dungeons & Dice (Lochy i Kości): the print kit
 # Needs: python3 + jinja2, google-chrome, poppler-utils (pdfinfo/pdftoppm), pdfunite
 
-PY      := python3
-BUILD   := $(PY) build/build.py
-PREVIEW := out/_preview
+PY        := python3
+# not LANG: that variable would reach Chrome as its locale
+LANGUAGES ?= pl
+BUILD     := $(PY) build/build.py --language $(LANGUAGES)
 
 .PHONY: all kids crawl rpg low check test simulate check-layout check-content preview clean help
 
@@ -20,6 +21,7 @@ help:
 	@echo "make simulate      - balance report: a bot plays hundreds of games"
 	@echo "make preview       - PNG renders to look at before printing"
 	@echo "make clean         - deletes out/ and the intermediate HTML"
+	@echo "LANGUAGES='pl en' make all - picks the languages (pl by default)"
 
 all: check
 	$(BUILD)
@@ -49,29 +51,32 @@ check:
 # Whether the content of data/*.json reached the PDF. Complements check-layout: that one measures
 # how far the ink reaches, so it does not see text swallowed inside `overflow: hidden`.
 check-content:
-	@$(PY) build/check_content.py
+	@for language in $(LANGUAGES); do $(PY) build/check_content.py --language $$language || exit 1; done
 
 # turns off page clipping: content that does not fit makes an extra page
 check-layout:
 	$(BUILD) --check-layout
 	@echo "Rebuild with a plain 'make all': these PDFs are for diagnostics."
 
-# PNG renders: the first page of every PDF + a few maps from different quests
+# PNG renders in out/<language>/_preview: the first page of every PDF + a few maps from different quests.
+# The file name of the maps holds the sheet number, and that changes, so we search by pattern,
+# because a hard-coded "03-mapy.pdf" stopped existing when the sheets were renumbered and the target broke.
 preview:
-	@mkdir -p $(PREVIEW)
-	@for f in $$(find out -name '*.pdf' -not -name 'KOMPLET-*'); do \
-		base=$$(echo $$f | sed 's|out/||; s|/|-|g; s|\.pdf$$||'); \
-		pdftoppm -png -r 100 -f 1 -l 1 "$$f" "$(PREVIEW)/$$base"; \
+	@for language in $(LANGUAGES); do \
+		preview=out/$$language/_preview; \
+		mkdir -p $$preview; \
+		for f in $$(find out/$$language -name '*.pdf' -not -name 'KOMPLET-*' -not -name 'KIT-*'); do \
+			base=$$(echo $$f | sed "s|out/$$language/||; s|/|-|g; s|\.pdf$$||"); \
+			pdftoppm -png -r 100 -f 1 -l 1 "$$f" "$$preview/$$base"; \
+		done; \
+		maps=$$(ls out/$$language/crawl/a4/*-map[sy].pdf 2>/dev/null | head -1); \
+		if [ -n "$$maps" ]; then \
+			pdftoppm -png -r 100 -f 1  -l 1  "$$maps" $$preview/map-quest1; \
+			pdftoppm -png -r 100 -f 6  -l 6  "$$maps" $$preview/map-final-boss; \
+			pdftoppm -png -r 100 -f 13 -l 13 "$$maps" $$preview/map-quest3; \
+		fi; \
+		echo "Previews in $$preview/"; \
 	done
-	@# the file name of the maps holds the sheet number, and that changes, so we search by pattern,
-	@# because a hard-coded "03-mapy.pdf" stopped existing when the sheets were renumbered and the target broke
-	@maps=$$(ls out/crawl/a4/*-mapy.pdf 2>/dev/null | head -1); \
-	if [ -n "$$maps" ]; then \
-		pdftoppm -png -r 100 -f 1  -l 1  "$$maps" $(PREVIEW)/map-quest1; \
-		pdftoppm -png -r 100 -f 6  -l 6  "$$maps" $(PREVIEW)/map-final-boss; \
-		pdftoppm -png -r 100 -f 13 -l 13 "$$maps" $(PREVIEW)/map-quest3; \
-	fi
-	@echo "Previews in $(PREVIEW)/"
 
 clean:
 	rm -rf out build/_html
