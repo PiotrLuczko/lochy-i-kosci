@@ -1,12 +1,12 @@
 {# ---------- wspólne makra używane przez wszystkie arkusze ---------- #}
 
-{% macro icon(name, klasa="", styl="") -%}
-<svg class="icon {{ klasa }}"{% if styl %} style="{{ styl }}"{% endif %}><use href="#ik-{{ name }}"/></svg>
+{% macro icon(name, hero_class="", styl="") -%}
+<svg class="icon {{ hero_class }}"{% if styl %} style="{{ styl }}"{% endif %}><use href="#ik-{{ name }}"/></svg>
 {%- endmacro %}
 
-{% macro head(tytul, podtytul) -%}
+{% macro head(title, podtytul) -%}
 <div class="sheet-head">
-  <h1>{{ tytul }}</h1>
+  <h1>{{ title }}</h1>
   <div class="sub">{{ podtytul }}</div>
 </div>
 {%- endmacro %}
@@ -16,8 +16,8 @@
 {%- endmacro %}
 
 {# tor pól do skreślania; ikona rysowana bladym konturem #}
-{% macro tor(n, ikona_nazwa=none, klasa="", co_ile=0) -%}
-<div class="track {{ klasa }}">
+{% macro tor(n, ikona_nazwa=none, hero_class="", co_ile=0) -%}
+<div class="track {{ hero_class }}">
   {%- for i in range(n) %}
   <div class="cell{% if co_ile and (i + 1) % co_ile == 0 %} milestone{% endif %}">
     {%- if ikona_nazwa %}<svg style="opacity:.28"><use href="#ik-{{ ikona_nazwa }}"/></svg>{% endif -%}
@@ -30,11 +30,11 @@
 {%- for i in range(n) %}<div class="write-line"></div>{% endfor -%}
 {%- endmacro %}
 
-{% macro tabela(naglowek_kosc, naglowek_tresc, wiersze) -%}
+{% macro table(naglowek_kosc, naglowek_tresc, rows) -%}
 <table class="roll">
   <thead><tr><th>{{ naglowek_kosc }}</th><th>{{ naglowek_tresc }}</th></tr></thead>
   <tbody>
-  {%- for w in wiersze %}
+  {%- for w in rows %}
     <tr><td class="d">{{ w[0] }}</td><td>{{ w[1] }}</td></tr>
   {%- endfor %}
   </tbody>

@@ -3,7 +3,7 @@
 
 {% set css_extra %}
 {{ css_zine }}
-{{ css_mapa }}
+{{ css_map }}
 
 /* mini-loch na panelu A7 — 6×8 komnat po 9,2 mm */
 .mini-wrap { position: relative; width: 51.6mm; margin: 0 auto; }
@@ -81,32 +81,32 @@
        zaczynasz ten loch od nowa.</p>
   {% endcall %}
 
-  {% for loch in lochy_mini %}
+  {% for dungeon in pocket_dungeons %}
   {% call z.strona(3 + loop.index0) %}
-    <div class="loch" data-motyw="{{ loch.theme }}">
+    <div class="loch" data-motyw="{{ dungeon.theme }}">
       <div class="mini-nag">
-        <span class="tyt">{{ loch.numer }}. {{ loch.name }}</span>
-        <span class="trud">{{ "★" * loch.trudnosc }}</span>
+        <span class="tyt">{{ dungeon.number }}. {{ dungeon.name }}</span>
+        <span class="trud">{{ "★" * dungeon.difficulty }}</span>
       </div>
 
       <div class="mini-wrap">
         <div class="mini-siatka">
-          {% for y in range(loch.height) %}
-            {% for x in range(loch.width) %}
-              {% set k = loch.k(x, y) %}
-              <div class="komnata k-{{ k.text }}
+          {% for y in range(dungeon.height) %}
+            {% for x in range(dungeon.width) %}
+              {% set k = dungeon.room_at(x, y) %}
+              <div class="komnata k-{{ k.content }}
                    {%- if 'N' not in k.exits %} sc-n{% endif %}
                    {%- if 'E' not in k.exits %} sc-e{% endif %}
-                   {%- if 'S' not in k.exits and (x, y) != loch.start %} sc-s{% endif %}
+                   {%- if 'S' not in k.exits and (x, y) != dungeon.start %} sc-s{% endif %}
                    {%- if 'W' not in k.exits %} sc-w{% endif %}">
-                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.text] }}"/></svg></span>
-                {% if k.text != "entrance" %}<span class="ptak"></span>{% endif %}
-                {% if k.moc and k.text != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
+                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.content] }}"/></svg></span>
+                {% if k.content != "entrance" %}<span class="ptak"></span>{% endif %}
+                {% if k.strength_level and k.content != "boss" %}<span class="moc">{{ "★" * k.strength_level }}</span>{% endif %}
               </div>
             {% endfor %}
           {% endfor %}
         </div>
-        {% set sx = loch.start[0] %}
+        {% set sx = dungeon.start[0] %}
         <div class="mini-dziura"
              style="left: {{ sx * 8.6 + 2.2 }}mm; width: 4.2mm;
                     bottom: -1mm; height: 2mm;"></div>

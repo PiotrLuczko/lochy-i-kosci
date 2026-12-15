@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Budowanie zestawu PDF "Lochy i Kości".
+Builds the "Dungeons & Dice" PDF kit.
 
-    python3 build/build.py                 # wszystko
-    python3 build/build.py crawl rpg       # wybrane systemy
-    python3 build/build.py --ink low       # tryb oszczędny tuszem
-    python3 build/build.py --keep-html     # zostaw pośredni HTML do podglądu w przeglądarce
+    python3 build/build.py                 # everything
+    python3 build/build.py crawl rpg       # chosen systems
+    python3 build/build.py --ink low       # ink-saving mode
+    python3 build/build.py --keep-html     # keep the intermediate HTML to look at in a browser
 
-Renderowanie: jinja2 -> HTML -> Chrome headless --print-to-pdf -> PDF.
-Na koniec pdfunite skleja komplet do wydruku jednym ciągiem.
+Rendering: jinja2 -> HTML -> headless Chrome --print-to-pdf -> PDF.
+At the end pdfunite merges the kit into one file to print in a single run.
 """
 
 from __future__ import annotations
@@ -27,27 +27,27 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import dungeon  # noqa: E402
-import losowe  # noqa: E402
-import przyklad  # noqa: E402
-from output_names import POLISH, kit_file_name, localized_name  # noqa: E402
+from dungeon import build_pocket_set, build_set  # noqa: E402
+import random_table  # noqa: E402
+import example_game  # noqa: E402
+from output_names import POLISH, kit_file_name, localized_name, localized_stem  # noqa: E402
 
-KORZEN = Path(__file__).resolve().parent.parent
-SZABLONY = KORZEN / "templates"
-ASSETS = KORZEN / "assets"
-DANE = KORZEN / "data"
-HTML_TMP = KORZEN / "build" / "_html"
-OUT = KORZEN / "out"
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES = ROOT / "templates"
+ASSETS = ROOT / "assets"
+DATA = ROOT / "data"
+HTML_DIR = ROOT / "build" / "_html"
+OUT = ROOT / "out"
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
 
-SYSTEMY = ("kids", "crawl", "rpg")
+SYSTEMS = ("kids", "crawl", "rpg")
 
-# Strony mają ustaloną wysokość i `overflow: hidden`, więc nadmiar treści znika
-# bez śladu — tak zniknęły kiedyś tabele złota i klejnotów. W trybie diagnostyki
-# zdejmujemy przycinanie: treść, która się nie mieści, rozlewa się na dodatkową
-# stronę PDF, a kontrola liczby stron natychmiast to wyłapuje.
-CSS_DIAGNOSTYKA = """
+# Pages have a fixed height and `overflow: hidden`, so extra content disappears
+# without a trace: that is how the gold and gem tables once vanished. In diagnostic
+# mode we lift the clipping: content that does not fit spills onto an extra
+# PDF page, and the page count check catches it at once.
+DIAGNOSTIC_CSS = """
 @page { size: 210mm 600mm !important; margin: 0 !important; }
 .page  { overflow: visible !important; height: auto !important; min-height: 0 !important; }
 .zine  { overflow: visible !important; height: auto !important; min-height: 0 !important; }
@@ -55,208 +55,208 @@ CSS_DIAGNOSTYKA = """
 .instrukcja { height: auto !important; min-height: 0 !important; }
 """
 
-# wysokość arkusza w trybie diagnostyki i granica, poniżej której treść musi się zmieścić
-DIAG_ARKUSZ_MM = 600
-LIMIT_PIONOWY_MM = {"a4": 297,
+# the sheet height in diagnostic mode, and the line the content has to stay above
+DIAGNOSTIC_SHEET_MM = 600
+VERTICAL_LIMIT_MM = {"a4": 297,
                     "pocket": 210, "pocket-no-dice": 210}
 
-NAZWY_SYSTEMOW = {
+SYSTEM_NAMES = {
     "kids": "Wyprawy Malucha",
     "crawl": "Szybki Loch",
     "rpg": "Pełna Wyprawa",
 }
 
 
-# ---------------------------------------------------------------- dokumenty
+# ---------------------------------------------------------------- documents
 
 
 @dataclass
-class Dokument:
-    plik: str              # nazwa pliku bez rozszerzenia
-    szablon: str
-    tytul: str
+class Document:
+    stem: str              # English file name without extension, e.g. "04-maps"
+    template: str
+    title: str
     system: str
     format: str            # "a4" | "pocket" | "pocket-no-dice"
-    strony: int            # oczekiwana liczba stron — sprawdzana po renderze
-    ctx: dict = field(default_factory=dict)
+    pages: int            # expected number of pages, checked after rendering
+    context: dict = field(default_factory=dict)
     landscape: bool = False
 
     @property
-    def sciezka_pdf(self) -> Path:
+    def pdf_path(self) -> Path:
         return (OUT / localized_name(self.system, POLISH) / localized_name(self.format, POLISH)
-                / f"{self.plik}.pdf")
+                / f"{localized_stem(self.stem, POLISH)}.pdf")
 
     @property
-    def sciezka_html(self) -> Path:
-        return HTML_TMP / f"{self.system}-{self.format}-{self.plik}.html"
+    def html_path(self) -> Path:
+        return HTML_DIR / f"{self.system}-{self.format}-{self.stem}.html"
 
 
-def wczytaj_dane() -> dict:
-    dane = {}
+def load_data() -> dict:
+    data = {}
     for name in ("monsters", "treasures", "events", "classes", "spells",
                   "names", "campaigns", "drawing"):
-        dane[name] = json.loads((DANE / f"{name}.json").read_text(encoding="utf-8"))
-    return dane
+        data[name] = json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
+    return data
 
 
-def manifest(dane: dict) -> list[Dokument]:
-    docs: list[Dokument] = []
-    lochy = {s: dungeon.zbuduj_zestaw(s, dane["campaigns"]) for s in SYSTEMY}
-    mini = {s: dungeon.zbuduj_kieszonkowe(s, dane["campaigns"]) for s in SYSTEMY}
-    # Przykładowa rozgrywka: prawdziwa partia rozegrana botem. Każdy system dostaje
-    # własną — bohater, mapa i statystyki na arkuszu muszą pochodzić z tego systemu,
-    # inaczej komplet RPG pokazuje wojownika i mapę ze Szybkiego Lochu.
-    demo = {s: przyklad.dane_do_szablonu(s, dane) for s in ("crawl", "rpg")}
+def manifest(data: dict) -> list[Document]:
+    documents: list[Document] = []
+    dungeons = {s: build_set(s, data["campaigns"]) for s in SYSTEMS}
+    pocket_dungeons = {s: build_pocket_set(s, data["campaigns"]) for s in SYSTEMS}
+    # Example game: a real game played by a bot. Each system gets its own:
+    # the hero, the map and the stats on the sheet have to come from that system,
+    # otherwise the RPG kit shows the warrior and the map of Quick Dungeon.
+    examples = {s: example_game.template_data(s, data) for s in ("crawl", "rpg")}
 
-    # ---------------- DZIECI ----------------
-    d = lochy["kids"]
-    docs += [
-        Dokument("01-zasady", "zasady_dzieci.html.j2", "Zasady dla małych bohaterów",
+    # ---------------- KIDS ----------------
+    kids_dungeons = dungeons["kids"]
+    documents += [
+        Document("01-rules", "zasady_dzieci.html.j2", "Zasady dla małych bohaterów",
                  "kids", "a4", 1),
-        Dokument("02-karta-postaci", "karta_dzieci.html.j2", "Karta bohatera",
+        Document("02-character-sheet", "karta_dzieci.html.j2", "Karta bohatera",
                  "kids", "a4", 1),
-        Dokument("03-arkusz-wyprawy", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
                  "kids", "a4", 1, {"system": "kids"}),
-        Dokument("04-mapy", "mapy.html.j2", "Mapy — Wyprawy Malucha",
-                 "kids", "a4", len(d), {"lochy": d, "system": "kids"}),
-        Dokument("05-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
+        Document("04-maps", "mapy.html.j2", "Mapy — Wyprawy Malucha",
+                 "kids", "a4", len(kids_dungeons), {"dungeons": kids_dungeons, "system": "kids"}),
+        Document("05-tokens-and-die", "znaczniki.html.j2", "Znaczniki i kostka",
                  "kids", "a4", 2, {"system": "kids"}),
-        Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "kids", "pocket", 2, {"lochy_mini": mini["kids"]}, landscape=True),
-        Dokument("zine-dzieci", "zine_dzieci.html.j2", "Książeczka kieszonkowa",
-                 "kids", "pocket", 2, {"lochy": d}, landscape=True),
-        Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
+        Document("zine-GAME-pocket-dungeon", "zine_gra.html.j2", "Loch w kieszeni",
+                 "kids", "pocket", 2, {"pocket_dungeons": pocket_dungeons["kids"]}, landscape=True),
+        Document("zine-kids", "zine_dzieci.html.j2", "Książeczka kieszonkowa",
+                 "kids", "pocket", 2, {"dungeons": kids_dungeons}, landscape=True),
+        Document("zine-no-dice", "zine_bez_kostek.html.j2", "Bez kostek",
                  "kids", "pocket-no-dice", 2, {"system": "kids"}, landscape=True),
     ]
 
     # ---------------- CRAWL ----------------
-    c = lochy["crawl"]
-    docs += [
-        Dokument("00-spis-tresci", "spis.html.j2", "Spis treści i lista wydruku",
-                 "crawl", "a4", 1, {"system": "crawl", "lochy": c}),
-        Dokument("01-zasady", "zasady_crawl.html.j2", "Zasady — Szybki Loch",
+    crawl_dungeons = dungeons["crawl"]
+    documents += [
+        Document("00-contents", "spis.html.j2", "Spis treści i lista wydruku",
+                 "crawl", "a4", 1, {"system": "crawl", "dungeons": crawl_dungeons}),
+        Document("01-rules", "zasady_crawl.html.j2", "Zasady — Szybki Loch",
                  "crawl", "a4", 1),
-        Dokument("02-karta-postaci", "karta_crawl.html.j2", "Karta postaci",
+        Document("02-character-sheet", "karta_crawl.html.j2", "Karta postaci",
                  "crawl", "a4", 1),
-        Dokument("03-arkusz-wyprawy", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
                  "crawl", "a4", 1, {"system": "crawl"}),
-        Dokument("04-mapy", "mapy.html.j2", "Mapy — 24 lochy",
-                 "crawl", "a4", len(c), {"lochy": c, "system": "crawl"}),
-        Dokument("05-kratkownica", "kratkownica.html.j2", "Rysuj własny loch",
+        Document("04-maps", "mapy.html.j2", "Mapy — 24 lochy",
+                 "crawl", "a4", len(crawl_dungeons), {"dungeons": crawl_dungeons, "system": "crawl"}),
+        Document("05-grid", "kratkownica.html.j2", "Rysuj własny loch",
                  "crawl", "a4", 4, {"system": "crawl"}),
-        Dokument("06-tabele-losowe", "tabele.html.j2", "Tabele losowe",
+        Document("06-random-tables", "tabele.html.j2", "Tabele losowe",
                  "crawl", "a4", 5, {"system": "crawl"}),
-        Dokument("07-arkusz-kampanii", "kampania.html.j2", "Dziennik wyprawy",
-                 "crawl", "a4", 1, {"system": "crawl", "lochy": c}),
-        Dokument("08-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
+        Document("07-campaign-sheet", "kampania.html.j2", "Dziennik wyprawy",
+                 "crawl", "a4", 1, {"system": "crawl", "dungeons": crawl_dungeons}),
+        Document("08-tokens-and-die", "znaczniki.html.j2", "Znaczniki i kostka",
                  "crawl", "a4", 2, {"system": "crawl"}),
-        Dokument("09-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
-                 "crawl", "a4", 2, {"system": "crawl", "przyklad": demo["crawl"]}),
-        Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "crawl", "pocket", 2, {"lochy_mini": mini["crawl"]}, landscape=True),
-        Dokument("zine-zasady", "zine_crawl.html.j2", "Zasady w kieszeni",
+        Document("09-example-game", "przyklad.html.j2", "Przykładowa rozgrywka",
+                 "crawl", "a4", 2, {"system": "crawl", "example_game": examples["crawl"]}),
+        Document("zine-GAME-pocket-dungeon", "zine_gra.html.j2", "Loch w kieszeni",
+                 "crawl", "pocket", 2, {"pocket_dungeons": pocket_dungeons["crawl"]}, landscape=True),
+        Document("zine-rules", "zine_crawl.html.j2", "Zasady w kieszeni",
                  "crawl", "pocket", 2, {}, landscape=True),
-        Dokument("zine-tabele", "zine_tabele.html.j2", "Tabele w kieszeni",
+        Document("zine-tables", "zine_tabele.html.j2", "Tabele w kieszeni",
                  "crawl", "pocket", 2, {"system": "crawl"}, landscape=True),
-        Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
+        Document("zine-no-dice", "zine_bez_kostek.html.j2", "Bez kostek",
                  "crawl", "pocket-no-dice", 2, {"system": "crawl"}, landscape=True),
     ]
 
     # ---------------- RPG ----------------
-    r = lochy["rpg"]
-    docs += [
-        Dokument("00-spis-tresci", "spis.html.j2", "Spis treści i lista wydruku",
-                 "rpg", "a4", 1, {"system": "rpg", "lochy": r}),
-        Dokument("01-zasady", "zasady_rpg.html.j2", "Zasady — Pełna Wyprawa",
+    rpg_dungeons = dungeons["rpg"]
+    documents += [
+        Document("00-contents", "spis.html.j2", "Spis treści i lista wydruku",
+                 "rpg", "a4", 1, {"system": "rpg", "dungeons": rpg_dungeons}),
+        Document("01-rules", "zasady_rpg.html.j2", "Zasady — Pełna Wyprawa",
                  "rpg", "a4", 2),
-        Dokument("02-karta-postaci", "karta_rpg.html.j2", "Karta postaci",
+        Document("02-character-sheet", "karta_rpg.html.j2", "Karta postaci",
                  "rpg", "a4", 1),
-        Dokument("03-arkusz-wyprawy", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
                  "rpg", "a4", 1, {"system": "rpg"}),
-        Dokument("04-klasy-i-czary", "klasy_czary.html.j2", "Klasy, zdolności i czary",
+        Document("04-classes-and-spells", "klasy_czary.html.j2", "Klasy, zdolności i czary",
                  "rpg", "a4", 2),
-        Dokument("05-mapy", "mapy.html.j2", "Mapy — 24 lochy",
-                 "rpg", "a4", len(r), {"lochy": r, "system": "rpg"}),
-        Dokument("06-kratkownica", "kratkownica.html.j2", "Rysuj własny loch",
+        Document("05-maps", "mapy.html.j2", "Mapy — 24 lochy",
+                 "rpg", "a4", len(rpg_dungeons), {"dungeons": rpg_dungeons, "system": "rpg"}),
+        Document("06-grid", "kratkownica.html.j2", "Rysuj własny loch",
                  "rpg", "a4", 4, {"system": "rpg"}),
-        Dokument("07-tabele-losowe", "tabele.html.j2", "Tabele losowe",
+        Document("07-random-tables", "tabele.html.j2", "Tabele losowe",
                  "rpg", "a4", 5, {"system": "rpg"}),
-        Dokument("08-arkusz-kampanii", "kampania.html.j2", "Dziennik wyprawy",
-                 "rpg", "a4", 1, {"system": "rpg", "lochy": r}),
-        Dokument("09-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
+        Document("08-campaign-sheet", "kampania.html.j2", "Dziennik wyprawy",
+                 "rpg", "a4", 1, {"system": "rpg", "dungeons": rpg_dungeons}),
+        Document("09-tokens-and-die", "znaczniki.html.j2", "Znaczniki i kostka",
                  "rpg", "a4", 2, {"system": "rpg"}),
-        Dokument("10-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
-                 "rpg", "a4", 2, {"system": "rpg", "przyklad": demo["rpg"]}),
-        Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "rpg", "pocket", 2, {"lochy_mini": mini["rpg"]}, landscape=True),
-        Dokument("zine-zasady", "zine_rpg.html.j2", "Zasady w kieszeni",
+        Document("10-example-game", "przyklad.html.j2", "Przykładowa rozgrywka",
+                 "rpg", "a4", 2, {"system": "rpg", "example_game": examples["rpg"]}),
+        Document("zine-GAME-pocket-dungeon", "zine_gra.html.j2", "Loch w kieszeni",
+                 "rpg", "pocket", 2, {"pocket_dungeons": pocket_dungeons["rpg"]}, landscape=True),
+        Document("zine-rules", "zine_rpg.html.j2", "Zasady w kieszeni",
                  "rpg", "pocket", 2, {}, landscape=True),
-        Dokument("zine-czary", "zine_czary.html.j2", "Czary w kieszeni",
+        Document("zine-spells", "zine_czary.html.j2", "Czary w kieszeni",
                  "rpg", "pocket", 2, {}, landscape=True),
-        Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
+        Document("zine-no-dice", "zine_bez_kostek.html.j2", "Bez kostek",
                  "rpg", "pocket-no-dice", 2, {"system": "rpg"}, landscape=True),
     ]
 
-    return docs
+    return documents
 
 
 # ---------------------------------------------------------------- render
 
 
-def zbuduj_srodowisko(ink: str, dane: dict, diagnostyka: bool = False) -> Environment:
+def build_environment(ink: str, data: dict, diagnostics: bool = False) -> Environment:
     env = Environment(
-        loader=FileSystemLoader(SZABLONY),
+        loader=FileSystemLoader(TEMPLATES),
         undefined=StrictUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
     )
     env.globals.update(
         css_print=(ASSETS / "css" / "print.css").read_text(encoding="utf-8")
-        + (CSS_DIAGNOSTYKA if diagnostyka else ""),
-        css_mapa=(ASSETS / "css" / "mapa.css").read_text(encoding="utf-8"),
+        + (DIAGNOSTIC_CSS if diagnostics else ""),
+        css_map=(ASSETS / "css" / "mapa.css").read_text(encoding="utf-8"),
         css_zine=(ASSETS / "css" / "zine.css").read_text(encoding="utf-8"),
         sprite=(ASSETS / "svg" / "ikony.svg").read_text(encoding="utf-8"),
-        bloki_losowe=losowe.bloki(),
-        css_extra="",  # domyślnie brak — szablony nadpisują przez {% set css_extra %}
+        random_blocks=random_table.blocks(),
+        css_extra="",  # none by default: templates override it with {% set css_extra %}
         ink=ink,
-        dane=dane,
-        nazwy_systemow=NAZWY_SYSTEMOW,
-        **dane,
+        data=data,
+        system_names=SYSTEM_NAMES,
+        **data,
     )
     return env
 
 
-# Chrome wpisuje do PDF-a moment renderu, więc dwa przebiegi na niezmienionych danych
-# dawały pliki różne co do bajtu przy identycznej treści. Ponieważ `out/` jest w repo,
-# każdy `make all` brudził wszystkie 40 plików i commit tonął w szumie (.git urósł do
-# 132 MB). Data ma stałą długość, więc podmieniamy ją w miejscu — offsety w tablicy
-# xref zostają nienaruszone, a build staje się powtarzalny co do bajtu.
-DATA_STALA = b"D:20000101000000+00'00'"
-# pdfunite dokłada do trailera losowe /ID, więc sklejone komplety różniły się
-# nawet po ustaleniu daty. /ID jest informacyjne (służy aktualizacjom przyrostowym
-# i szyfrowaniu), więc bezpiecznie je ustalamy. Forma szesnastkowa nie wymaga
-# escapowania, dzięki czemu plik ma zawsze tę samą długość.
-ID_STALE = b"/ID [<" + b"0" * 32 + b"> <" + b"0" * 32 + b">]"
+# Chrome writes the moment of rendering into the PDF, so two runs on unchanged data
+# gave files that differed byte for byte with identical content. Since `out/` is in the repo,
+# every `make all` dirtied all 40 files and the commit drowned in noise (.git grew to
+# 132 MB). The date has a fixed length, so we replace it in place: the offsets in the
+# xref table stay intact, and the build becomes reproducible byte for byte.
+FIXED_DATE = b"D:20000101000000+00'00'"
+# pdfunite adds a random /ID to the trailer, so the merged kits differed
+# even after the date was fixed. /ID is informational (it serves incremental updates
+# and encryption), so it is safe to fix it. The hexadecimal form needs no
+# escaping, which keeps the file the same length every time.
+FIXED_ID = b"/ID [<" + b"0" * 32 + b"> <" + b"0" * 32 + b">]"
 
 
-def ustal_metadane(pdf: Path) -> None:
-    """Zeruje znaczniki czasu i /ID, żeby build był powtarzalny co do bajtu."""
-    d = pdf.read_bytes()
-    nowe = re.sub(rb"(/(?:CreationDate|ModDate)\s*\()[^)]*(\))",
-                  lambda m: m.group(1) + DATA_STALA + m.group(2), d)
-    # Tylko /ID z trailera. Łańcuch PDF-a może zawierać escapowane nawiasy — pdfunite
-    # zapisuje ID jako 16 losowych bajtów, więc co kilkanaście buildów trafiał się bajt
-    # `)` zapisany jako `\)`. Wzorzec `\([^)]*\)` urywał się na nim i akurat ten plik
-    # zostawał z losowym ID, psując powtarzalność raz na jakiś czas.
-    lancuch = rb"\((?:[^()\\]|\\.)*\)|<[0-9A-Fa-f]*>"
-    nowe = re.sub(rb"/ID\s*\[\s*(?:" + lancuch + rb")\s*(?:" + lancuch + rb")\s*\]",
-                  ID_STALE, nowe)
-    if nowe != d:
-        pdf.write_bytes(nowe)
+def fix_metadata(pdf: Path) -> None:
+    """Zeroes the timestamps and the /ID, so the build is reproducible byte for byte."""
+    original = pdf.read_bytes()
+    updated = re.sub(rb"(/(?:CreationDate|ModDate)\s*\()[^)]*(\))",
+                  lambda m: m.group(1) + FIXED_DATE + m.group(2), original)
+    # Only the trailer /ID. A PDF string may contain escaped parentheses: pdfunite
+    # writes the ID as 16 random bytes, so every dozen builds or so a `)` byte
+    # came out as `\)`. The pattern `\([^)]*\)` stopped at it, and that one file
+    # kept a random ID, breaking reproducibility every now and then.
+    pdf_string = rb"\((?:[^()\\]|\\.)*\)|<[0-9A-Fa-f]*>"
+    updated = re.sub(rb"/ID\s*\[\s*(?:" + pdf_string + rb")\s*(?:" + pdf_string + rb")\s*\]",
+                  FIXED_ID, updated)
+    if updated != original:
+        pdf.write_bytes(updated)
 
 
-def do_pdf(dok: Dokument, profil: Path) -> tuple[Dokument, bool, str]:
-    dok.sciezka_pdf.parent.mkdir(parents=True, exist_ok=True)
+def render_pdf(document: Document, profile: Path) -> tuple[Document, bool, str]:
+    document.pdf_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         CHROME,
         "--headless=new",
@@ -265,186 +265,186 @@ def do_pdf(dok: Dokument, profil: Path) -> tuple[Dokument, bool, str]:
         "--no-pdf-header-footer",
         "--run-all-compositor-stages-before-draw",
         "--virtual-time-budget=5000",
-        f"--user-data-dir={profil}",
-        f"--print-to-pdf={dok.sciezka_pdf}",
-        dok.sciezka_html.as_uri(),
+        f"--user-data-dir={profile}",
+        f"--print-to-pdf={document.pdf_path}",
+        document.html_path.as_uri(),
     ]
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    if not dok.sciezka_pdf.exists():
-        return dok, False, (p.stderr or "Chrome nie wygenerował pliku")[-400:]
-    ustal_metadane(dok.sciezka_pdf)
-    return dok, True, ""
+    chrome = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if not document.pdf_path.exists():
+        return document, False, (chrome.stderr or "Chrome produced no file")[-400:]
+    fix_metadata(document.pdf_path)
+    return document, True, ""
 
 
-def sprawdz_pdf(dok: Dokument) -> list[str]:
-    """Kontrola po renderze: rozmiar strony A4 i zgodność liczby stron z manifestem."""
-    out = subprocess.run(["pdfinfo", str(dok.sciezka_pdf)], capture_output=True, text=True).stdout
+def check_pdf(document: Document) -> list[str]:
+    """Check after rendering: the A4 page size and the page count against the manifest."""
+    out = subprocess.run(["pdfinfo", str(document.pdf_path)], capture_output=True, text=True).stdout
     info = {}
-    for linia in out.splitlines():
-        if ":" in linia:
-            k, _, v = linia.partition(":")
-            info[k.strip()] = v.strip()
+    for line in out.splitlines():
+        if ":" in line:
+            key, _, value = line.partition(":")
+            info[key.strip()] = value.strip()
 
-    problemy = []
-    stron = int(info.get("Pages", 0))
-    if stron != dok.strony:
-        problemy.append(f"{dok.plik}: {stron} stron, manifest mówi {dok.strony}")
+    problems = []
+    page_count = int(info.get("Pages", 0))
+    if page_count != document.pages:
+        problems.append(f"{document.stem}: {page_count} pages, the manifest says {document.pages}")
 
-    # Chrome zapisuje A4 jako 594.96 x 841.92 pt — porównujemy z tolerancją 1 pt
-    rozmiar = info.get("Page size", "")
-    liczby = re.findall(r"[\d.]+", rozmiar)
-    oczek = (841.89, 595.28) if dok.landscape else (595.28, 841.89)
-    if len(liczby) < 2:
-        problemy.append(f"{dok.plik}: nie udało się odczytać rozmiaru strony ('{rozmiar}')")
+    # Chrome writes A4 as 594.96 x 841.92 pt, so we compare with a tolerance of 1 pt
+    size = info.get("Page size", "")
+    numbers = re.findall(r"[\d.]+", size)
+    expected = (841.89, 595.28) if document.landscape else (595.28, 841.89)
+    if len(numbers) < 2:
+        problems.append(f"{document.stem}: could not read the page size ('{size}')")
     else:
-        width, height = float(liczby[0]), float(liczby[1])
-        if abs(width - oczek[0]) > 1 or abs(height - oczek[1]) > 1:
-            problemy.append(
-                f"{dok.plik}: rozmiar {width:.0f}×{height:.0f} pt, oczekiwano {oczek[0]:.0f}×{oczek[1]:.0f}"
+        width, height = float(numbers[0]), float(numbers[1])
+        if abs(width - expected[0]) > 1 or abs(height - expected[1]) > 1:
+            problems.append(
+                f"{document.stem}: size {width:.0f}×{height:.0f} pt, expected {expected[0]:.0f}×{expected[1]:.0f}"
             )
-    return problemy
+    return problems
 
 
-def zasieg_tresci_mm(pdf: Path, dpi: int = 30) -> list[float]:
-    """Jak daleko w dół sięga tusz na każdej stronie, w milimetrach.
+def content_extent_mm(pdf: Path, dpi: int = 30) -> list[float]:
+    """How far down the ink reaches on each page, in millimetres.
 
-    Liczenie stron nie nadaje się do wykrywania ucinania: blok, który nie mieści się
-    w resztce strony, Chrome przenosi w całości dalej i wychodzi fałszywy alarm.
-    Zamiast tego renderujemy arkusz na bardzo wysokiej stronie i szukamy najniższego
-    piksela, który nie jest biały.
+    Counting pages is no good for detecting clipping: a block that does not fit in
+    the rest of a page is moved whole to the next one by Chrome, which raises a false alarm.
+    Instead we render the sheet on a very tall page and look for the lowest pixel
+    that is not white.
     """
     from PIL import Image
 
     with tempfile.TemporaryDirectory() as tmp:
-        prefiks = Path(tmp) / "s"
-        subprocess.run(["pdftoppm", "-png", "-r", str(dpi), str(pdf), str(prefiks)],
+        prefix = Path(tmp) / "s"
+        subprocess.run(["pdftoppm", "-png", "-r", str(dpi), str(pdf), str(prefix)],
                        check=True, capture_output=True)
-        wyniki = []
-        for plik in sorted(Path(tmp).glob("s-*.png")):
-            im = Image.open(plik).convert("L")
-            px = im.load()
-            najnizszy = 0
-            for y in range(im.height - 1, -1, -1):
-                if any(px[x, y] < 245 for x in range(0, im.width, 2)):
-                    najnizszy = y + 1
+        results = []
+        for page_image in sorted(Path(tmp).glob("s-*.png")):
+            image = Image.open(page_image).convert("L")
+            pixels = image.load()
+            lowest = 0
+            for y in range(image.height - 1, -1, -1):
+                if any(pixels[x, y] < 245 for x in range(0, image.width, 2)):
+                    lowest = y + 1
                     break
-            wyniki.append(najnizszy / dpi * 25.4)
-        return wyniki
+            results.append(lowest / dpi * 25.4)
+        return results
 
 
-def sklej_komplety(docs: list[Dokument], systems: list[str]) -> None:
+def merge_kits(documents: list[Document], systems: list[str]) -> None:
     for system in systems:
-        czesci = [d for d in docs if d.system == system and d.format == "a4"]
-        czesci.sort(key=lambda d: d.plik)
-        pliki = [str(d.sciezka_pdf) for d in czesci if d.sciezka_pdf.exists()]
-        if not pliki:
+        parts = [d for d in documents if d.system == system and d.format == "a4"]
+        parts.sort(key=lambda d: d.stem)
+        pdf_files = [str(d.pdf_path) for d in parts if d.pdf_path.exists()]
+        if not pdf_files:
             continue
-        cel = OUT / localized_name(system, POLISH) / "a4" / kit_file_name(system, POLISH)
-        subprocess.run(["pdfunite", *pliki, str(cel)], check=True)
-        ustal_metadane(cel)
-        stron = subprocess.run(
-            ["pdfinfo", str(cel)], capture_output=True, text=True
+        target = OUT / localized_name(system, POLISH) / "a4" / kit_file_name(system, POLISH)
+        subprocess.run(["pdfunite", *pdf_files, str(target)], check=True)
+        fix_metadata(target)
+        info = subprocess.run(
+            ["pdfinfo", str(target)], capture_output=True, text=True
         ).stdout
-        n = next((l.split(":")[1].strip() for l in stron.splitlines() if l.startswith("Pages")), "?")
-        print(f"  {cel.name} — {n} stron")
+        pages = next((line.split(":")[1].strip() for line in info.splitlines() if line.startswith("Pages")), "?")
+        print(f"  {target.name}: {pages} pages")
 
 
 # ---------------------------------------------------------------- main
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Buduje PDF-y Lochy i Kości")
+    ap = argparse.ArgumentParser(description="Builds the Dungeons & Dice PDFs")
     ap.add_argument("systems", nargs="*", default=None,
-                    help=f"które systemy zbudować ({', '.join(SYSTEMY)}); domyślnie wszystkie")
+                    help=f"which systems to build ({', '.join(SYSTEMS)}); all by default")
     ap.add_argument("--ink", choices=["full", "low"], default="full",
-                    help="full = kolor, low = oszczędny tusz (same kontury)")
-    ap.add_argument("--keep-html", action="store_true", help="nie kasuj pośredniego HTML")
-    ap.add_argument("--jobs", type=int, default=4, help="ile instancji Chrome równolegle")
-    ap.add_argument("--sprawdz-uklad", action="store_true",
-                    help="wyłącz przycinanie stron i zgłoś te, których treść się nie mieści")
+                    help="full = colour, low = ink saving (outlines only)")
+    ap.add_argument("--keep-html", action="store_true", help="do not delete the intermediate HTML")
+    ap.add_argument("--jobs", type=int, default=4, help="how many Chrome instances run in parallel")
+    ap.add_argument("--check-layout", action="store_true",
+                    help="turn off page clipping and report the pages whose content does not fit")
     args = ap.parse_args()
 
     if not CHROME:
-        print("Nie znaleziono Chrome/Chromium w PATH.", file=sys.stderr)
+        print("Chrome/Chromium not found in PATH.", file=sys.stderr)
         return 2
 
-    systems = args.systems or list(SYSTEMY)
-    nieznane = [s for s in systems if s not in SYSTEMY]
-    if nieznane:
-        print(f"Nieznany system: {', '.join(nieznane)}", file=sys.stderr)
+    systems = args.systems or list(SYSTEMS)
+    unknown = [s for s in systems if s not in SYSTEMS]
+    if unknown:
+        print(f"Unknown system: {', '.join(unknown)}", file=sys.stderr)
         return 2
 
-    dane = wczytaj_dane()
-    env = zbuduj_srodowisko(args.ink, dane, diagnostyka=args.sprawdz_uklad)
-    docs = [d for d in manifest(dane) if d.system in systems]
+    data = load_data()
+    env = build_environment(args.ink, data, diagnostics=args.check_layout)
+    documents = [d for d in manifest(data) if d.system in systems]
 
-    HTML_TMP.mkdir(parents=True, exist_ok=True)
+    HTML_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"Render HTML ({len(docs)} dokumentów)…")
-    for dok in docs:
-        szablon = env.get_template(dok.szablon)
-        html = szablon.render(title=dok.tytul, **dok.ctx)
-        dok.sciezka_html.write_text(html, encoding="utf-8")
+    print(f"Rendering HTML ({len(documents)} documents)…")
+    for document in documents:
+        template = env.get_template(document.template)
+        html = template.render(title=document.title, **document.context)
+        document.html_path.write_text(html, encoding="utf-8")
 
-    print(f"Chrome -> PDF (równolegle ×{args.jobs})…")
-    problemy: list[str] = []
+    print(f"Chrome -> PDF (in parallel ×{args.jobs})…")
+    problems: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-            # każdy render dostaje własny katalog profilu — współdzielony kończy się
-            # kolizją na SingletonLock i Chrome przerywa pracę
-            zadania = [
-                pool.submit(do_pdf, dok, Path(tmp) / f"profil{i}")
-                for i, dok in enumerate(docs)
+            # every render gets its own profile directory: a shared one ends in
+            # a SingletonLock collision and Chrome aborts
+            jobs = [
+                pool.submit(render_pdf, document, Path(tmp) / f"profile{i}")
+                for i, document in enumerate(documents)
             ]
-            for fut in zadania:
-                dok, ok, err = fut.result()
+            for future in jobs:
+                document, ok, err = future.result()
                 if not ok:
-                    problemy.append(f"{dok.system}/{dok.plik}: {err}")
-                    print(f"  ✗ {dok.system}/{dok.format}/{dok.plik}")
+                    problems.append(f"{document.system}/{document.stem}: {err}")
+                    print(f"  ✗ {document.system}/{document.format}/{document.stem}")
                 else:
-                    print(f"  ✓ {dok.system}/{dok.format}/{dok.plik}")
+                    print(f"  ✓ {document.system}/{document.format}/{document.stem}")
 
-    # W diagnostyce arkusz ma celowo 210×600 mm, więc i rozmiar strony, i liczba
-    # stron muszą się rozjechać z manifestem. Uruchamianie tej kontroli zgłaszało
-    # wtedy każdy dokument i cały `make sprawdz-uklad` kończył się błędem nawet
-    # przy zerze przepełnień — czyli dokładnie wtedy, gdy układ był w porządku.
-    if not args.sprawdz_uklad:
-        print("Kontrola PDF…")
-        for dok in docs:
-            if dok.sciezka_pdf.exists():
-                problemy += sprawdz_pdf(dok)
+    # In diagnostics the sheet is 210×600 mm on purpose, so both the page size and the
+    # page count are bound to disagree with the manifest. Running this check then
+    # reported every document, and the whole layout check failed even
+    # with zero overflows, that is exactly when the layout was fine.
+    if not args.check_layout:
+        print("Checking the PDFs…")
+        for document in documents:
+            if document.pdf_path.exists():
+                problems += check_pdf(document)
 
-    if args.sprawdz_uklad:
-        print("\nDiagnostyka układu — dokąd sięga treść na każdym arkuszu:")
-        przepelnione = 0
-        for dok in docs:
-            if not dok.sciezka_pdf.exists():
+    if args.check_layout:
+        print("\nLayout diagnostics: how far the content reaches on each sheet:")
+        overflowing = 0
+        for document in documents:
+            if not document.pdf_path.exists():
                 continue
-            limit = LIMIT_PIONOWY_MM.get(dok.format, 297)
-            zasiegi = zasieg_tresci_mm(dok.sciezka_pdf)
-            zle = [(i + 1, z) for i, z in enumerate(zasiegi) if z > limit]
-            if zle:
-                przepelnione += 1
-                description = ", ".join(f"str. {n}: {z:.0f} mm" for n, z in zle[:4])
-                print(f"  ✗ {dok.system}/{dok.plik}: treść wychodzi poza {limit} mm ({description})")
+            limit = VERTICAL_LIMIT_MM.get(document.format, 297)
+            extents = content_extent_mm(document.pdf_path)
+            bad = [(i + 1, extent) for i, extent in enumerate(extents) if extent > limit]
+            if bad:
+                overflowing += 1
+                description = ", ".join(f"p. {n}: {extent:.0f} mm" for n, extent in bad[:4])
+                print(f"  ✗ {document.system}/{document.stem}: content goes past {limit} mm ({description})")
             else:
-                print(f"  ✓ {dok.system}/{dok.plik}  (max {max(zasiegi):.0f}/{limit} mm)")
-        print(f"\nArkuszy z przepełnieniem: {przepelnione}")
-        print("UWAGA: PDF-y z tego przebiegu są diagnostyczne. Przebuduj zwykłym 'make all'.")
+                print(f"  ✓ {document.system}/{document.stem}  (max {max(extents):.0f}/{limit} mm)")
+        print(f"\nSheets that overflow: {overflowing}")
+        print("NOTE: the PDFs from this run are diagnostic. Rebuild with a plain 'make all'.")
 
-    print("Sklejanie kompletów…")
-    sklej_komplety(docs, systems)
+    print("Merging the kits…")
+    merge_kits(documents, systems)
 
     if not args.keep_html:
-        shutil.rmtree(HTML_TMP, ignore_errors=True)
+        shutil.rmtree(HTML_DIR, ignore_errors=True)
 
-    if problemy:
-        print("\nUWAGI:", file=sys.stderr)
-        for p in problemy:
-            print("  !", p, file=sys.stderr)
+    if problems:
+        print("\nPROBLEMS:", file=sys.stderr)
+        for problem in problems:
+            print("  !", problem, file=sys.stderr)
         return 1
 
-    print("\nGotowe. Pliki w out/")
+    print("\nDone. Files are in out/")
     return 0
 
 

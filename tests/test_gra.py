@@ -20,35 +20,35 @@ import sys
 import unittest
 from pathlib import Path
 
-KORZEN = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(KORZEN / "build"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "build"))
 
-import dungeon  # noqa: E402
-import losowe  # noqa: E402
-from output_names import kit_file_name, localized_name  # noqa: E402
-import symulacja  # noqa: E402
+from dungeon import _bfs, generate, validate, build_pocket_set, build_set  # noqa: E402
+import random_table  # noqa: E402
+from output_names import kit_file_name, localized_name, localized_stem  # noqa: E402
+import simulation  # noqa: E402
 
-DANE = KORZEN / "data"
-PLIKI_DANYCH = ("monsters", "treasures", "events", "classes", "spells",
+DATA = ROOT / "data"
+DATA_FILES = ("monsters", "treasures", "events", "classes", "spells",
                 "names", "campaigns", "drawing")
 
 
-def wczytaj_wszystko() -> dict:
-    return {n: json.loads((DANE / f"{n}.json").read_text(encoding="utf-8")) for n in PLIKI_DANYCH}
+def load_all() -> dict:
+    return {n: json.loads((DATA / f"{n}.json").read_text(encoding="utf-8")) for n in DATA_FILES}
 
 
 class TestDane(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.d = wczytaj_wszystko()
+        cls.d = load_all()
 
     def test_wszystkie_pliki_sie_parsuja(self):
-        for name in PLIKI_DANYCH:
+        for name in DATA_FILES:
             self.assertIn(name, self.d, f"brak pliku {name}.json")
 
     def test_tabele_2k6_maja_komplet_wynikow(self):
         """Tabela na 2k6 musi mieć wiersze 2-12, inaczej rzut trafi w pustkę."""
-        tabele = {
+        tables = {
             "monsters/level1": self.d["monsters"]["level1"],
             "monsters/level2": self.d["monsters"]["level2"],
             "monsters/level3": self.d["monsters"]["level3"],
@@ -58,12 +58,12 @@ class TestDane(unittest.TestCase):
             "drawing/rooms": self.d["drawing"]["rooms"],
             "drawing/contents": self.d["drawing"]["contents"],
         }
-        for name, tabela in tabele.items():
-            sumy = sorted(w["sum"] for w in tabela)
-            self.assertEqual(sumy, list(range(2, 13)), f"{name}: brakuje wyników {set(range(2,13)) - set(sumy)}")
+        for name, table in tables.items():
+            sums = sorted(w["sum"] for w in table)
+            self.assertEqual(sums, list(range(2, 13)), f"{name}: brakuje wyników {set(range(2,13)) - set(sums)}")
 
     def test_tabele_k6_maja_szesc_pozycji(self):
-        tabele = {
+        tables = {
             "treasures/gold": self.d["treasures"]["gold"],
             "treasures/gem": self.d["treasures"]["gem"],
             "treasures/potion": self.d["treasures"]["potion"],
@@ -78,9 +78,9 @@ class TestDane(unittest.TestCase):
             "drawing/exits": self.d["drawing"]["exits"],
             "drawing/direction": self.d["drawing"]["direction"],
         }
-        for name, tabela in tabele.items():
-            kostki = sorted(w["d"] for w in tabela if "d" in w)
-            self.assertEqual(kostki, ["1", "2", "3", "4", "5", "6"], f"{name}: zła numeracja k6")
+        for name, table in tables.items():
+            dice_values = sorted(w["d"] for w in table if "d" in w)
+            self.assertEqual(dice_values, ["1", "2", "3", "4", "5", "6"], f"{name}: zła numeracja k6")
 
     def test_potwory_maja_sensowne_statystyki(self):
         for level in ("level1", "level2", "level3"):
@@ -92,7 +92,7 @@ class TestDane(unittest.TestCase):
                 self.assertTrue(p["ability_text"].strip(), f"{p['name']}: pusty opis zdolności")
 
     def test_poziomy_potworow_rosna(self):
-        sr = lambda poz, pole: sum(w[pole] for w in self.d["monsters"][poz]) / 11  # noqa: E731
+        sr = lambda position, field_name: sum(w[field_name] for w in self.d["monsters"][position]) / 11  # noqa: E731
         self.assertLess(sr("level1", "life"), sr("level2", "life"))
         self.assertLess(sr("level2", "life"), sr("level3", "life"))
         self.assertLess(sr("level1", "attack"), sr("level3", "attack"))
@@ -104,19 +104,19 @@ class TestDane(unittest.TestCase):
         dokładnie tego samego bossa (9 życia, ATAK +3), a bohater rósł dalej —
         przez co finał wychodził w symulacji ŁATWIEJSZY od przedostatniej mapy.
         """
-        for system, staty in self.d["monsters"]["bosses"]["systems"].items():
-            zw, fin = staty["regular"], staty["final"]
+        for system, stats in self.d["monsters"]["bosses"]["systems"].items():
+            regular_stats, fin = stats["regular"], stats["final"]
             if system == "kids":
                 # u dzieci każdy boss ma te same 3 serca i nie atakuje — celowo,
                 # bo cała trudność siedzi w rzucie k6 i niczym więcej
-                self.assertEqual({*zw["life"], fin["life"]}, {3}, system)
+                self.assertEqual({*regular_stats["life"], fin["life"]}, {3}, system)
                 continue
-            self.assertGreater(fin["life"], max(zw["life"][:5]), system)
-            self.assertGreaterEqual(fin["attack"], max(zw["attack"][:5]), system)
+            self.assertGreater(fin["life"], max(regular_stats["life"][:5]), system)
+            self.assertGreaterEqual(fin["attack"], max(regular_stats["attack"][:5]), system)
             for i in range(4):
-                self.assertLessEqual(zw["life"][i], zw["life"][i + 1],
+                self.assertLessEqual(regular_stats["life"][i], regular_stats["life"][i + 1],
                                      f"{system}: życie bossa spada na mapie {i + 2}")
-                self.assertLessEqual(zw["attack"][i], zw["attack"][i + 1],
+                self.assertLessEqual(regular_stats["attack"][i], regular_stats["attack"][i + 1],
                                      f"{system}: ATAK bossa spada na mapie {i + 2}")
 
     def test_statystyki_bossow_sa_dopasowane_do_systemu(self):
@@ -129,17 +129,17 @@ class TestDane(unittest.TestCase):
         """
         # Bohater tak, jak faktycznie staje przed finałem: po pięciu mapach zbierania
         # (zmierzone symulacją wyprawy — crawl ~ATAK 3, RPG ~ATAK 5 z bonusów ze skrzyń).
-        typowy = {"crawl": (3, 7, 2), "rpg": (5, 15, 3)}   # ATAK, ŻYCIE, OBRONA
-        for system, (atak_b, zycie_b, obrona_b) in typowy.items():
-            staty = self.d["monsters"]["bosses"]["systems"][system]
-            fin = staty["final"]
-            wygrana = sum(1 for x in range(1, 7) for y in range(1, 7) if x + atak_b > y + fin["attack"]) / 36
-            loss = sum(1 for x in range(1, 7) for y in range(1, 7) if y + fin["attack"] > x + atak_b) / 36
-            rund_na_bossa = fin["life"] / wygrana if wygrana else 1e9
-            rund_do_smierci = (zycie_b + obrona_b) / loss if loss else 1e9
-            self.assertLess(rund_na_bossa, rund_do_smierci * 2.5,
+        typical = {"crawl": (3, 7, 2), "rpg": (5, 15, 3)}   # ATAK, ŻYCIE, OBRONA
+        for system, (boss_attack, boss_life, hero_defense) in typical.items():
+            stats = self.d["monsters"]["bosses"]["systems"][system]
+            fin = stats["final"]
+            won = sum(1 for x in range(1, 7) for y in range(1, 7) if x + boss_attack > y + fin["attack"]) / 36
+            loss = sum(1 for x in range(1, 7) for y in range(1, 7) if y + fin["attack"] > x + boss_attack) / 36
+            rounds_for_boss = fin["life"] / won if won else 1e9
+            rounds_to_death = (boss_life + hero_defense) / loss if loss else 1e9
+            self.assertLess(rounds_for_boss, rounds_to_death * 2.5,
                             f"{system}: boss finałowy {fin['life']}/+{fin['attack']} wymaga "
-                            f"~{rund_na_bossa:.0f} rund, a bohater ginie po ~{rund_do_smierci:.0f}")
+                            f"~{rounds_for_boss:.0f} rund, a bohater ginie po ~{rounds_to_death:.0f}")
 
     def test_kampanie_maja_komplet_map(self):
         k = self.d["campaigns"]
@@ -154,35 +154,35 @@ class TestDane(unittest.TestCase):
 
     def test_nazwy_map_sa_unikalne(self):
         for system in ("kids", "crawl", "rpg"):
-            nazwy = [m["name"] for w in self.d["campaigns"][system]["quests"] for m in w["maps"]]
-            self.assertEqual(len(nazwy), len(set(nazwy)), f"{system}: powtórzone nazwy map")
+            map_names = [m["name"] for w in self.d["campaigns"][system]["quests"] for m in w["maps"]]
+            self.assertEqual(len(map_names), len(set(map_names)), f"{system}: powtórzone nazwy map")
 
 
 class TestGeneratorLochow(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.campaigns = json.loads((DANE / "campaigns.json").read_text(encoding="utf-8"))
-        cls.zestawy = {s: dungeon.zbuduj_zestaw(s, cls.campaigns) for s in ("kids", "crawl", "rpg")}
+        cls.campaigns = json.loads((DATA / "campaigns.json").read_text(encoding="utf-8"))
+        cls.dungeon_sets = {s: build_set(s, cls.campaigns) for s in ("kids", "crawl", "rpg")}
 
     def test_wszystkie_mapy_przechodza_walidacje(self):
-        bledy = []
-        for system, lochy in self.zestawy.items():
-            for loch in lochy:
-                bledy += [f"[{system}] {b}" for b in dungeon.sprawdz(loch)]
-        self.assertEqual(bledy, [], "mapy z błędami:\n" + "\n".join(bledy))
+        errors = []
+        for system, dungeons in self.dungeon_sets.items():
+            for dungeon in dungeons:
+                errors += [f"[{system}] {b}" for b in validate(dungeon)]
+        self.assertEqual(errors, [], "mapy z błędami:\n" + "\n".join(errors))
 
     def test_liczba_map(self):
-        self.assertEqual(len(self.zestawy["kids"]), 12)
-        self.assertEqual(len(self.zestawy["crawl"]), 24)
-        self.assertEqual(len(self.zestawy["rpg"]), 24)
+        self.assertEqual(len(self.dungeon_sets["kids"]), 12)
+        self.assertEqual(len(self.dungeon_sets["crawl"]), 24)
+        self.assertEqual(len(self.dungeon_sets["rpg"]), 24)
 
     def test_generator_jest_deterministyczny(self):
         """Ten sam seed musi dać tę samą planszę — inaczej wydruk przestaje pasować."""
-        a = dungeon.generuj(seed=4242)
-        b = dungeon.generuj(seed=4242)
+        a = generate(seed=4242)
+        b = generate(seed=4242)
         self.assertEqual(
-            [(k.x, k.y, k.text, sorted(k.exits)) for k in a.wszystkie()],
-            [(k.x, k.y, k.text, sorted(k.exits)) for k in b.wszystkie()],
+            [(k.x, k.y, k.content, sorted(k.exits)) for k in a.all_rooms()],
+            [(k.x, k.y, k.content, sorted(k.exits)) for k in b.all_rooms()],
         )
 
     def test_generator_nie_zalezy_od_pythonhashseed(self):
@@ -193,28 +193,28 @@ class TestGeneratorLochow(unittest.TestCase):
         potrafił wygenerować inne mapy pod tym samym numerem i seedem — a plansze
         idą do laminatu, więc muszą się dać odtworzyć co do komnaty.
         """
-        skrypt = (
+        script = (
             "import sys, json, hashlib; sys.path.insert(0, %r)\n"
-            "import dungeon\n"
+            "from dungeon import build_pocket_set, build_set\n"
             "k = json.load(open(%r))\n"
             "h = hashlib.sha1()\n"
             "for s in ('kids', 'crawl', 'rpg'):\n"
-            "    for l in dungeon.zbuduj_zestaw(s, k) + dungeon.zbuduj_kieszonkowe(s, k):\n"
-            "        for km in l.wszystkie():\n"
-            "            h.update(f'{km.x},{km.y},{km.text},{sorted(km.exits)}'.encode())\n"
+            "    for dungeon in build_set(s, k) + build_pocket_set(s, k):\n"
+            "        for room in dungeon.all_rooms():\n"
+            "            h.update(f'{room.x},{room.y},{room.content},{sorted(room.exits)}'.encode())\n"
             "print(h.hexdigest())\n"
-        ) % (str(KORZEN / "build"), str(DANE / "campaigns.json"))
+        ) % (str(ROOT / "build"), str(DATA / "campaigns.json"))
 
         import os
         import subprocess
-        odciski = set()
-        for ziarno in ("0", "1", "2"):
-            srodowisko = dict(os.environ, PYTHONHASHSEED=ziarno)
-            wynik = subprocess.run([sys.executable, "-c", skrypt],
-                                   capture_output=True, text=True, env=srodowisko, check=True)
-            odciski.add(wynik.stdout.strip())
-        self.assertEqual(len(odciski), 1,
-                         f"generator daje różne mapy zależnie od PYTHONHASHSEED: {odciski}")
+        fingerprints = set()
+        for hash_seed in ("0", "1", "2"):
+            environment = dict(os.environ, PYTHONHASHSEED=hash_seed)
+            result = subprocess.run([sys.executable, "-c", script],
+                                   capture_output=True, text=True, env=environment, check=True)
+            fingerprints.add(result.stdout.strip())
+        self.assertEqual(len(fingerprints), 1,
+                         f"generator daje różne mapy zależnie od PYTHONHASHSEED: {fingerprints}")
 
     def test_przykladowa_rozgrywka_nie_ucina_tekstu(self):
         """Wpisy w dzienniku muszą nieść pełne zdania z `data/*.json`.
@@ -224,21 +224,21 @@ class TestGeneratorLochow(unittest.TestCase):
         z klejno…"). Inne wpisy mają i po 170 znaków i mieszczą się bez problemu.
         """
         import re
-        sys.path.insert(0, str(KORZEN / "build"))
-        import przyklad  # noqa: PLC0415
-        dane = wczytaj_wszystko()
+        sys.path.insert(0, str(ROOT / "build"))
+        import example_game  # noqa: PLC0415
+        data = load_all()
         for system in ("crawl", "rpg"):
-            wynik = przyklad.dane_do_szablonu(system, dane)
-            for krok in wynik["kroki"]:
-                czysty = re.sub(r"<[^>]+>", "", krok["description"])
-                self.assertNotIn("…", czysty,
-                                 f"{system}: wpis dziennika urwany wielokropkiem: {czysty}")
+            result = example_game.template_data(system, data)
+            for step in result["steps"]:
+                clean = re.sub(r"<[^>]+>", "", step["description"])
+                self.assertNotIn("…", clean,
+                                 f"{system}: wpis dziennika urwany wielokropkiem: {clean}")
             # każdy tekst z danych, który trafił do dziennika, musi być kompletny
-            wszystkie = " ".join(re.sub(r"<[^>]+>", "", k["description"]) for k in wynik["kroki"])
-            for z in dane["events"]["riddles"]:
+            all_descriptions = " ".join(re.sub(r"<[^>]+>", "", k["description"]) for k in result["steps"])
+            for z in data["events"]["riddles"]:
                 poczatek = z["text"][:25]
-                if poczatek in wszystkie:
-                    self.assertIn(z["text"], wszystkie,
+                if poczatek in all_descriptions:
+                    self.assertIn(z["text"], all_descriptions,
                                   f"{system}: zagadka „{poczatek}…” trafiła do dziennika ucięta")
 
     def test_przykladowa_rozgrywka_nie_zalezy_od_pythonhashseed(self):
@@ -249,65 +249,65 @@ class TestGeneratorLochow(unittest.TestCase):
         Arkusz raz pokazywał partię na 19 tur i 29 złota, raz na 22 tury i 33 złota —
         a to wydruk, który ma opisywać jedną, konkretną partię.
         """
-        skrypt = (
+        script = (
             "import sys, json; sys.path.insert(0, %r)\n"
-            "import przyklad\n"
-            "dane = {n: json.load(open(%r %% n)) for n in "
+            "import example_game\n"
+            "data = {n: json.load(open(%r %% n)) for n in "
             "('monsters','treasures','events','campaigns','classes')}\n"
             "for s in ('crawl', 'rpg'):\n"
-            "    loch, w, seed = przyklad.znajdz_przyklad(s, dane)\n"
-            "    print(s, seed, len(w['kroki']), w['life'], w['gold'], w['wygrana'])\n"
-        ) % (str(KORZEN / "build"), str(DANE / "%s.json"))
+            "    dungeon, game, seed = example_game.find_example(s, data)\n"
+            "    print(s, seed, len(game['steps']), game['life'], game['gold'], game['won'])\n"
+        ) % (str(ROOT / "build"), str(DATA / "%s.json"))
 
         import os
         import subprocess
-        odciski = set()
-        for ziarno in ("0", "1", "2"):
-            srodowisko = dict(os.environ, PYTHONHASHSEED=ziarno)
-            wynik = subprocess.run([sys.executable, "-c", skrypt],
-                                   capture_output=True, text=True, env=srodowisko, check=True)
-            odciski.add(wynik.stdout.strip())
-        self.assertEqual(len(odciski), 1,
-                         f"przykład zmienia się zależnie od PYTHONHASHSEED: {odciski}")
+        fingerprints = set()
+        for hash_seed in ("0", "1", "2"):
+            environment = dict(os.environ, PYTHONHASHSEED=hash_seed)
+            result = subprocess.run([sys.executable, "-c", script],
+                                   capture_output=True, text=True, env=environment, check=True)
+            fingerprints.add(result.stdout.strip())
+        self.assertEqual(len(fingerprints), 1,
+                         f"przykład zmienia się zależnie od PYTHONHASHSEED: {fingerprints}")
 
     def test_rozne_seedy_daja_rozne_mapy(self):
-        a = dungeon.generuj(seed=1)
-        b = dungeon.generuj(seed=2)
-        self.assertNotEqual([k.text for k in a.wszystkie()], [k.text for k in b.wszystkie()])
+        a = generate(seed=1)
+        b = generate(seed=2)
+        self.assertNotEqual([k.content for k in a.all_rooms()], [k.content for k in b.all_rooms()])
 
     def test_seedy_sa_unikalne_miedzy_systemami(self):
-        seedy = [l.seed for lochy in self.zestawy.values() for l in lochy]
+        seedy = [l.seed for dungeons in self.dungeon_sets.values() for l in dungeons]
         self.assertEqual(len(seedy), len(set(seedy)), "dwie mapy dzielą seed — byłyby identyczne")
 
     def test_boss_zawsze_daleko_od_wejscia(self):
         """Liczy się długość drogi, nie odległość w linii prostej — boss bywa
         tuż obok wejścia, ale odgrodzony ścianami i osiągalny dopiero po objeździe."""
-        for system, lochy in self.zestawy.items():
-            for loch in lochy:
-                dist = dungeon._bfs(loch.rooms, loch.width, loch.height, loch.start)
+        for system, dungeons in self.dungeon_sets.items():
+            for dungeon in dungeons:
+                dist = _bfs(dungeon.rooms, dungeon.width, dungeon.height, dungeon.start)
                 minimum = 6 if system == "kids" else 8
                 self.assertGreaterEqual(
-                    dist[loch.boss], minimum,
-                    f"[{system}] mapa {loch.numer}: do bossa tylko {dist[loch.boss]} komnat",
+                    dist[dungeon.boss], minimum,
+                    f"[{system}] mapa {dungeon.number}: do bossa tylko {dist[dungeon.boss]} komnat",
                 )
 
     def test_kazda_mapa_ma_wyjscie_i_klucz(self):
-        for system, lochy in self.zestawy.items():
-            for loch in lochy:
-                c = loch.licznik()
-                self.assertEqual(c.get("entrance"), 1, f"[{system}] mapa {loch.numer}")
-                self.assertEqual(c.get("boss"), 1, f"[{system}] mapa {loch.numer}")
-                self.assertEqual(c.get("key"), 1, f"[{system}] mapa {loch.numer}")
-                self.assertEqual(c.get("door"), 1, f"[{system}] mapa {loch.numer}")
+        for system, dungeons in self.dungeon_sets.items():
+            for dungeon in dungeons:
+                c = dungeon.content_counts()
+                self.assertEqual(c.get("entrance"), 1, f"[{system}] mapa {dungeon.number}")
+                self.assertEqual(c.get("boss"), 1, f"[{system}] mapa {dungeon.number}")
+                self.assertEqual(c.get("key"), 1, f"[{system}] mapa {dungeon.number}")
+                self.assertEqual(c.get("door"), 1, f"[{system}] mapa {dungeon.number}")
 
     def test_trudnosc_rosnie_wewnatrz_wyprawy(self):
         """Więcej silnych potworów i mniej ognisk na dalszych mapach wyprawy."""
         for system in ("crawl", "rpg"):
-            pierwsze = [l for l in self.zestawy[system] if l.trudnosc == 1]
-            ostatnie = [l for l in self.zestawy[system] if l.trudnosc == 6]
-            sr = lambda lochy, co: sum(l.licznik().get(co, 0) for l in lochy) / len(lochy)  # noqa: E731
-            self.assertLess(sr(pierwsze, "monster3"), sr(ostatnie, "monster3"), system)
-            self.assertGreaterEqual(sr(pierwsze, "campfire"), sr(ostatnie, "campfire"), system)
+            first = [l for l in self.dungeon_sets[system] if l.difficulty == 1]
+            ostatnie = [l for l in self.dungeon_sets[system] if l.difficulty == 6]
+            sr = lambda dungeons, co: sum(l.content_counts().get(co, 0) for l in dungeons) / len(dungeons)  # noqa: E731
+            self.assertLess(sr(first, "monster3"), sr(ostatnie, "monster3"), system)
+            self.assertGreaterEqual(sr(first, "campfire"), sr(ostatnie, "campfire"), system)
 
 
 class TestBalans(unittest.TestCase):
@@ -317,8 +317,8 @@ class TestBalans(unittest.TestCase):
     # raz 13, raz 17 pp przy progu 15 pp, więc test zapalał się losowo. Dopiero od ~60
     # powtórzeń pomiar siada na prawdziwej wartości (16-20 pp) niezależnie od seeda
     # symulacji. Kosztuje to ok. 30 s na `make test` — tyle, ile warta jest stabilność.
-    POWTORZEN = 60
-    PROGI = {
+    REPEATS = 60
+    THRESHOLDS = {
         # system: (min % zwycięstw, max % zwycięstw, max % porażek całkowitych)
         # Wyprawy Malucha obiecują na arkuszu wprost: „w tej grze nie da się przegrać
         # na zawsze" — dziecko bez ogniska wraca na start, a nie kończy partię. Odsetek
@@ -331,27 +331,27 @@ class TestBalans(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.dane = {n: json.loads((DANE / f"{n}.json").read_text(encoding="utf-8"))
+        cls.data = {n: json.loads((DATA / f"{n}.json").read_text(encoding="utf-8"))
                     for n in ("monsters", "treasures", "events", "classes", "spells", "campaigns")}
-        cls.wyniki = {}
+        cls.results = {}
         for system in ("kids", "crawl", "rpg"):
-            lochy, na_mape, na_klase = symulacja.symuluj(system, cls.POWTORZEN, cls.dane, seed=999)
-            cls.wyniki[system] = (lochy, na_mape, na_klase)
+            dungeons, by_map, by_class = simulation.simulate(system, cls.REPEATS, cls.data, seed=999)
+            cls.results[system] = (dungeons, by_map, by_class)
 
-    def _wszystkie(self, system):
-        _, na_mape, _ = self.wyniki[system]
-        return [w for lista in na_mape.values() for w in lista]
+    def _all_results(self, system):
+        _, by_map, _ = self.results[system]
+        return [w for items in by_map.values() for w in items]
 
     def test_odsetek_zwyciestw_w_widelkach(self):
-        for system, (mini, maks, _) in self.PROGI.items():
-            p = symulacja.proc(self._wszystkie(system), "wygrana")
-            self.assertGreaterEqual(p, mini, f"{system}: gra za trudna ({p:.1f} % zwycięstw)")
-            self.assertLessEqual(p, maks, f"{system}: gra za łatwa ({p:.1f} % zwycięstw)")
+        for system, (pocket_dungeons, maximum, _) in self.THRESHOLDS.items():
+            p = simulation.percent(self._all_results(system), "won")
+            self.assertGreaterEqual(p, pocket_dungeons, f"{system}: gra za trudna ({p:.1f} % zwycięstw)")
+            self.assertLessEqual(p, maximum, f"{system}: gra za łatwa ({p:.1f} % zwycięstw)")
 
     def test_porazki_calkowite_pod_kontrola(self):
-        for system, (_, _, maks) in self.PROGI.items():
-            p = symulacja.proc(self._wszystkie(system), "porazka_calkowita")
-            self.assertLessEqual(p, maks, f"{system}: {p:.1f} % partii kończy się bez szans na powrót")
+        for system, (_, _, maximum) in self.THRESHOLDS.items():
+            p = simulation.percent(self._all_results(system), "total_defeat")
+            self.assertLessEqual(p, maximum, f"{system}: {p:.1f} % partii kończy się bez szans na powrót")
 
     def test_dzieci_koncza_gre_bez_meczenia(self):
         """U dzieci mierzymy koszt, nie zwycięstwo — bo przegrać się nie da.
@@ -359,17 +359,17 @@ class TestBalans(unittest.TestCase):
         Sensowna gra dla małego dziecka to taka, w której komplet serc traci się
         najwyżej raz, dwa razy na mapę, a trudność mimo to rośnie ku finałowi.
         """
-        lochy, na_mape, na_klase = self.wyniki["kids"]
-        for loch in lochy:
-            powroty = symulacja.sredn(na_mape[loch.numer], "smierci")
-            self.assertLess(powroty, 3.0,
-                            f"mapa {loch.numer} „{loch.name}”: średnio {powroty:.1f} "
+        dungeons, by_map, by_class = self.results["kids"]
+        for dungeon in dungeons:
+            returns = simulation.mean(by_map[dungeon.number], "deaths")
+            self.assertLess(returns, 3.0,
+                            f"mapa {dungeon.number} „{dungeon.name}”: średnio {returns:.1f} "
                             f"utrat wszystkich serc — za dużo jak na Wyprawy Malucha")
-        pierwsze = [w for l in lochy if l.trudnosc == 1 for w in na_mape[l.numer]]
-        ostatnie = [w for l in lochy if l.trudnosc == max(l.trudnosc for l in lochy)
-                    for w in na_mape[l.numer]]
-        self.assertGreater(symulacja.sredn(ostatnie, "smierci"),
-                           symulacja.sredn(pierwsze, "smierci"),
+        first = [w for l in dungeons if l.difficulty == 1 for w in by_map[l.number]]
+        ostatnie = [w for l in dungeons if l.difficulty == max(l.difficulty for l in dungeons)
+                    for w in by_map[l.number]]
+        self.assertGreater(simulation.mean(ostatnie, "deaths"),
+                           simulation.mean(first, "deaths"),
                            "ostatnia mapa wyprawy dziecięcej nie jest trudniejsza od pierwszej")
 
     def test_plecak_nie_pomiesci_wiecej_niz_ma_slotow(self):
@@ -382,29 +382,29 @@ class TestBalans(unittest.TestCase):
         """
         import random as _r
         for system in ("crawl", "rpg"):
-            lochy = dungeon.zbuduj_zestaw(system, self.dane["campaigns"])
+            dungeons = build_set(system, self.data["campaigns"])
             rng = _r.Random(7)
-            for b in symulacja.bohaterowie(system, self.dane["classes"]):
+            for b in simulation.heroes_for(system, self.data["classes"]):
                 b.reset()
-                for loch in lochy[:6]:
-                    b.reset_mapy()
-                    symulacja.zagraj(rng, loch, b, self.dane)
+                for dungeon in dungeons[:6]:
+                    b.reset_map()
+                    simulation.play_game(rng, dungeon, b, self.data)
                     if system == "crawl":
                         self.assertLessEqual(
-                            b.sloty_zajete, b.slots,
-                            f"{b.name}: {b.sloty_zajete} przedmiotów w plecaku na {b.slots} slotów")
+                            b.slots_used, b.slots,
+                            f"{b.name}: {b.slots_used} przedmiotów w plecaku na {b.slots} slotów")
                     self.assertLessEqual(
-                        b.mikstury, b.limit_mikstur,
-                        f"{b.name}: {b.mikstury} mikstur ponad limit {b.limit_mikstur}")
-                    self.assertLessEqual(b.life, b.zycie_max, f"{b.name}: życie ponad maksimum")
+                        b.potions, b.potion_limit,
+                        f"{b.name}: {b.potions} mikstur ponad limit {b.potion_limit}")
+                    self.assertLessEqual(b.life, b.max_life, f"{b.name}: życie ponad maksimum")
                     self.assertGreaterEqual(b.gold, 0, f"{b.name}: ujemne złoto")
 
     def test_zadna_mapa_nie_jest_nieprzechodzalna(self):
-        for system in self.PROGI:
-            lochy, na_mape, _ = self.wyniki[system]
-            for loch in lochy:
-                p = symulacja.proc(na_mape[loch.numer], "wygrana")
-                self.assertGreater(p, 5.0, f"[{system}] mapa {loch.numer} „{loch.name}”: tylko {p:.1f} % zwycięstw")
+        for system in self.THRESHOLDS:
+            dungeons, by_map, _ = self.results[system]
+            for dungeon in dungeons:
+                p = simulation.percent(by_map[dungeon.number], "won")
+                self.assertGreater(p, 5.0, f"[{system}] mapa {dungeon.number} „{dungeon.name}”: tylko {p:.1f} % zwycięstw")
 
     def test_trudnosc_faktycznie_rosnie(self):
         """Finał wyprawy musi kosztować wyraźnie więcej niż jej początek.
@@ -417,21 +417,21 @@ class TestBalans(unittest.TestCase):
         liczba walk, rund i powrotów do ogniska.
         """
         for system in ("crawl", "rpg"):
-            lochy, na_mape, _ = self.wyniki[system]
-            pierwsze = [w for l in lochy if l.trudnosc == 1 for w in na_mape[l.numer]]
-            ostatnie = [w for l in lochy if l.trudnosc == 6 for w in na_mape[l.numer]]
+            dungeons, by_map, _ = self.results[system]
+            first = [w for l in dungeons if l.difficulty == 1 for w in by_map[l.number]]
+            ostatnie = [w for l in dungeons if l.difficulty == 6 for w in by_map[l.number]]
             # Liczba walk jest ślepym miernikiem: na dalszych mapach mocniejsze potwory
             # WYPIERAJĄ słabsze zamiast się dokładać, więc licznik prawie nie drgnie
             # (crawl ×1,07), choć walki trwają o połowę dłużej. Liczymy rundy.
-            for pole, name in (("rundy_walk", "rund walki"), ("smierci", "powrotów do ogniska")):
-                s1 = symulacja.sredn(pierwsze, pole)
-                s6 = symulacja.sredn(ostatnie, pole)
+            for field_name, name in (("fight_rounds", "rund walki"), ("deaths", "powrotów do ogniska")):
+                s1 = simulation.mean(first, field_name)
+                s6 = simulation.mean(ostatnie, field_name)
                 self.assertGreater(s6, s1 * 1.15,
                                    f"{system}: mapa 6 wymaga {s6:.1f} {name} wobec {s1:.1f} "
                                    f"na mapie 1 — finał nie jest trudniejszy")
             # i nie może być odwrotnie: finał ma być najrzadziej wygrywaną mapą wyprawy
-            p1 = symulacja.proc(pierwsze, "wygrana")
-            p6 = symulacja.proc(ostatnie, "wygrana")
+            p1 = simulation.percent(first, "won")
+            p6 = simulation.percent(ostatnie, "won")
             # Tolerancja, bo resztkowa różnica jest strukturalna: mapę 1 gra postać
             # na 1. poziomie bez ekwipunku, mapę 6 — w pełni wyposażona po pięciu
             # mapach. Właściwą treścią testu są rosnące walki i powroty powyżej;
@@ -449,31 +449,31 @@ class TestBalans(unittest.TestCase):
         (odzyskuje tylko 2 życia) sprowadziła to do kilku podejść.
         """
         for system in ("crawl", "rpg"):
-            lochy, na_mape, _ = self.wyniki[system]
-            ostatnie = [w for l in lochy if l.trudnosc == 6 for w in na_mape[l.numer]]
-            powroty = symulacja.sredn(ostatnie, "smierci")
-            self.assertLess(powroty, 15.0,
-                            f"{system}: finał wymaga średnio {powroty:.1f} powrotów do ogniska")
+            dungeons, by_map, _ = self.results[system]
+            ostatnie = [w for l in dungeons if l.difficulty == 6 for w in by_map[l.number]]
+            returns = simulation.mean(ostatnie, "deaths")
+            self.assertLess(returns, 15.0,
+                            f"{system}: finał wymaga średnio {returns:.1f} powrotów do ogniska")
 
     def test_zadna_klasa_nie_jest_bezuzyteczna(self):
-        for system in self.PROGI:
-            _, _, na_klase = self.wyniki[system]
-            wyniki = {n: symulacja.proc(l, "wygrana") for n, l in na_klase.items()}
-            najgorsza = min(wyniki.values())
-            rozstrzal = max(wyniki.values()) - najgorsza
-            self.assertGreater(najgorsza, 45.0, f"{system}: najsłabsza klasa ma {najgorsza:.1f} % — {wyniki}")
-            self.assertLess(rozstrzal, 40.0, f"{system}: rozstrzał klas {rozstrzal:.1f} pp — {wyniki}")
+        for system in self.THRESHOLDS:
+            _, _, by_class = self.results[system]
+            results = {n: simulation.percent(l, "won") for n, l in by_class.items()}
+            worst_one = min(results.values())
+            spread = max(results.values()) - worst_one
+            self.assertGreater(worst_one, 45.0, f"{system}: najsłabsza klasa ma {worst_one:.1f} % — {results}")
+            self.assertLess(spread, 40.0, f"{system}: rozstrzał klas {spread:.1f} pp — {results}")
 
     def test_partia_nie_ciagnie_sie_bez_konca(self):
-        for system in self.PROGI:
-            tury = symulacja.sredn(self._wszystkie(system), "tury")
-            self.assertLess(tury, 150, f"{system}: średnio {tury:.0f} tur na partię — za długo")
+        for system in self.THRESHOLDS:
+            turns = simulation.mean(self._all_results(system), "turns")
+            self.assertLess(turns, 150, f"{system}: średnio {turns:.0f} tur na partię — za długo")
 
     def test_gracz_dociera_do_bossa_z_zapasem_zycia(self):
         """Jeśli bohater staje przed bossem na ostatnim życiu, walka jest fikcją."""
-        for system in self.PROGI:
-            wygrane = [w for w in self._wszystkie(system) if w.wygrana]
-            sr = sum(w.zycie_przed_bossem for w in wygrane) / len(wygrane)
+        for system in self.THRESHOLDS:
+            won_games = [w for w in self._all_results(system) if w.won]
+            sr = sum(w.life_before_boss for w in won_games) / len(won_games)
             self.assertGreater(sr, 2.0, f"{system}: średnio {sr:.1f} życia przed bossem")
 
 
@@ -485,36 +485,36 @@ class TestWalkiSaDoWygrania(unittest.TestCase):
     pilnuje statystyk bazowych, a `test_zdolnosci_nie_sa_nieskonczone` treści zdolności.
     """
 
-    POWTORZEN = 4000
+    REPEATS = 4000
     # Wojownik z Szybkiego Lochu
-    G_ZYCIE, G_ATAK, G_OBRONA = 7, 2, 1
+    HERO_LIFE, HERO_ATTACK, HERO_DEFENSE = 7, 2, 1
 
     @classmethod
     def setUpClass(cls):
-        cls.monsters = json.loads((DANE / "monsters.json").read_text(encoding="utf-8"))
+        cls.monsters = json.loads((DATA / "monsters.json").read_text(encoding="utf-8"))
 
-    def szansa(self, p_zycie, p_atak):
+    def win_chance(self, monster_life, monster_attack):
         rng = random.Random(2024)
-        wygrane = 0
-        for _ in range(self.POWTORZEN):
-            zp, zg, shield = p_zycie, self.G_ZYCIE, self.G_OBRONA
-            while zp > 0 and zg > 0:
-                rg = rng.randint(1, 6) + self.G_ATAK
-                rp = rng.randint(1, 6) + p_atak
-                if rg > rp:
-                    zp -= 2 if rg - rp >= 4 else 1
-                elif rp > rg:
+        won_games = 0
+        for _ in range(self.REPEATS):
+            monster_life_left, hero_life, shield = monster_life, self.HERO_LIFE, self.HERO_DEFENSE
+            while monster_life_left > 0 and hero_life > 0:
+                hero_total = rng.randint(1, 6) + self.HERO_ATTACK
+                monster_total = rng.randint(1, 6) + monster_attack
+                if hero_total > monster_total:
+                    monster_life_left -= 2 if hero_total - monster_total >= 4 else 1
+                elif monster_total > hero_total:
                     if shield:
                         shield -= 1
                     else:
-                        zg -= 2 if rp - rg >= 4 else 1
-            wygrane += zp <= 0 and zg > 0
-        return 100 * wygrane / self.POWTORZEN
+                        hero_life -= 2 if monster_total - hero_total >= 4 else 1
+            won_games += monster_life_left <= 0 and hero_life > 0
+        return 100 * won_games / self.REPEATS
 
     def test_kazdy_potwor_daje_szanse_swiezemu_bohaterowi(self):
         for level in ("level1", "level2", "level3"):
             for m in self.monsters[level]:
-                s = self.szansa(m["life"], m["attack"])
+                s = self.win_chance(m["life"], m["attack"])
                 self.assertGreater(
                     s, 25.0,
                     f"{m['name']} (Ż{m['life']} A+{m['attack']}): tylko {s:.1f} % szans — "
@@ -527,22 +527,22 @@ class TestWalkiSaDoWygrania(unittest.TestCase):
         Świeży Wojownik ma przeciw niemu ok. 4 % i tak ma być — finał wymaga przygotowania.
         """
         fin = self.monsters["bosses"]["systems"]["crawl"]["final"]
-        self.G_ATAK, self.G_OBRONA = 4, 2
-        s = self.szansa(fin["life"], fin["attack"])
-        self.G_ATAK, self.G_OBRONA = 2, 1
+        self.HERO_ATTACK, self.HERO_DEFENSE = 4, 2
+        s = self.win_chance(fin["life"], fin["attack"])
+        self.HERO_ATTACK, self.HERO_DEFENSE = 2, 1
         self.assertGreater(s, 40.0, f"boss finałowy nawet dla wyposażonego bohatera: {s:.1f} %")
 
     def test_zdolnosci_nie_sa_nieskonczone(self):
         """Regeneracja albo redukcja obrażeń bez limitu czyni walkę niemożliwą."""
-        zakazane = ("na rundę", "każdej rundy", "co rundę", "na koniec każdej")
+        forbidden = ("na rundę", "każdej rundy", "co rundę", "na koniec każdej")
         for level in ("level1", "level2", "level3"):
             for m in self.monsters[level]:
                 ability_text = m["ability_text"].lower()
                 if "regener" in ability_text or "heals" in ability_text:
-                    for fraza in zakazane:
+                    for phrase in forbidden:
                         self.assertNotIn(
-                            fraza, ability_text,
-                            f"{m['name']}: leczenie bez limitu („{fraza}”) — "
+                            phrase, ability_text,
+                            f"{m['name']}: leczenie bez limitu („{phrase}”) — "
                             f"potwór leczy się szybciej, niż da się go zranić")
                 if "odejmij 1 od każdego" in ability_text:
                     self.fail(f"{m['name']}: stała redukcja obrażeń zeruje trafienia (zadają 1)")
@@ -552,35 +552,35 @@ class TestTabelaLiczbLosowych(unittest.TestCase):
     """Tabela zastępuje kostki w wersji kieszonkowej — musi być naprawdę losowa."""
 
     def test_ciag_przechodzi_wlasna_kontrole(self):
-        self.assertEqual(losowe.sprawdz(), [])
+        self.assertEqual(random_table.validate(), [])
 
     def test_rozklad_jest_rownomierny(self):
         from collections import Counter
-        plaskie = [x for para in losowe.ciag_par() for x in para]
-        licz = Counter(plaskie)
-        oczek = len(plaskie) / 6
+        flat = [x for pair in random_table.roll_pairs() for x in pair]
+        tally = Counter(flat)
+        expected = len(flat) / 6
         for value in range(1, 7):
-            self.assertLess(abs(licz[value] - oczek) / oczek, 0.10,
-                            f"wartość {value}: {licz[value]} zamiast ~{oczek:.0f}")
+            self.assertLess(abs(tally[value] - expected) / expected, 0.10,
+                            f"wartość {value}: {tally[value]} zamiast ~{expected:.0f}")
 
     def test_bloki_maja_wlasciwy_ksztalt(self):
-        bl = losowe.bloki()
-        self.assertEqual(len(bl), 4)
-        for b in bl:
-            self.assertEqual(len(b["wiersze"]), losowe.WIERSZY)
-            for w in b["wiersze"]:
-                self.assertEqual(len(w), losowe.KOLUMN)
+        blocks_list = random_table.blocks()
+        self.assertEqual(len(blocks_list), 4)
+        for b in blocks_list:
+            self.assertEqual(len(b["rows"]), random_table.ROWS)
+            for w in b["rows"]:
+                self.assertEqual(len(w), random_table.COLUMNS)
                 for a, c in w:
                     self.assertIn(a, range(1, 7))
                     self.assertIn(c, range(1, 7))
 
     def test_numeracja_pol_jest_ciagla(self):
-        bl = losowe.bloki()
-        for i, b in enumerate(bl):
-            self.assertEqual(b["od"], i * losowe.NA_BLOK + 1)
+        blocks_list = random_table.blocks()
+        for i, b in enumerate(blocks_list):
+            self.assertEqual(b["first"], i * random_table.PER_BLOCK + 1)
 
     def test_ciag_jest_deterministyczny(self):
-        self.assertEqual(losowe.ciag_par(), losowe.ciag_par())
+        self.assertEqual(random_table.roll_pairs(), random_table.roll_pairs())
 
 
 class TestSpojnoscZasadZDanymi(unittest.TestCase):
@@ -588,9 +588,9 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.d = wczytaj_wszystko()
-        cls.szablony = {p.name: p.read_text(encoding="utf-8")
-                        for p in (KORZEN / "templates").glob("*.j2")}
+        cls.d = load_all()
+        cls.templates = {p.name: p.read_text(encoding="utf-8")
+                        for p in (ROOT / "templates").glob("*.j2")}
 
     def test_wzor_ataku_rpg_zgadza_sie_z_arkuszami(self):
         """Arkusze muszą opisywać wzór, którym naprawdę liczy się ATAK.
@@ -607,7 +607,7 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
 
         # arkusze muszą mówić o połowie atrybutu, a nie o samym atrybucie
         for name in ("zasady_rpg.html.j2", "klasy_czary.html.j2", "zine_rpg.html.j2"):
-            text = self.szablony[name].replace("\n", " ")
+            text = self.templates[name].replace("\n", " ")
             self.assertIn("połowa SIŁY", text,
                           f"{name}: opis ATAK-u nie mówi o połowie atrybutu")
             self.assertNotRegex(
@@ -618,15 +618,15 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         # i sam wzór z danych musi się zgadzać z tym, co liczy symulator.
         # Symulator rozdaje 2 punkty startowe, bo zasady tego wymagają i bohater
         # bez nich nie istnieje — dlatego liczymy ATAK po rozdaniu.
-        for b, k in zip(symulacja.bohaterowie("rpg", self.d["classes"]), self.d["classes"]["rpg"]):
-            atr = dict(k["attributes"])
-            rozdane = k.get("starting_allocation", {})
-            self.assertEqual(sum(rozdane.values()), 2, f"{k['name']}: rozdanie ≠ 2 punkty")
-            for name, count in rozdane.items():
-                atr[name] += count
-                self.assertLessEqual(atr[name], 5, f"{k['name']}: {name} ponad limit 5")
-            oczek = k["weapon_bonus"] + atr[k["attack_attribute"]] // 2
-            self.assertEqual(b.attack, oczek, f"{k['name']}: symulator liczy ATAK inaczej")
+        for b, k in zip(simulation.heroes_for("rpg", self.d["classes"]), self.d["classes"]["rpg"]):
+            attributes_now = dict(k["attributes"])
+            allocated = k.get("starting_allocation", {})
+            self.assertEqual(sum(allocated.values()), 2, f"{k['name']}: rozdanie ≠ 2 punkty")
+            for name, count in allocated.items():
+                attributes_now[name] += count
+                self.assertLessEqual(attributes_now[name], 5, f"{k['name']}: {name} ponad limit 5")
+            expected = k["weapon_bonus"] + attributes_now[k["attack_attribute"]] // 2
+            self.assertEqual(b.attack, expected, f"{k['name']}: symulator liczy ATAK inaczej")
 
     def test_limit_slotow_zgadza_sie_z_arkuszami(self):
         """Liczba slotów z danych musi być tą samą, którą drukują zasady.
@@ -635,15 +635,15 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         dochodził do finału z 28 miksturami, przez co żaden boss nie stanowił zagrożenia
         (98 % przejść w Pełnej Wyprawie).
         """
-        oczek = {"crawl": (3, "zasady_crawl.html.j2", "3 SLOTY"),
+        expected = {"crawl": (3, "zasady_crawl.html.j2", "3 SLOTY"),
                  "rpg": (8, "zasady_rpg.html.j2", "8 slotów")}
-        for grupa, (count, szablon, fraza) in oczek.items():
-            for k in self.d["classes"][grupa]:
-                self.assertEqual(k["slots"], count, f"{grupa}/{k['name']}: inna liczba slotów")
+        for group, (count, template, phrase) in expected.items():
+            for k in self.d["classes"][group]:
+                self.assertEqual(k["slots"], count, f"{group}/{k['name']}: inna liczba slotów")
                 self.assertLess(k["starting_slots"], k["slots"],
-                                f"{grupa}/{k['name']}: sam ekwipunek startowy zapycha plecak")
-            self.assertIn(fraza, self.szablony[szablon],
-                          f"{szablon} nie drukuje limitu {count} slotów")
+                                f"{group}/{k['name']}: sam ekwipunek startowy zapycha plecak")
+            self.assertIn(phrase, self.templates[template],
+                          f"{template} nie drukuje limitu {count} slotów")
 
     def test_bossowie_jednej_wyprawy_nie_powtarzaja_zdolnosci(self):
         """Zdolność i łup bierze się z seeda mapy, nie z jej numeru w wyprawie.
@@ -652,24 +652,24 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         identyczną zdolność i identyczny łup, a bossowie pierwszych map też.
         """
         bosses = self.d["monsters"]["bosses"]
-        for pole in ("abilities", "loot"):
-            self.assertGreaterEqual(len(bosses[pole]), 12,
-                                    f"za mało pozycji {pole} — 24 bossów będzie się powtarzać")
+        for field_name in ("abilities", "loot"):
+            self.assertGreaterEqual(len(bosses[field_name]), 12,
+                                    f"za mało pozycji {field_name} — 24 bossów będzie się powtarzać")
         for system in ("crawl", "rpg"):
-            lochy = dungeon.zbuduj_zestaw(system, self.d["campaigns"])
-            finalowe = [l for l in lochy if l.final]
+            dungeons = build_set(system, self.d["campaigns"])
+            final_dungeons = [l for l in dungeons if l.final]
             mix = lambda s: (s // 11 + s) % len(bosses["abilities"])  # noqa: E731
-            indeksy = {mix(l.seed) for l in finalowe}
-            self.assertEqual(len(indeksy), len(finalowe),
-                             f"{system}: Władcy Wypraw powtarzają zdolności {sorted(indeksy)}")
-            for maps in (lochy[i:i + 6] for i in range(0, len(lochy), 6)):
-                uzyte = [mix(l.seed) for l in maps]
-                self.assertEqual(len(set(uzyte)), len(uzyte),
+            indexes = {mix(l.seed) for l in final_dungeons}
+            self.assertEqual(len(indexes), len(final_dungeons),
+                             f"{system}: Władcy Wypraw powtarzają zdolności {sorted(indexes)}")
+            for maps in (dungeons[i:i + 6] for i in range(0, len(dungeons), 6)):
+                used_indexes = [mix(l.seed) for l in maps]
+                self.assertEqual(len(set(used_indexes)), len(used_indexes),
                                  f"{system}: zdolność powtarza się w jednej wyprawie")
 
     def test_tor_ran_bossa_miesci_najtwardszego(self):
         """Arkusz wyprawy musi mieć dość kratek na życie najtwardszego bossa."""
-        self.assertIn("zycie_najtwardszego", self.szablony["arkusz_wyprawy.html.j2"],
+        self.assertIn("zycie_najtwardszego", self.templates["arkusz_wyprawy.html.j2"],
                       "tor ran bossa jest wpisany na sztywno zamiast liczony z danych")
 
     def test_tory_na_arkuszu_miesza_realne_wartosci(self):
@@ -680,40 +680,40 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         ponad 100. Wartość, której nie da się zapisać, unieważnia cały arkusz.
         """
         import re
-        text = self.szablony["arkusz_wyprawy.html.j2"]
+        text = self.templates["arkusz_wyprawy.html.j2"]
         tory = {}
-        for etykieta, wyrazenie in re.findall(
+        for label, expression in re.findall(
                 r'et-mini">([^<]+?)(?:\s*—[^<]*)?</div>\s*\{\{ m\.tor\(([^,]+),', text):
-            tory.setdefault(etykieta.strip(), []).append(wyrazenie.strip())
+            tory.setdefault(label.strip(), []).append(expression.strip())
 
         classes = self.d["classes"]
         # maksymalne życie: baza + przyrost z czterech awansów
-        zycie_max = max(k["base_life"] + 4 * k["per_level"]["life"] for k in classes["rpg"])
-        mana_max = max(k["attributes"]["mind"] + sum(k.get("starting_allocation", {}).get("mind", 0)
+        max_life = max(k["base_life"] + 4 * k["per_level"]["life"] for k in classes["rpg"])
+        max_mana = max(k["attributes"]["mind"] + sum(k.get("starting_allocation", {}).get("mind", 0)
                                                     for _ in [0]) + 4 * k["per_level"]["mana"]
                        for k in classes["rpg"] if k["per_level"]["mana"])
 
-        def pojemnosci(etykieta):
+        def capacities(label):
             """Wszystkie warianty toru o tej etykiecie — arkusz ma osobne dla dzieci."""
-            wyrazenia = tory.get(etykieta)
-            self.assertIsNotNone(wyrazenia, f"nie ma toru „{etykieta}” na arkuszu wyprawy")
+            expressions = tory.get(label)
+            self.assertIsNotNone(expressions, f"nie ma toru „{label}” na arkuszu wyprawy")
             out = []
-            for w in wyrazenia:
-                liczby = [int(x) for x in re.findall(r"\b(\d+)\b", w)]
-                if liczby:      # brak liczby = tor liczony z danych, pilnuje go inny test
-                    out.append(max(liczby))
+            for w in expressions:
+                numbers = [int(x) for x in re.findall(r"\b(\d+)\b", w)]
+                if numbers:      # brak liczby = tor liczony z danych, pilnuje go inny test
+                    out.append(max(numbers))
             return out
 
-        def pojemnosc(etykieta, minimum, description):
-            dost = pojemnosci(etykieta)
-            if not dost:
+        def capacity(label, minimum, description):
+            capacity_found = capacities(label)
+            if not capacity_found:
                 return
             self.assertGreaterEqual(
-                max(dost), minimum,
-                f"tor „{etykieta}” ma najwyżej {max(dost)} kratek, a {description} sięga {minimum}")
+                max(capacity_found), minimum,
+                f"tor „{label}” ma najwyżej {max(capacity_found)} kratek, a {description} sięga {minimum}")
 
-        pojemnosc("Życie", zycie_max, "maksymalne życie bohatera RPG")
-        pojemnosc("Mana / wiara", mana_max, "maksymalna mana")
+        capacity("Życie", max_life, "maksymalne życie bohatera RPG")
+        capacity("Mana / wiara", max_mana, "maksymalna mana")
 
         # złoto nie może być torem — realne stany idą w setki
         self.assertNotRegex(
@@ -723,19 +723,19 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         # Liczba potworów i ognisk na najgęstszej mapie. Arkusz ma dwa warianty toru
         # potworów — mniejszy dla dzieci, większy dla pozostałych — więc każdy system
         # porównujemy z pojemnością, która mu przysługuje.
-        def najwiecej(systems, co):
+        def most(systems, co):
             return max(
-                (sum(l.licznik().get(f"monster{i}", 0) for i in (1, 2, 3)) if co == "monsters"
-                 else l.licznik().get(co, 0))
-                for s in systems for l in dungeon.zbuduj_zestaw(s, self.d["campaigns"]))
+                (sum(l.content_counts().get(f"monster{i}", 0) for i in (1, 2, 3)) if co == "monsters"
+                 else l.content_counts().get(co, 0))
+                for s in systems for l in build_set(s, self.d["campaigns"]))
 
-        dost = sorted(pojemnosci("Pokonane potwory"))
-        self.assertGreaterEqual(len(dost), 2, "arkusz stracił jeden z wariantów toru potworów")
-        self.assertGreaterEqual(dost[0], najwiecej(["kids"], "monsters"),
+        capacity_found = sorted(capacities("Pokonane potwory"))
+        self.assertGreaterEqual(len(capacity_found), 2, "arkusz stracił jeden z wariantów toru potworów")
+        self.assertGreaterEqual(capacity_found[0], most(["kids"], "monsters"),
                                 "tor potworów dla dzieci za mały")
-        self.assertGreaterEqual(dost[-1], najwiecej(["crawl", "rpg"], "monsters"),
+        self.assertGreaterEqual(capacity_found[-1], most(["crawl", "rpg"], "monsters"),
                                 "tor potworów dla crawla/RPG za mały")
-        pojemnosc("Wykorzystane ogniska", najwiecej(["crawl", "rpg"], "campfire"), "liczba ognisk")
+        capacity("Wykorzystane ogniska", most(["crawl", "rpg"], "campfire"), "liczba ognisk")
 
     def test_szablony_map_kieszonkowych_znaja_wszystkie_komnaty(self):
         """Mini-mapy w książeczce mają własny słownik ikon — też musi być kompletny.
@@ -743,12 +743,12 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         `IKONY[k.tresc]` przy StrictUndefined wywala cały build, a `_kwoty(kieszonkowy=True)`
         generuje inny zestaw komnat niż mapy A4, których pilnuje test obok.
         """
-        rodzaje = set()
+        kinds = set()
         for system in ("kids", "crawl", "rpg"):
-            for loch in dungeon.zbuduj_kieszonkowe(system, self.d["campaigns"]):
-                rodzaje |= {k.text for k in loch.wszystkie()}
-        zine_j2 = self.szablony["zine_gra.html.j2"]
-        for r in rodzaje:
+            for dungeon in build_pocket_set(system, self.d["campaigns"]):
+                kinds |= {k.content for k in dungeon.all_rooms()}
+        zine_j2 = self.templates["zine_gra.html.j2"]
+        for r in kinds:
             self.assertIn(f'"{r}"', zine_j2,
                           f"szablon mini-mapy nie zna zawartości „{r}”")
 
@@ -772,7 +772,7 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         self.assertEqual(len(monsters["bosses"]["ability_effects"]),
                          len(monsters["bosses"]["abilities"]),
                          "liczba maszynowych opisów zdolności bossów ≠ liczba opisów tekstowych")
-        for name, tabela in (("treasures/potion", treasures["potion"]),
+        for name, table in (("treasures/potion", treasures["potion"]),
                               ("treasures/altar", treasures["altar"]),
                               ("events/traps", events["traps"]),
                               ("events/riddles", events["riddles"]),
@@ -780,37 +780,37 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
                               ("events/web", events["web"]),
                               ("events/water", events["water"]),
                               ("events/dungeon_entrance", events["dungeon_entrance"])):
-            for w in tabela:
+            for w in table:
                 if "_rule" in w:
                     continue
                 self.assertIn("sim_effect", w,
                               f"{name}: pozycja bez `efekt_sim` — symulator ją pominie")
 
         # 2. symulator interpretuje każdy użyty klucz
-        klucze = set()
+        seen_keys = set()
         for level in ("level1", "level2", "level3"):
             for m in monsters[level]:
-                klucze |= set(m["effect"])
+                seen_keys |= set(m["effect"])
         for e in monsters["bosses"]["ability_effects"]:
-            klucze |= set(e)
+            seen_keys |= set(e)
 
-        def zbierz(o):
+        def collect(o):
             if isinstance(o, dict):
                 for k, v in o.items():
-                    klucze.add(k)
-                    zbierz(v)
+                    seen_keys.add(k)
+                    collect(v)
             elif isinstance(o, list):
                 for v in o:
-                    zbierz(v)
+                    collect(v)
 
-        for tabela in (treasures["potion"], treasures["altar"], events["traps"],
+        for table in (treasures["potion"], treasures["altar"], events["traps"],
                        events["riddles"], events["skull"], events["web"],
                        events["water"], events["dungeon_entrance"]):
-            for w in tabela:
-                zbierz(w.get("sim_effect", {}))
+            for w in table:
+                collect(w.get("sim_effect", {}))
 
-        kod = (KORZEN / "build" / "symulacja.py").read_text(encoding="utf-8")
-        nieznane = sorted(k for k in klucze if f'"{k}"' not in kod)
+        source_code = (ROOT / "build" / "simulation.py").read_text(encoding="utf-8")
+        nieznane = sorted(k for k in seen_keys if f'"{k}"' not in source_code)
         self.assertEqual(nieznane, [],
                          f"symulator nie interpretuje kluczy efektów: {nieznane}")
 
@@ -822,30 +822,30 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         premię na jedną mapę. Ten test wiąże je z powrotem.
         """
         import re
-        reguly = [
+        rules = [
             (r"tracisz \d+ życi|tracisz \d+ serc|strać \d+ życi", "life_loss", "utrata życia"),
             (r"tracisz (?:kolejkę|\d+ kolejk)", "lost_turns", "utrata tury"),
             (r"na stałe", "na_stale", "trwały bonus"),
             (r"wracasz do wejścia", "return_to_entrance", "powrót do wejścia"),
         ]
         w, s = self.d["events"], self.d["treasures"]
-        pary = ([(f"pułapka {e['sum']}", e["penalty"], e["sim_effect"]) for e in w["traps"]]
+        pairs = ([(f"pułapka {e['sum']}", e["penalty"], e["sim_effect"]) for e in w["traps"]]
                 + [(f"zagadka {e['sum']}", e["text"], e["sim_effect"]) for e in w["riddles"]]
                 + [(f"ołtarz {e['d']}", e["effect"], e["sim_effect"]) for e in s["altar"]]
                 + [(f"mikstura {e['d']}", e["effect"], e["sim_effect"]) for e in s["potion"]])
         for key in ("skull", "web", "water", "dungeon_entrance"):
-            pary += [(f"{key} {e['d']}", e["text"], e["sim_effect"])
+            pairs += [(f"{key} {e['d']}", e["text"], e["sim_effect"])
                      for e in w[key] if "d" in e]
 
-        for name, tekst, ef in pary:
-            zapis = json.dumps(ef, ensure_ascii=False)
-            for wzor, fragment, description in reguly:
-                w_tekscie = re.search(wzor, tekst, re.IGNORECASE) is not None
-                w_efekcie = fragment in zapis
+        for name, text_content, effect_spec in pairs:
+            effect_json = json.dumps(effect_spec, ensure_ascii=False)
+            for regex, fragment, description in rules:
+                in_text = re.search(regex, text_content, re.IGNORECASE) is not None
+                in_effect = fragment in effect_json
                 self.assertEqual(
-                    w_tekscie, w_efekcie,
-                    f"{name}: „{description}” jest w tekście={w_tekscie}, a w efekcie={w_efekcie} "
-                    f"— opis i maszynowy zapis się rozjechały: {tekst[:60]}")
+                    in_text, in_effect,
+                    f"{name}: „{description}” jest w tekście={in_text}, a w efekcie={in_effect} "
+                    f"— opis i maszynowy zapis się rozjechały: {text_content[:60]}")
 
         # mikstura obiecująca konkretną liczbę żyć musi tyle leczyć
         for m in s["potion"]:
@@ -863,25 +863,25 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         """
         import random as _r
         bosses = self.d["monsters"]["bosses"]
-        pary = list(zip(bosses["abilities"], bosses["ability_effects"]))
-        pary += [(m["ability_text"], m["effect"]) for poz in ("level1", "level2", "level3")
-                 for m in self.d["monsters"][poz]]
-        for tekst, ef in pary:
-            if "raz na walk" not in tekst.lower():
+        pairs = list(zip(bosses["abilities"], bosses["ability_effects"]))
+        pairs += [(m["ability_text"], m["effect"]) for position in ("level1", "level2", "level3")
+                 for m in self.d["monsters"][position]]
+        for text_content, effect_spec in pairs:
+            if "raz na walk" not in text_content.lower():
                 continue
             # Nie mierzymy długości walki — „przyzywa" legalnie ją wydłuża, bo dokłada
             # przeciwnikowi życia. Liczymy, ile RAZY zdolność odpaliła.
-            for ziarno in range(40):
-                b = symulacja.bohaterowie("crawl", self.d["classes"])[0]
+            for hash_seed in range(40):
+                b = simulation.heroes_for("crawl", self.d["classes"])[0]
                 b.reset()
-                b.life = b.zycie_max = 400      # nie zginie — walka potrwa długo
-                stan = {}
-                symulacja.fight(_r.Random(ziarno), b, 40, 0,
-                                moze_uciec=False, effect=ef, stan=stan)
-                for key, count in stan.get("uzycia", {}).items():
+                b.life = b.max_life = 400      # nie zginie — walka potrwa długo
+                state = {}
+                simulation.fight(_r.Random(hash_seed), b, 40, 0,
+                                can_flee=False, effect=effect_spec, state=state)
+                for key, count in state.get("ability_uses", {}).items():
                     self.assertLessEqual(
                         count, 1,
-                        f"zdolność „{tekst[:45]}…” mówi „raz na walkę”, a `{key}` "
+                        f"zdolność „{text_content[:45]}…” mówi „raz na walkę”, a `{key}` "
                         f"odpaliło {count}× w jednej walce")
 
     def test_dokumentacja_podaje_aktualne_liczby(self):
@@ -892,21 +892,21 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         """
         import re
         import unittest as _u
-        ile_testow = sum(
-            1 for klasa in (TestDane, TestGeneratorLochow, TestSpojnoscZasadZDanymi,
+        test_count = sum(
+            1 for hero_class in (TestDane, TestGeneratorLochow, TestSpojnoscZasadZDanymi,
                             TestTabelaLiczbLosowych, TestWalkiSaDoWygrania, TestBalans)
-            for name in dir(klasa) if name.startswith("test_"))
-        ile_map = sum(len(dungeon.zbuduj_zestaw(s, self.d["campaigns"]))
-                      + len(dungeon.zbuduj_kieszonkowe(s, self.d["campaigns"]))
+            for name in dir(hero_class) if name.startswith("test_"))
+        map_count = sum(len(build_set(s, self.d["campaigns"]))
+                      + len(build_pocket_set(s, self.d["campaigns"]))
                       for s in ("kids", "crawl", "rpg"))
-        for plik in ("CLAUDE.md", "README.md"):
-            text = (KORZEN / plik).read_text(encoding="utf-8")
-            for wzor, oczek, co in ((r"(\d+)\s+test", ile_testow, "testów"),
-                                    (r"(\d+)\s+map", ile_map, "map")):
-                znalezione = {int(m) for m in re.findall(wzor, text)}
-                if znalezione:
-                    self.assertIn(oczek, znalezione,
-                                  f"{plik}: podaje {sorted(znalezione)} {co}, a jest {oczek}")
+        for stem in ("CLAUDE.md", "README.md"):
+            text = (ROOT / stem).read_text(encoding="utf-8")
+            for regex, expected, co in ((r"(\d+)\s+test", test_count, "testów"),
+                                    (r"(\d+)\s+map", map_count, "map")):
+                found = {int(m) for m in re.findall(regex, text)}
+                if found:
+                    self.assertIn(expected, found,
+                                  f"{stem}: podaje {sorted(found)} {co}, a jest {expected}")
 
     def test_cudzyslowy_sa_sparowane(self):
         """Polski cudzysłów otwiera „ i zamyka ” — nie prostym znakiem cala.
@@ -915,13 +915,13 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         prostym `"`, co na wydruku wygląda jak literówka. Liczymy oba znaki w każdym
         pliku, który trafia na papier.
         """
-        for katalog, wzorzec in ((KORZEN / "templates", "*.j2"), (DANE, "*.json")):
-            for p in sorted(katalog.glob(wzorzec)):
+        for directory, pattern in ((ROOT / "templates", "*.j2"), (DATA, "*.json")):
+            for p in sorted(directory.glob(pattern)):
                 text = p.read_text(encoding="utf-8")
-                otwiera, zamyka = text.count("„"), text.count("”")
+                opening, closing = text.count("„"), text.count("”")
                 self.assertEqual(
-                    otwiera, zamyka,
-                    f"{p.name}: {otwiera} cudzysłowów otwierających „ i {zamyka} "
+                    opening, closing,
+                    f"{p.name}: {opening} cudzysłowów otwierających „ i {closing} "
                     f"zamykających ” — któryś zamknięto prostym znakiem")
 
     def test_tryb_oszczedny_gasi_wszystkie_tla(self):
@@ -932,23 +932,23 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         deklarujemy zmiennymi, bo tylko one mają nadpisanie w `:root[data-ink="low"]`.
         """
         import re
-        wzor = re.compile(r"background(?:-color)?:\s*(#[0-9a-fA-F]{3,6})")
-        biel = {"#fff", "#ffffff", "#FFF", "#FFFFFF"}
-        pliki = list((KORZEN / "assets" / "css").glob("*.css")) + \
-                list((KORZEN / "templates").glob("*.j2"))
+        regex = re.compile(r"background(?:-color)?:\s*(#[0-9a-fA-F]{3,6})")
+        white = {"#fff", "#ffffff", "#FFF", "#FFFFFF"}
+        pliki = list((ROOT / "assets" / "css").glob("*.css")) + \
+                list((ROOT / "templates").glob("*.j2"))
         for p in pliki:
             text = p.read_text(encoding="utf-8")
-            for nr, linia in enumerate(text.splitlines(), 1):
-                if 'data-ink="low"' in linia:
+            for number, line in enumerate(text.splitlines(), 1):
+                if 'data-ink="low"' in line:
                     continue        # to właśnie nadpisania trybu oszczędnego
-                m = wzor.search(linia)
-                if m and m.group(1) not in biel:
+                m = regex.search(line)
+                if m and m.group(1) not in white:
                     # dopuszczamy, jeśli tuż obok jest jawne nadpisanie dla trybu low
-                    selektor = linia.split("{")[0].strip().rstrip("{").strip()
-                    nadpisane = f'data-ink="low"] {selektor}' in text
+                    selector = line.split("{")[0].strip().rstrip("{").strip()
+                    overridden = f'data-ink="low"] {selector}' in text
                     self.assertTrue(
-                        nadpisane,
-                        f"{p.name}:{nr}: tło {m.group(1)} wpisane hexem nie zgaśnie "
+                        overridden,
+                        f"{p.name}:{number}: tło {m.group(1)} wpisane hexem nie zgaśnie "
                         f"w trybie --ink low — użyj zmiennej CSS",
                     )
 
@@ -960,20 +960,20 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         Lochu i u dzieci — a te same tabele bossów drukujemy na wszystkich mapach.
         """
         import re
-        tylko_rpg = re.compile(
+        rpg_only = re.compile(
             r"bonus\w*\s+broni|racj\w*|\bman[aęy]\b|\bwiar[aęy]\b|\bPD\b"
             r"|atrybut\w*|\bSIŁA\b|\bZRĘCZNOŚĆ\b|\bUMYSŁ\b", re.IGNORECASE)
         bosses = self.d["monsters"]["bosses"]
-        teksty = (bosses["abilities"] + bosses["resistances"] + bosses["final_phases"]
+        texts = (bosses["abilities"] + bosses["resistances"] + bosses["final_phases"]
                   + [bosses["return_to_boss"]])
-        for z in teksty:
-            self.assertIsNone(tylko_rpg.search(z),
+        for z in texts:
+            self.assertIsNone(rpg_only.search(z),
                               f"zdolność bossa odwołuje się do zasady spoza Szybkiego Lochu: {z}")
         # w łupach dopuszczamy jawny dopisek „(w Pełnej Wyprawie)"
         for z in bosses["loot"] + [bosses["final_loot"]]:
             if "Pełnej Wyprawie" in z:
                 continue
-            self.assertIsNone(tylko_rpg.search(z), f"łup bossa spoza Szybkiego Lochu: {z}")
+            self.assertIsNone(rpg_only.search(z), f"łup bossa spoza Szybkiego Lochu: {z}")
 
     def test_tabele_nie_mowia_o_racjach_poza_pelna_wyprawa(self):
         """Racje to zasada wyłącznie Pełnej Wyprawy, a tabele są wspólne.
@@ -981,17 +981,17 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         Kupiec sprzedawał racje, ognisko je znajdowało, a wejście do lochu je zabierało —
         wszystko to drukowało się także w Szybkim Lochu, który nie ma toru racji.
         """
-        wspolne = [
+        shared = [
             *self.d["treasures"]["merchant"],
             *[w for w in self.d["events"]["campfire"] if "d" in w],
             *self.d["events"]["dungeon_entrance"],
         ]
-        for w in wspolne:
-            tekst = " ".join(str(v) for v in w.values())
-            if "Pełnej Wyprawie" in tekst:      # jawny dopisek „tylko w RPG" jest OK
+        for w in shared:
+            text_content = " ".join(str(v) for v in w.values())
+            if "Pełnej Wyprawie" in text_content:      # jawny dopisek „tylko w RPG" jest OK
                 continue
-            self.assertNotRegex(tekst, r"[Rr]acj",
-                                f"tabela wspólna dla wszystkich systemów mówi o racjach: {tekst}")
+            self.assertNotRegex(text_content, r"[Rr]acj",
+                                f"tabela wspólna dla wszystkich systemów mówi o racjach: {text_content}")
 
     def test_testy_atrybutow_uzywaja_jednej_notacji(self):
         """W tabelach próg to liczba dla rzutu k6 + atrybut, nie 'atrybut ≥ N'."""
@@ -1000,13 +1000,13 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
             self.assertIn(int(p["test"].split()[-1]), (7, 8, 9), p["name"])
 
     def test_kazdy_szablon_mapy_zna_wszystkie_rodzaje_komnat(self):
-        rodzaje = set()
+        kinds = set()
         for system in ("kids", "crawl", "rpg"):
-            for loch in dungeon.zbuduj_zestaw(system, self.d["campaigns"]):
-                rodzaje |= {k.text for k in loch.wszystkie()}
-        mapa_j2 = self.szablony["mapy.html.j2"]
-        for r in rodzaje:
-            self.assertIn(f'"{r}"', mapa_j2, f"szablon mapy nie zna zawartości „{r}”")
+            for dungeon in build_set(system, self.d["campaigns"]):
+                kinds |= {k.content for k in dungeon.all_rooms()}
+        map_template = self.templates["mapy.html.j2"]
+        for r in kinds:
+            self.assertIn(f'"{r}"', map_template, f"szablon mapy nie zna zawartości „{r}”")
 
     def test_plansze_lochow_nie_maja_pol_do_pisania(self):
         """Mapy idą do laminatu — cały stan partii mieszka na Arkuszu wyprawy.
@@ -1015,24 +1015,24 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
         Wystarczy, że ktoś nieopatrznie doda tam choć jedną linijkę do wpisania,
         a zalaminowany komplet przestaje działać.
         """
-        mapa_j2 = self.szablony["mapy.html.j2"]
-        for pole in ("m.tor(", "m.linie(", "write-line", "write-box"):
-            self.assertNotIn(pole, mapa_j2,
-                             f"szablon mapy znów ma pole do pisania: {pole}")
+        map_template = self.templates["mapy.html.j2"]
+        for field_name in ("m.tor(", "m.linie(", "write-line", "write-box"):
+            self.assertNotIn(field_name, map_template,
+                             f"szablon mapy znów ma pole do pisania: {field_name}")
 
     def test_kazdy_system_ma_arkusz_wyprawy(self):
         """Skoro pola do pisania zniknęły z map i kart, muszą być gdzie indziej."""
-        import build as budowanie
-        docs = budowanie.manifest(self.d)
+        import build as build_script
+        documents = build_script.manifest(self.d)
         for system in ("kids", "crawl", "rpg"):
-            arkusze = [d for d in docs
-                       if d.system == system and d.szablon == "arkusz_wyprawy.html.j2"]
-            self.assertEqual(len(arkusze), 1,
+            sheets = [d for d in documents
+                       if d.system == system and d.template == "arkusz_wyprawy.html.j2"]
+            self.assertEqual(len(sheets), 1,
                              f"{system}: brak arkusza wyprawy w manifeście")
 
     def test_arkusz_wyprawy_ma_siatke_calej_planszy(self):
         """Siatka-lustro musi mieć tyle pól, ile komnat ma mapa danego systemu."""
-        text = self.szablony["arkusz_wyprawy.html.j2"]
+        text = self.templates["arkusz_wyprawy.html.j2"]
         self.assertIn("range(width * height)", text,
                       "siatka-lustro nie odwzorowuje wymiarów planszy")
         for system in ("kids", "crawl", "rpg"):
@@ -1041,14 +1041,14 @@ class TestSpojnoscZasadZDanymi(unittest.TestCase):
             self.assertIn("height", cfg)
 
     def test_ikony_uzywane_w_szablonach_istnieja_w_sprite(self):
-        sprite = (KORZEN / "assets" / "svg" / "ikony.svg").read_text(encoding="utf-8")
+        sprite = (ROOT / "assets" / "svg" / "ikony.svg").read_text(encoding="utf-8")
         import re
-        dostepne = set(re.findall(r'<symbol id="ik-([a-z0-9]+)"', sprite))
-        uzywane = set()
-        for text in self.szablony.values():
-            uzywane |= set(re.findall(r'href="#ik-([a-z0-9]+)"', text))
-        brakujace = {u for u in uzywane if not u.startswith("{{")} - dostepne
-        self.assertEqual(brakujace, set(), f"szablony odwołują się do nieistniejących ikon: {brakujace}")
+        available = set(re.findall(r'<symbol id="ik-([a-z0-9]+)"', sprite))
+        used = set()
+        for text in self.templates.values():
+            used |= set(re.findall(r'href="#ik-([a-z0-9]+)"', text))
+        missing_icons = {u for u in used if not u.startswith("{{")} - available
+        self.assertEqual(missing_icons, set(), f"szablony odwołują się do nieistniejących ikon: {missing_icons}")
 
 
 
@@ -1061,6 +1061,12 @@ class TestOutputNames(unittest.TestCase):
     def test_polish_kit_keeps_todays_file_name(self):
         self.assertEqual(kit_file_name("kids", "pl"), "KOMPLET-dzieci.pdf")
         self.assertEqual(kit_file_name("kids", "en"), "KIT-kids.pdf")
+
+    def test_polish_sheet_keeps_its_number_and_todays_name(self):
+        self.assertEqual(localized_stem("04-maps", "pl"), "04-mapy")
+        self.assertEqual(localized_stem("05-maps", "pl"), "05-mapy")
+        self.assertEqual(localized_stem("zine-no-dice", "pl"), "zine-bez-kostek")
+        self.assertEqual(localized_stem("04-maps", "en"), "04-maps")
 
 
 if __name__ == "__main__":

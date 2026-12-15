@@ -91,10 +91,10 @@
       <span style="aspect-ratio:1;border:1pt solid var(--skarb);border-radius:0.8mm"></span>
       {% endfor %}
     </div>
-    {% set ile_map = dane.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
-    <h3>Pokonane bossy ({{ ile_map }})</h3>
+    {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
+    <h3>Pokonane bossy ({{ map_count }})</h3>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.2mm">
-      {% for i in range(ile_map) %}
+      {% for i in range(map_count) %}
       <span style="aspect-ratio:1;border:1.2pt solid var(--boss);border-radius:1mm"></span>
       {% endfor %}
     </div>

@@ -13,19 +13,19 @@
 </div>
 {% endmacro %}
 
-{% macro strona(nr, tytul="") %}
-<div class="zine-panel" data-str="{{ nr }}">
-  {% if tytul %}<h2>{{ tytul }}</h2>{% endif %}
+{% macro strona(number, title="") %}
+<div class="zine-panel" data-str="{{ number }}">
+  {% if title %}<h2>{{ title }}</h2>{% endif %}
   {{ caller() }}
-  <div class="nr">{{ nr }}</div>
+  <div class="nr">{{ number }}</div>
 </div>
 {% endmacro %}
 
-{% macro okladka(nr, tytul, podtytul, icon) %}
-<div class="zine-panel okladka" data-str="{{ nr }}">
+{% macro okladka(number, title, podtytul, icon) %}
+<div class="zine-panel okladka" data-str="{{ number }}">
   <div class="ramka">
     <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
-    <h1>{{ tytul }}</h1>
+    <h1>{{ title }}</h1>
     <div class="podtytul">{{ podtytul }}</div>
     <div style="font-size:5.8pt;color:var(--ink-faint);margin-top:2mm">
       Lochy i Kości · książeczka kieszonkowa
@@ -35,9 +35,9 @@
 {% endmacro %}
 
 {# lista ikon w panelu: [(nazwa_symbolu, klasa_koloru, opis_html), ...] #}
-{% macro legenda(pozycje) %}
+{% macro legenda(entries) %}
 <div class="zine-legenda">
-  {% for icon, kolor, description in pozycje %}
+  {% for icon, kolor, description in entries %}
   <div class="poz {{ kolor }}">
     <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
     <span>{{ description | safe }}</span>
@@ -46,9 +46,9 @@
 </div>
 {% endmacro %}
 
-{% macro instrukcja(tytul) %}
+{% macro instrukcja(title) %}
 <div class="instrukcja">
-  <h1>{{ tytul }} — jak złożyć</h1>
+  <h1>{{ title }} — jak złożyć</h1>
   <p style="margin:0;font-size:9pt;max-width:190mm">
     Wydrukuj poprzednią stronę <b>na jednej kartce A4 poziomo</b> (bez skalowania, 100%).
     Górny rząd jest celowo do góry nogami — po złożeniu stanie na nogi.

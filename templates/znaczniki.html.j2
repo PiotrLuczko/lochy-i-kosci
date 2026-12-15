@@ -75,7 +75,7 @@
 {% endmacro %}
 
 {% block content %}
-{% set dziecko = system == "kids" %}
+{% set is_kids = system == "kids" %}
 <div class="page">
   {{ m.head("Znaczniki i kostka", "Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków") }}
 
@@ -129,8 +129,8 @@
   <div class="blok">
     <h2>Stojaki bohaterów</h2>
     <div class="stojaki">
-      {% set bohaterowie = classes.kids if dziecko else classes.crawl %}
-      {% for b in bohaterowie %}
+      {% set heroes_for = classes.kids if is_kids else classes.crawl %}
+      {% for b in heroes_for %}
       <div class="stojak">
         <div class="polowa gora i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg>
           <span class="podpis">{{ b.name }}</span></div>
@@ -170,7 +170,7 @@
     </div>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Znaczniki 1/2 · kostka i stojaki") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 1/2 · kostka i stojaki") }}
 </div>
 
 {# ---------------------------------------------- STRONA 2: ŻETONY #}
@@ -182,25 +182,25 @@
       <b>Laminuj tę stronę przed cięciem</b> — folia trzyma się nawet na 8 mm kółku, a żeton
       przestaje się zaginać. Kładź żetony na rozpatrzonych komnatach mapy i na torach
       Arkusza wyprawy, zamiast cokolwiek skreślać: wtedy nawet ołówek nie jest potrzebny.
-      {% if not dziecko %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endif %}
+      {% if not is_kids %}Żetonami z czaszką zaznaczasz rany zadane potworowi w trakcie walki.{% endif %}
     </p>
   </div>
 
   <div class="blok">
-    <h2>{{ "Serca" if dziecko else "Życie" }} — 32 sztuki</h2>
+    <h2>{{ "Serca" if is_kids else "Życie" }} — 32 sztuki</h2>
     <div class="zetony">
       {% for i in range(32) %}<div class="zeton z-zycie"><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg></div>{% endfor %}
     </div>
   </div>
 
   <div class="blok">
-    <h2>{{ "Klejnoty" if dziecko else "Złoto" }} — 32 sztuki</h2>
+    <h2>{{ "Klejnoty" if is_kids else "Złoto" }} — 32 sztuki</h2>
     <div class="zetony">
-      {% for i in range(32) %}<div class="zeton z-zloto"><svg viewBox="0 0 64 64"><use href="#ik-{{ "gem" if dziecko else "gold" }}"/></svg></div>{% endfor %}
+      {% for i in range(32) %}<div class="zeton z-zloto"><svg viewBox="0 0 64 64"><use href="#ik-{{ "gem" if is_kids else "gold" }}"/></svg></div>{% endfor %}
     </div>
   </div>
 
-  {% if not dziecko %}
+  {% if not is_kids %}
   <div class="blok">
     <h2>Rany potworów — 32 sztuki</h2>
     <div class="zetony">
@@ -212,7 +212,7 @@
   <div class="blok">
     <h2>Pionki na mapę</h2>
     <div class="zetony">
-      {% for b in (classes.kids if dziecko else classes.crawl) %}
+      {% for b in (classes.kids if is_kids else classes.crawl) %}
         {% for i in range(4) %}
         <div class="zeton" style="border-color:var(--magia); color:var(--magia); background:var(--magia-bg)">
           <svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg></div>
@@ -225,6 +225,6 @@
     </p>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Znaczniki 2/2 · żetony") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Znaczniki 2/2 · żetony") }}
 </div>
 {% endblock %}

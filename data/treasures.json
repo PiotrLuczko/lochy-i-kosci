@@ -19,7 +19,8 @@
     {
       "sum": 5,
       "name": "Sakwa 8 złota",
-      "effect": "Nie zajmuje slotu."
+      "effect": "Nie zajmuje slotu.",
+      "gold": 8
     },
     {
       "sum": 6,
@@ -29,7 +30,8 @@
     {
       "sum": 7,
       "name": "Sakwa 5 złota",
-      "effect": "Nie zajmuje slotu."
+      "effect": "Nie zajmuje slotu.",
+      "gold": 5
     },
     {
       "sum": 8,

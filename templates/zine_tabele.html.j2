@@ -2,11 +2,11 @@
 {% import "_zine.html.j2" as z %}
 {% set css_extra = css_zine %}
 
-{% macro potwory_tab(lista) %}
+{% macro potwory_tab(items) %}
 <table class="roll">
   <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th></tr></thead>
   <tbody>
-    {% for p in lista %}
+    {% for p in items %}
     <tr><td class="d">{{ p.sum }}</td><td>{{ p.name }}</td>
         <td class="d">{{ p.life }}</td><td class="d">+{{ p.attack }}</td></tr>
     {% endfor %}

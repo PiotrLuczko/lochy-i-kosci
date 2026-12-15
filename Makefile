@@ -28,7 +28,7 @@ test:
 	$(PY) -m unittest discover -s tests -v
 
 symulacja:
-	$(PY) build/symulacja.py --powtorzen 60
+	$(PY) build/simulation.py --repeats 60
 
 dzieci:
 	$(BUILD) kids
@@ -44,16 +44,16 @@ low:
 
 check:
 	@$(PY) build/dungeon.py --check-all
-	@$(PY) build/losowe.py --sprawdz
+	@$(PY) build/random_table.py --check
 
 # Czy treść z data/*.json doszła do PDF-u. Uzupełnia sprawdz-uklad: tamten mierzy,
 # dokąd sięga tusz, więc nie widzi tekstu połkniętego wewnątrz `overflow: hidden`.
 sprawdz-tresc:
-	@$(PY) build/sprawdz_tresc.py
+	@$(PY) build/check_content.py
 
 # wyłącza przycinanie stron — treść, która się nie mieści, tworzy dodatkową stronę
 sprawdz-uklad:
-	$(BUILD) --sprawdz-uklad
+	$(BUILD) --check-layout
 	@echo "Przebuduj zwykłym 'make all' — te PDF-y są diagnostyczne."
 
 # rendery PNG: pierwsza strona każdego PDF-u + kilka map z różnych wypraw

@@ -56,7 +56,7 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
 
 {% block content %}
 <div class="page">
-  {{ m.head("Lochy i Kości", nazwy_systemow[system] ~ " · spis treści i lista wydruku") }}
+  {{ m.head("Lochy i Kości", system_names[system] ~ " · spis treści i lista wydruku") }}
 
   <div class="panel accent-leczenie" style="margin-bottom:4mm">
     <h2>Zanim zaczniesz</h2>
@@ -80,11 +80,11 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
       <tr><th>Arkusz</th><th>Co to jest</th><th>Ile stron</th><th>Ile kopii</th><th>Trwałość</th><th>Uwagi</th><th>Gotowe</th></tr>
     </thead>
     <tbody>
-      {% for nr, name, stron, kopii, trwalosc, uwaga in ARKUSZE[system] %}
+      {% for number, name, page_count, kopii, trwalosc, uwaga in ARKUSZE[system] %}
       <tr>
-        <td class="ark">{{ nr }}</td>
+        <td class="ark">{{ number }}</td>
         <td><b>{{ name }}</b></td>
-        <td>{{ stron }}</td>
+        <td>{{ page_count }}</td>
         <td class="ile">{{ kopii }}</td>
         <td class="trw"><span class="znak {{ trwalosc }}">{{ trwalosc }}</span></td>
         <td class="tiny" style="font-size:7.4pt">{{ uwaga }}</td>
@@ -101,7 +101,7 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
       <table class="roll">
         <thead><tr><th>Mapy</th><th>Wyprawa</th><th>Władca</th></tr></thead>
         <tbody>
-          {% for w in dane.campaigns[system].quests %}
+          {% for w in data.campaigns[system].quests %}
           <tr>
             <td class="d">{{ loop.index0 * 6 + 1 }}–{{ loop.index * 6 }}</td>
             <td><b>{{ w.name }}</b></td>
@@ -139,6 +139,6 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Spis treści") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Spis treści") }}
 </div>
 {% endblock %}

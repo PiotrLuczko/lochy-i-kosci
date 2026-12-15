@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""
+Checks that the content of `data/*.json` actually reached the PDF.
+
+Why a separate tool: `make check-layout` measures how far the ink reaches on the page,
+so it catches a sheet that spills over the paper. It cannot see text swallowed
+*inside* an element, though, and `.page` and `.zine-panel` have `overflow: hidden`. A
+booklet panel can therefore cut off the last three rows of a table and still measure clean.
+That is exactly how the gold and gem tables once disappeared.
+
+We check the ends of entries: clipping takes the end away, so if the last row of a table
+is in the PDF, the rest is there too.
+
+    python3 build/check_content.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT = ROOT / "out"
+
+
+def load(name: str) -> dict:
+    return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def normalize(text: str) -> str:
+    """The PDF breaks lines and inserts hyphens, so we compare loosely."""
+    text = re.sub(r"<[^>]+>", "", text)
+    text = unicodedata.normalize("NFKC", text)
+    text = text.replace("­", "").replace("‑", "-")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def pdf_text(path: Path) -> str:
+    result = subprocess.run(["pdftotext", str(path), "-"],
+                           capture_output=True, text=True, check=True)
+    return normalize(result.stdout)
+
+
+def expected_entries() -> dict[str, list[tuple[str, str]]]:
+    """Map: PDF path pattern -> list of (description, fragment that must be found).
+
+    We take the last entries of the tables: clipping eats the end, not the beginning.
+    """
+    monsters, treasures = load("monsters"), load("treasures")
+    events, spells = load("events"), load("spells")
+    classes, drawing = load("classes"), load("drawing")
+
+    def last_entry(items, field_name="text"):
+        return normalize(items[-1][field_name])
+
+    tables = [
+        ("monsters level 3, row 12", normalize(monsters["level3"][-1]["ability_text"])),
+        ("chest, row 12", normalize(treasures["chest"][-1]["effect"])),
+        ("gem, row 6", normalize(treasures["gem"][-1]["name"])),
+        ("gold, row 6", normalize(treasures["gold"][-1]["name"])),
+        ("potion, row 6", normalize(treasures["potion"][-1]["effect"])),
+        ("altar, row 6", normalize(treasures["altar"][-1]["effect"])),
+        ("merchant, row 6", normalize(treasures["merchant"][-1]["effect"])),
+        ("traps, row 12", normalize(events["traps"][-1]["penalty"])),
+        ("riddles, row 12", last_entry(events["riddles"])),
+        ("dungeon entrance, row 6", last_entry(events["dungeon_entrance"])),
+    ]
+    return {
+        "*/a4/*tabele-losowe.pdf": tables,
+        "rpg/a4/*klasy-i-czary.pdf": [
+            ("mage spells, row 6", normalize(spells["mage"][-1]["effect"])),
+            ("priest spells, row 6", normalize(spells["priest"][-1]["effect"])),
+            ("advancement of the last class", normalize(classes["rpg"][-1]["advancement"])),
+            ("last boss ability", normalize(monsters["bosses"]["abilities"][-1])),
+        ],
+        "*/a4/*kratkownica.pdf": [
+            ("room shape, row 12", last_entry(drawing["rooms"])),
+            ("contents, row 12", last_entry(drawing["contents"])),
+            ("direction, row 6", last_entry(drawing["direction"])),
+            ("dungeon level, last point", normalize(drawing["dungeon_level"][-1])),
+            ("key and end, last point", normalize(drawing["key_and_end"][-1])),
+        ],
+        "rpg/kieszonkowe/zine-zasady.pdf": [
+            ("advancement of the last class", normalize(classes["rpg"][-1]["advancement"])),
+            ("last XP level", normalize(classes["rpg_levels"][-1]["reward"])),
+        ],
+        "rpg/kieszonkowe/zine-czary.pdf": [
+            ("mage spells, row 6", normalize(spells["mage"][-1]["name"])),
+            ("priest spells, row 6", normalize(spells["priest"][-1]["name"])),
+        ],
+        # The block letter sits in its own <b>, so pdftotext separates it from the word "BLOK".
+        # We take the range of positions instead: it is one run of text and disappears with the block.
+        "*/kieszonkowe*/zine-bez-kostek.pdf": [
+            ("last block of the random number table (positions 451-600)", "pola 451–600"),
+        ],
+    }
+
+
+def check_reproducibility(pdf: Path) -> str | None:
+    """Whether the file has fixed metadata: without it every build dirties the repo.
+
+    Chrome writes the moment of rendering, and pdfunite a random /ID, so two runs on
+    unchanged data gave files that differed byte for byte. `out/` is in the repo, so
+    every `make all` dirtied all 40 files.
+    """
+    pdf_bytes = pdf.read_bytes()
+    # pdfunite writes no dates into the merged kit: we check only what the file
+    # actually contains, and each such field must be fixed.
+    if re.search(rb"/CreationDate", pdf_bytes) and re.search(rb"/CreationDate\s*\(D:20000101000000", pdf_bytes) is None:
+        return "creation date not zeroed"
+    if re.search(rb"/ModDate", pdf_bytes) and re.search(rb"/ModDate\s*\(D:20000101000000", pdf_bytes) is None:
+        return "modification date not zeroed"
+    if re.search(rb"/ID\s*\[", pdf_bytes) and re.search(rb"/ID \[<0{32}> <0{32}>\]", pdf_bytes) is None:
+        return "/ID not fixed"
+    return None
+
+
+def main() -> int:
+    if not OUT.exists():
+        print("No out/: run `make all` first.", file=sys.stderr)
+        return 2
+
+    missing_entries: list[str] = []
+    for pdf in sorted(OUT.glob("*/*/*.pdf")):
+        problem = check_reproducibility(pdf)
+        if problem:
+            missing_entries.append(f"{pdf.relative_to(OUT)}: {problem}, the build is not reproducible")
+    checked = 0
+    for pattern, entries in expected_entries().items():
+        pdfs = sorted(OUT.glob(pattern))
+        if not pdfs:
+            missing_entries.append(f"no PDF matches {pattern}")
+            continue
+        for pdf in pdfs:
+            text_content = pdf_text(pdf)
+            for description, fragment in entries:
+                checked += 1
+                if fragment and fragment not in text_content:
+                    missing_entries.append(
+                        f"{pdf.relative_to(OUT)}: \"{description}\" did not make it, "
+                        f"missing fragment: {fragment[:70]}"
+                    )
+
+    print(f"Checked {checked} content fragments in {len(list(OUT.glob('*/*/*.pdf')))} files.")
+    for entry in missing_entries:
+        print("MISSING:", entry, file=sys.stderr)
+    print("Content check:", "OK" if not missing_entries else f"{len(missing_entries)} missing")
+    return 1 if missing_entries else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

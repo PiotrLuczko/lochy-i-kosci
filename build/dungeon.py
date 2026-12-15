@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-Proceduralny generator lochów dla "Lochy i Kości".
+Procedural dungeon generator for "Dungeons & Dice".
 
-Ten sam seed zawsze daje tę samą planszę, więc wydrukowany PDF da się odtworzyć
-w nieskończoność bez trzymania plików wynikowych.
+The same seed always gives the same board, so a printed PDF can be reproduced
+forever without keeping the output files.
 
-Gwarancje sprawdzane przez --check-all:
-  * każda komnata jest osiągalna z wejścia,
-  * boss jest ślepym zaułkiem za zamkniętymi drzwiami,
-  * klucz leży po stronie wejścia (da się go zdobyć przed drzwiami),
-  * jest dość ognisk i skarbów, żeby loch dało się przejść.
+Guarantees checked by --check-all:
+  * every room can be reached from the entrance,
+  * the boss is a dead end behind a locked door,
+  * the key lies on the entrance side (it can be picked up before the door),
+  * there are enough campfires and treasures for the dungeon to be beatable.
 """
 
 from __future__ import annotations
@@ -22,116 +22,116 @@ from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# ---------------------------------------------------------------- kierunki
+# ---------------------------------------------------------------- directions
 
 N, E, S, W = "N", "E", "S", "W"
 DELTA = {N: (0, -1), E: (1, 0), S: (0, 1), W: (-1, 0)}
-PRZECIWNY = {N: S, S: N, E: W, W: E}
+OPPOSITE = {N: S, S: N, E: W, W: E}
 
 
 @dataclass
-class Komnata:
+class Room:
     x: int
     y: int
-    exits: set[str] = field(default_factory=set)  # kierunki bez ściany
-    text: str = "empty"
-    moc: int = 0        # siła potwora 1-3 (0 = nie potwór)
-    xp: int = 0         # punkty doświadczenia (tryb RPG)
-    dystans: int = 0    # odległość BFS od wejścia
+    exits: set[str] = field(default_factory=set)  # directions without a wall
+    content: str = "empty"
+    strength_level: int = 0        # monster strength 1-3 (0 = not a monster)
+    xp: int = 0         # experience points (RPG mode)
+    distance: int = 0    # BFS distance from the entrance
 
     @property
-    def slepy_zaulek(self) -> bool:
+    def is_dead_end(self) -> bool:
         return len(self.exits) == 1
 
 
 @dataclass
-class Loch:
-    numer: int
+class Dungeon:
+    number: int
     name: str
-    wyprawa: str
+    quest_name: str
     theme: str
-    trudnosc: int          # 1-6 w obrębie wyprawy
+    difficulty: int          # 1-6 within a quest
     width: int
     height: int
     seed: int
-    rooms: list[list[Komnata]]
+    rooms: list[list[Room]]
     start: tuple[int, int]
     boss: tuple[int, int]
     door: tuple[int, int]
     key: tuple[int, int]
-    boss_nazwa: str = ""
+    boss_name: str = ""
     final: bool = False
 
-    def k(self, x: int, y: int) -> Komnata:
+    def room_at(self, x: int, y: int) -> Room:
         return self.rooms[y][x]
 
-    def wszystkie(self):
-        for rzad in self.rooms:
-            yield from rzad
+    def all_rooms(self):
+        for row in self.rooms:
+            yield from row
 
-    def licznik(self) -> dict[str, int]:
-        c: dict[str, int] = {}
-        for km in self.wszystkie():
-            c[km.text] = c.get(km.text, 0) + 1
-        return c
-
-
-# ---------------------------------------------------------------- labirynt
+    def content_counts(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for room in self.all_rooms():
+            counts[room.content] = counts.get(room.content, 0) + 1
+        return counts
 
 
-def _labirynt(rng: random.Random, width: int, height: int, petle: float) -> list[list[Komnata]]:
-    """Randomized DFS (drzewo rozpinające) + dodatkowe przejścia tworzące pętle."""
-    siatka = [[Komnata(x, y) for x in range(width)] for y in range(height)]
+# ---------------------------------------------------------------- maze
+
+
+def _maze(rng: random.Random, width: int, height: int, loop_ratio: float) -> list[list[Room]]:
+    """Randomized DFS (a spanning tree) plus extra passages that make loops."""
+    grid = [[Room(x, y) for x in range(width)] for y in range(height)]
 
     start = (rng.randrange(width), rng.randrange(height))
-    odwiedzone = {start}
-    stos = [start]
-    while stos:
-        x, y = stos[-1]
-        sasiedzi = []
-        for kier, (dx, dy) in DELTA.items():
+    visited = {start}
+    stack = [start]
+    while stack:
+        x, y = stack[-1]
+        neighbours = []
+        for direction, (dx, dy) in DELTA.items():
             nx, ny = x + dx, y + dy
-            if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in odwiedzone:
-                sasiedzi.append((kier, nx, ny))
-        if not sasiedzi:
-            stos.pop()
+            if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in visited:
+                neighbours.append((direction, nx, ny))
+        if not neighbours:
+            stack.pop()
             continue
-        kier, nx, ny = rng.choice(sasiedzi)
-        siatka[y][x].exits.add(kier)
-        siatka[ny][nx].exits.add(PRZECIWNY[kier])
-        odwiedzone.add((nx, ny))
-        stos.append((nx, ny))
+        direction, nx, ny = rng.choice(neighbours)
+        grid[y][x].exits.add(direction)
+        grid[ny][nx].exits.add(OPPOSITE[direction])
+        visited.add((nx, ny))
+        stack.append((nx, ny))
 
-    # pętle: część ścian wewnętrznych burzymy, żeby nie było jednej długiej rurki
-    sciany = []
+    # loops: we knock down some inner walls so the maze is not one long tube
+    walls = []
     for y in range(height):
         for x in range(width):
-            for kier in (E, S):
-                dx, dy = DELTA[kier]
+            for direction in (E, S):
+                dx, dy = DELTA[direction]
                 nx, ny = x + dx, y + dy
-                if 0 <= nx < width and 0 <= ny < height and kier not in siatka[y][x].exits:
-                    sciany.append((x, y, kier, nx, ny))
-    rng.shuffle(sciany)
-    for x, y, kier, nx, ny in sciany[: int(len(sciany) * petle)]:
-        siatka[y][x].exits.add(kier)
-        siatka[ny][nx].exits.add(PRZECIWNY[kier])
+                if 0 <= nx < width and 0 <= ny < height and direction not in grid[y][x].exits:
+                    walls.append((x, y, direction, nx, ny))
+    rng.shuffle(walls)
+    for x, y, direction, nx, ny in walls[: int(len(walls) * loop_ratio)]:
+        grid[y][x].exits.add(direction)
+        grid[ny][nx].exits.add(OPPOSITE[direction])
 
-    return siatka
+    return grid
 
 
-def _bfs(siatka, width, height, zrodlo, blokada=None) -> dict[tuple[int, int], int]:
-    dist = {zrodlo: 0}
-    q = deque([zrodlo])
+def _bfs(grid, width, height, source, blocked=None) -> dict[tuple[int, int], int]:
+    dist = {source: 0}
+    q = deque([source])
     while q:
         x, y = q.popleft()
-        if blokada and (x, y) == blokada and (x, y) != zrodlo:
-            continue  # przez zamknięte drzwi nie przechodzimy
-        # sorted(), bo `wyjscia` to zbiór stringów: kolejność iteracji zbioru zależy
-        # od PYTHONHASHSEED, a od niej zależy kolejność wstawiania do `dist`.
-        # Bez tego ten sam seed dawał różne mapy w różnych procesach — czyli przy
-        # każdym `make all`. Zalaminowana plansza musi się dać odtworzyć.
-        for kier in sorted(siatka[y][x].exits):
-            dx, dy = DELTA[kier]
+        if blocked and (x, y) == blocked and (x, y) != source:
+            continue  # we do not walk through the locked door
+        # sorted(), because `exits` is a set of strings: the iteration order of a set
+        # depends on PYTHONHASHSEED, and the insertion order into `dist` depends on it.
+        # Without this the same seed gave different maps in different processes, that is
+        # on every `make all`. A laminated board has to be reproducible.
+        for direction in sorted(grid[y][x].exits):
+            dx, dy = DELTA[direction]
             nx, ny = x + dx, y + dy
             if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in dist:
                 dist[(nx, ny)] = dist[(x, y)] + 1
@@ -139,51 +139,51 @@ def _bfs(siatka, width, height, zrodlo, blokada=None) -> dict[tuple[int, int], i
     return dist
 
 
-# ---------------------------------------------------------------- zawartość
+# ---------------------------------------------------------------- contents
 
-# ile czego na planszy, w zależności od liczby komnat i trudności 1-6
-def _kwoty(n: int, trudnosc: int, dziecko: bool, twardosc_systemu: float = 0.0,
-           kieszonkowy: bool = False) -> list[tuple[str, int]]:
-    def count(ulamek: float) -> int:
-        return max(1, round(n * ulamek))
+# how much of what goes on the board, depending on the number of rooms and the difficulty 1-6
+def _quotas(n: int, difficulty: int, is_kids: bool, system_toughness: float = 0.0,
+           is_pocket: bool = False) -> list[tuple[str, int]]:
+    def count(fraction: float) -> int:
+        return max(1, round(n * fraction))
 
-    if kieszonkowy:
-        # mini-loch na panelu A7: tylko ikony, które da się rozpoznać przy 5 mm,
-        # i tylko te, które obsługuje uproszczona zasada na jeden k6
+    if is_pocket:
+        # a mini dungeon on an A7 panel: only icons that can be recognised at 5 mm,
+        # and only the ones the simplified one-d6 rule handles
         return [
             ("campfire", count(0.085)),
             ("treasure", count(0.12)),
             ("potion", count(0.06)),
             ("trap", count(0.085)),
             ("riddle", count(0.04)),
-            ("monster1", count(0.13 - 0.03 * (trudnosc - 1) / 4)),
-            ("monster2", count(0.09 + 0.02 * (trudnosc - 1) / 4)),
-            ("monster3", count(0.03 + 0.04 * (trudnosc - 1) / 4)),
+            ("monster1", count(0.13 - 0.03 * (difficulty - 1) / 4)),
+            ("monster2", count(0.09 + 0.02 * (difficulty - 1) / 4)),
+            ("monster3", count(0.03 + 0.04 * (difficulty - 1) / 4)),
         ]
 
-    if dziecko:
+    if is_kids:
         return [
             ("campfire", count(0.10)),
             ("treasure", count(0.085)),
             ("gem", count(0.10)),
             ("potion", count(0.06)),
             ("monster1", count(0.13)),
-            ("monster2", count(0.07 + 0.012 * trudnosc)),
+            ("monster2", count(0.07 + 0.012 * difficulty)),
             ("trap", count(0.06)),
             ("riddle", count(0.05)),
         ]
 
-    # 0.0 na pierwszej mapie wyprawy, 1.0 na ostatniej; twardosc_systemu podnosi
-    # cały loch — bohaterowie RPG są mocniejsi, więc dostają gęstszy opór
-    # Sufit ma tylko chronić przed absurdalną gęstością, a nie kasować progresję.
-    # Przy `twardosc_systemu` 1.2 stary sufit 1.5 wiązał już od mapy 4, więc mapy
-    # 4, 5 i 6 miały identyczną zawartość i trudność przestawała rosnąć.
-    twardo = min(2.5, (trudnosc - 1) / 5.0 + twardosc_systemu)
-    # Uwaga na gęstość: wejście na ikonę kończy ruch, więc przy zapełnionej planszy
-    # rzut k6 przestaje cokolwiek znaczyć — bohater i tak przechodzi jedno pole.
-    # Około jednej czwartej komnat zostaje pusta, żeby ruch miał sens.
+    # 0.0 on the first map of a quest, 1.0 on the last; system_toughness raises
+    # the whole dungeon: RPG heroes are stronger, so they get denser resistance.
+    # The ceiling is only there to prevent an absurd density, not to cancel the progression.
+    # With `system_toughness` 1.2 the old ceiling of 1.5 already bound from map 4, so maps
+    # 4, 5 and 6 had identical contents and the difficulty stopped rising.
+    density = min(2.5, (difficulty - 1) / 5.0 + system_toughness)
+    # Mind the density: stepping onto an icon ends the move, so on a crowded board
+    # the d6 roll stops meaning anything, because the hero moves one cell anyway.
+    # About a quarter of the rooms stays empty so that moving makes sense.
     return [
-        ("campfire", max(2, count(0.07 - 0.02 * twardo))),
+        ("campfire", max(2, count(0.07 - 0.02 * density))),
         ("merchant", count(0.022)),
         ("treasure", count(0.06)),
         ("gold", count(0.05)),
@@ -194,297 +194,297 @@ def _kwoty(n: int, trudnosc: int, dziecko: bool, twardosc_systemu: float = 0.0,
         ("water", count(0.022)),
         ("web", count(0.022)),
         ("skull", count(0.022)),
-        ("trap", count(0.06 + 0.025 * twardo)),
-        ("monster1", count(0.10 - 0.035 * twardo)),
-        ("monster2", count(0.075 + 0.010 * twardo)),
-        ("monster3", count(0.035 + 0.045 * twardo)),
+        ("trap", count(0.06 + 0.025 * density)),
+        ("monster1", count(0.10 - 0.035 * density)),
+        ("monster2", count(0.075 + 0.010 * density)),
+        ("monster3", count(0.035 + 0.045 * density)),
     ]
 
 
-def _rozstaw_rozproszone(kandydaci, dist_fn, count):
-    """Greedy farthest-point: ogniska mają być rozrzucone, nie w jednym kącie."""
-    wybrane = []
-    pula = list(kandydaci)
-    if not pula:
-        return wybrane
-    pula.sort(key=lambda p: -dist_fn(p))
-    wybrane.append(pula.pop(0))
-    while len(wybrane) < count and pula:
-        najlepszy = max(pula, key=lambda p: min(abs(p[0] - w[0]) + abs(p[1] - w[1]) for w in wybrane))
-        pula.remove(najlepszy)
-        wybrane.append(najlepszy)
-    return wybrane
+def _place_spread(candidates, dist_fn, count):
+    """Greedy farthest point: campfires are to be spread out, not in one corner."""
+    chosen = []
+    pool = list(candidates)
+    if not pool:
+        return chosen
+    pool.sort(key=lambda p: -dist_fn(p))
+    chosen.append(pool.pop(0))
+    while len(chosen) < count and pool:
+        farthest = max(pool, key=lambda p: min(abs(p[0] - c[0]) + abs(p[1] - c[1]) for c in chosen))
+        pool.remove(farthest)
+        chosen.append(farthest)
+    return chosen
 
 
-def _rozstaw_ogniska(kandydaci, dist_fn, count):
-    """Ogniska rozrzucone po planszy, ale pierwsze z nich blisko wejścia.
+def _place_campfires(candidates, dist_fn, count):
+    """Campfires spread over the board, but the first of them close to the entrance.
 
-    Ognisko jest punktem kontrolnym: dopóki bohater do żadnego nie dotrze, śmierć
-    kończy całą wyprawę. Zwykły farthest-point stawiał pierwsze ognisko *najdalej*
-    od wejścia, więc początek lochu był loterią — w Szybkim Lochu 20-42 % partii
-    kończyło się śmiercią przed pierwszym odpoczynkiem, i to ta loteria, a nie
-    projektowana trudność, decydowała o wyniku mapy. Jedno ognisko w bliższej
-    połowie planszy zdejmuje loterię, nie ruszając reszty rozkładu.
+    A campfire is a checkpoint: until the hero reaches one, death ends the whole
+    quest. Plain farthest point put the first campfire *farthest* from the entrance,
+    so the start of the dungeon was a lottery: in Quick Dungeon 20-42 % of games
+    ended in death before the first rest, and that lottery, not the designed
+    difficulty, decided the result of the map. One campfire in the nearer half of
+    the board removes the lottery without touching the rest of the layout.
     """
-    pula = list(kandydaci)
-    if not pula or count <= 0:
+    pool = list(candidates)
+    if not pool or count <= 0:
         return []
-    threshold = max(dist_fn(p) for p in pula) * 0.5
-    blisko = [p for p in pula if dist_fn(p) <= threshold]
-    if not blisko:
-        return _rozstaw_rozproszone(pula, dist_fn, count)
-    # najdalsze z tych bliskich — żeby nie wypadło tuż obok wejścia
-    pierwsze = max(blisko, key=lambda p: (dist_fn(p), p))
-    pula.remove(pierwsze)
-    return [pierwsze] + _rozstaw_rozproszone(pula, dist_fn, count - 1)
+    threshold = max(dist_fn(p) for p in pool) * 0.5
+    near = [p for p in pool if dist_fn(p) <= threshold]
+    if not near:
+        return _place_spread(pool, dist_fn, count)
+    # the farthest of the near ones, so that it does not land right next to the entrance
+    first = max(near, key=lambda p: (dist_fn(p), p))
+    pool.remove(first)
+    return [first] + _place_spread(pool, dist_fn, count - 1)
 
 
-def generuj(
+def generate(
     seed: int,
     width: int = 7,
     height: int = 9,
-    numer: int = 1,
+    number: int = 1,
     name: str = "Bezimienny Loch",
-    wyprawa: str = "",
+    quest_name: str = "",
     theme: str = "crypts",
-    trudnosc: int = 1,
-    boss_nazwa: str = "Strażnik",
+    difficulty: int = 1,
+    boss_name: str = "Strażnik",
     final: bool = False,
-    dziecko: bool = False,
-    twardosc_systemu: float = 0.0,
-    kieszonkowy: bool = False,
-) -> Loch:
+    is_kids: bool = False,
+    system_toughness: float = 0.0,
+    is_pocket: bool = False,
+) -> Dungeon:
     rng = random.Random(seed)
-    petle = 0.10 if dziecko else (0.13 if kieszonkowy else 0.16)
-    siatka = _labirynt(rng, width, height, petle)
+    loop_ratio = 0.10 if is_kids else (0.13 if is_pocket else 0.16)
+    grid = _maze(rng, width, height, loop_ratio)
 
-    # wejście zawsze w dolnym rzędzie — czytelny, powtarzalny punkt startu
+    # the entrance is always in the bottom row: a clear, repeatable starting point
     start = (rng.randrange(width), height - 1)
 
-    dist = _bfs(siatka, width, height, start)
-    # boss najdalej od wejścia
+    dist = _bfs(grid, width, height, start)
+    # the boss farthest from the entrance
     boss = max(dist, key=lambda p: (dist[p], rng.random()))
 
-    # boss musi być ślepym zaułkiem — zamurowujemy nadmiarowe przejścia
+    # the boss has to be a dead end, so we wall up the extra passages
     bx, by = boss
-    kb = siatka[by][bx]
-    if len(kb.exits) > 1:
-        # zostawiamy wyjście prowadzące w stronę wejścia (najmniejszy dystans)
-        najlepsze = min(
-            sorted(kb.exits),  # remis rozstrzygany alfabetycznie, nie kolejnością zbioru
-            key=lambda kier: dist.get((bx + DELTA[kier][0], by + DELTA[kier][1]), 10**6),
+    boss_room = grid[by][bx]
+    if len(boss_room.exits) > 1:
+        # we keep the exit leading towards the entrance (the smallest distance)
+        exit_kept = min(
+            sorted(boss_room.exits),  # a tie is broken alphabetically, not by set order
+            key=lambda direction: dist.get((bx + DELTA[direction][0], by + DELTA[direction][1]), 10**6),
         )
-        for kier in sorted(kb.exits):
-            if kier == najlepsze:
+        for direction in sorted(boss_room.exits):
+            if direction == exit_kept:
                 continue
-            dx, dy = DELTA[kier]
-            siatka[by + dy][bx + dx].exits.discard(PRZECIWNY[kier])
-            kb.exits.discard(kier)
+            dx, dy = DELTA[direction]
+            grid[by + dy][bx + dx].exits.discard(OPPOSITE[direction])
+            boss_room.exits.discard(direction)
 
-    # zamknięte drzwi = jedyna komnata sąsiadująca z bossem
-    kier = next(iter(kb.exits))
-    door = (bx + DELTA[kier][0], by + DELTA[kier][1])
+    # the locked door = the only room next to the boss
+    direction = next(iter(boss_room.exits))
+    door = (bx + DELTA[direction][0], by + DELTA[direction][1])
 
-    # dystanse liczone bez przechodzenia przez drzwi (tak wygląda gra przed zdobyciem klucza)
-    dist_bez = _bfs(siatka, width, height, start, blokada=door)
-    dist = _bfs(siatka, width, height, start)
-    for km in (siatka[y][x] for y in range(height) for x in range(width)):
-        km.dystans = dist.get((km.x, km.y), 0)
+    # distances counted without going through the door (that is the game before the key is found)
+    distance_without_door = _bfs(grid, width, height, start, blocked=door)
+    dist = _bfs(grid, width, height, start)
+    for room in (grid[y][x] for y in range(height) for x in range(width)):
+        room.distance = dist.get((room.x, room.y), 0)
 
-    zajete = {start, boss, door}
-    siatka[start[1]][start[0]].text = "entrance"
-    siatka[by][bx].text = "boss"
-    siatka[by][bx].moc = 3
-    siatka[door[1]][door[0]].text = "door"
+    taken = {start, boss, door}
+    grid[start[1]][start[0]].content = "entrance"
+    grid[by][bx].content = "boss"
+    grid[by][bx].strength_level = 3
+    grid[door[1]][door[0]].content = "door"
 
-    # klucz: osiągalny bez przechodzenia przez drzwi, ale nie tuż przy wejściu
-    kandydaci_klucz = [p for p in dist_bez if p not in zajete]
-    maks = max(dist_bez[p] for p in kandydaci_klucz)
-    daleko = [p for p in kandydaci_klucz if dist_bez[p] >= maks * 0.45]
-    key = rng.choice(daleko or kandydaci_klucz)
-    zajete.add(key)
-    siatka[key[1]][key[0]].text = "key"
+    # the key: reachable without going through the door, but not right next to the entrance
+    key_candidates = [p for p in distance_without_door if p not in taken]
+    maximum = max(distance_without_door[p] for p in key_candidates)
+    far = [p for p in key_candidates if distance_without_door[p] >= maximum * 0.45]
+    key = rng.choice(far or key_candidates)
+    taken.add(key)
+    grid[key[1]][key[0]].content = "key"
 
-    # --- reszta zawartości ---
-    wolne = [(x, y) for y in range(height) for x in range(width) if (x, y) not in zajete]
-    rng.shuffle(wolne)
-    slepe = [p for p in wolne if siatka[p[1]][p[0]].slepy_zaulek]
+    # --- the rest of the contents ---
+    free = [(x, y) for y in range(height) for x in range(width) if (x, y) not in taken]
+    rng.shuffle(free)
+    dead_ends = [p for p in free if grid[p[1]][p[0]].is_dead_end]
 
-    for rodzaj, count in _kwoty(width * height, trudnosc, dziecko, twardosc_systemu, kieszonkowy):
-        count = min(count, len(wolne))
+    for kind, count in _quotas(width * height, difficulty, is_kids, system_toughness, is_pocket):
+        count = min(count, len(free))
         if count <= 0:
             continue
-        if rodzaj == "campfire":
-            wybor = _rozstaw_ogniska(wolne, lambda p: dist.get(p, 0), count)
-        elif rodzaj in ("treasure", "gem", "gold"):
-            # łupy chowamy w ślepych zaułkach — zbaczanie z trasy ma się opłacać,
-            # ale rozrzucone po planszy, żeby nie zrobił się jeden róg pełen skrzyń
-            preferowane = [p for p in slepe if p in wolne]
-            wybor = _rozstaw_rozproszone(preferowane, lambda p: dist.get(p, 0), count)
-            reszta = count - len(wybor)
-            if reszta > 0:
-                pozostale = [p for p in wolne if p not in wybor]
-                wybor += _rozstaw_rozproszone(pozostale, lambda p: dist.get(p, 0), reszta)
-        elif rodzaj == "monster1":
-            wybor = sorted(wolne, key=lambda p: (dist.get(p, 0), rng.random()))[:count]
-        elif rodzaj == "monster3":
-            wybor = sorted(wolne, key=lambda p: (-dist.get(p, 0), rng.random()))[:count]
+        if kind == "campfire":
+            choice = _place_campfires(free, lambda p: dist.get(p, 0), count)
+        elif kind in ("treasure", "gem", "gold"):
+            # we hide loot in dead ends, so leaving the route pays off,
+            # but spread over the board, so that no single corner fills up with chests
+            preferred = [p for p in dead_ends if p in free]
+            choice = _place_spread(preferred, lambda p: dist.get(p, 0), count)
+            rest = count - len(choice)
+            if rest > 0:
+                remaining = [p for p in free if p not in choice]
+                choice += _place_spread(remaining, lambda p: dist.get(p, 0), rest)
+        elif kind == "monster1":
+            choice = sorted(free, key=lambda p: (dist.get(p, 0), rng.random()))[:count]
+        elif kind == "monster3":
+            choice = sorted(free, key=lambda p: (-dist.get(p, 0), rng.random()))[:count]
         else:
-            wybor = wolne[:count]
+            choice = free[:count]
 
-        for p in wybor:
-            km = siatka[p[1]][p[0]]
-            km.text = rodzaj
-            if rodzaj.startswith("monster"):
-                km.moc = int(rodzaj[-1])
-                km.xp = {1: 1, 2: 3, 3: 6}[km.moc]
-            wolne.remove(p)
-            if p in slepe:
-                slepe.remove(p)
+        for p in choice:
+            room = grid[p[1]][p[0]]
+            room.content = kind
+            if kind.startswith("monster"):
+                room.strength_level = int(kind[-1])
+                room.xp = {1: 1, 2: 3, 3: 6}[room.strength_level]
+            free.remove(p)
+            if p in dead_ends:
+                dead_ends.remove(p)
 
-    siatka[by][bx].xp = 12 if final else 8
+    grid[by][bx].xp = 12 if final else 8
 
-    return Loch(
-        numer=numer, name=name, wyprawa=wyprawa, theme=theme, trudnosc=trudnosc,
-        width=width, height=height, seed=seed, rooms=siatka,
+    return Dungeon(
+        number=number, name=name, quest_name=quest_name, theme=theme, difficulty=difficulty,
+        width=width, height=height, seed=seed, rooms=grid,
         start=start, boss=boss, door=door, key=key,
-        boss_nazwa=boss_nazwa, final=final,
+        boss_name=boss_name, final=final,
     )
 
 
-# ---------------------------------------------------------------- walidacja
+# ---------------------------------------------------------------- validation
 
 
-def sprawdz(loch: Loch) -> list[str]:
-    bledy = []
-    dist = _bfs(loch.rooms, loch.width, loch.height, loch.start)
-    if len(dist) != loch.width * loch.height:
-        bledy.append(f"mapa {loch.numer}: {loch.width * loch.height - len(dist)} komnat odciętych")
+def validate(dungeon: Dungeon) -> list[str]:
+    errors = []
+    dist = _bfs(dungeon.rooms, dungeon.width, dungeon.height, dungeon.start)
+    if len(dist) != dungeon.width * dungeon.height:
+        errors.append(f"map {dungeon.number}: {dungeon.width * dungeon.height - len(dist)} rooms cut off")
 
-    kb = loch.k(*loch.boss)
-    if len(kb.exits) != 1:
-        bledy.append(f"mapa {loch.numer}: boss ma {len(kb.exits)} wyjść (ma być ślepym zaułkiem)")
+    boss_room = dungeon.room_at(*dungeon.boss)
+    if len(boss_room.exits) != 1:
+        errors.append(f"map {dungeon.number}: the boss has {len(boss_room.exits)} exits (it must be a dead end)")
 
-    bez_drzwi = _bfs(loch.rooms, loch.width, loch.height, loch.start, blokada=loch.door)
-    if loch.boss in bez_drzwi:
-        bledy.append(f"mapa {loch.numer}: boss osiągalny z pominięciem zamkniętych drzwi")
-    if loch.key not in bez_drzwi:
-        bledy.append(f"mapa {loch.numer}: klucz leży za drzwiami, których otwiera")
+    without_door = _bfs(dungeon.rooms, dungeon.width, dungeon.height, dungeon.start, blocked=dungeon.door)
+    if dungeon.boss in without_door:
+        errors.append(f"map {dungeon.number}: the boss can be reached around the locked door")
+    if dungeon.key not in without_door:
+        errors.append(f"map {dungeon.number}: the key lies behind the door it opens")
 
-    c = loch.licznik()
-    if c.get("campfire", 0) < 2:
-        bledy.append(f"mapa {loch.numer}: za mało ognisk ({c.get('campfire', 0)})")
-    loot = c.get("treasure", 0) + c.get("gold", 0) + c.get("gem", 0)
+    counts = dungeon.content_counts()
+    if counts.get("campfire", 0) < 2:
+        errors.append(f"map {dungeon.number}: too few campfires ({counts.get('campfire', 0)})")
+    loot = counts.get("treasure", 0) + counts.get("gold", 0) + counts.get("gem", 0)
     if loot < 2:
-        bledy.append(f"mapa {loch.numer}: za mało łupów ({loot})")
-    if dist[loch.boss] < (loch.width + loch.height) // 2:
-        bledy.append(f"mapa {loch.numer}: boss za blisko wejścia (dystans {dist[loch.boss]})")
-    return bledy
+        errors.append(f"map {dungeon.number}: too little loot ({loot})")
+    if dist[dungeon.boss] < (dungeon.width + dungeon.height) // 2:
+        errors.append(f"map {dungeon.number}: the boss is too close to the entrance (distance {dist[dungeon.boss]})")
+    return errors
 
 
-# ---------------------------------------------------------------- kampanie
+# ---------------------------------------------------------------- campaigns
 
 
-def wczytaj_kampanie(sciezka: Path | None = None) -> dict:
-    sciezka = sciezka or Path(__file__).resolve().parent.parent / "data" / "campaigns.json"
-    return json.loads(sciezka.read_text(encoding="utf-8"))
+def load_campaigns(path: Path | None = None) -> dict:
+    path = path or Path(__file__).resolve().parent.parent / "data" / "campaigns.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def zbuduj_zestaw(system: str, campaigns: dict | None = None) -> list[Loch]:
-    """Wszystkie lochy dla danego systemu (dzieci / crawl / rpg)."""
-    campaigns = campaigns or wczytaj_kampanie()
+def build_set(system: str, campaigns: dict | None = None) -> list[Dungeon]:
+    """All dungeons of one system (kids / crawl / rpg)."""
+    campaigns = campaigns or load_campaigns()
     cfg = campaigns[system]
-    dziecko = system == "kids"
-    lochy: list[Loch] = []
-    numer = 0
-    for wyp in cfg["quests"]:
-        for i, mapa in enumerate(wyp["maps"], start=1):
-            numer += 1
-            ostatnia = i == len(wyp["maps"])
-            lochy.append(
-                generuj(
-                    seed=cfg["base_seed"] + numer * 977,
+    is_kids = system == "kids"
+    dungeons: list[Dungeon] = []
+    number = 0
+    for quest in cfg["quests"]:
+        for i, map_entry in enumerate(quest["maps"], start=1):
+            number += 1
+            is_last = i == len(quest["maps"])
+            dungeons.append(
+                generate(
+                    seed=cfg["base_seed"] + number * 977,
                     width=cfg["width"], height=cfg["height"],
-                    numer=numer,
-                    name=mapa["name"],
-                    wyprawa=wyp["name"],
-                    theme=wyp["theme"],
-                    trudnosc=i,
-                    boss_nazwa=wyp["boss"] if ostatnia else mapa.get("boss", "Strażnik Komnaty"),
-                    final=ostatnia,
-                    dziecko=dziecko,
-                    twardosc_systemu=cfg.get("toughness", 0.0),
+                    number=number,
+                    name=map_entry["name"],
+                    quest_name=quest["name"],
+                    theme=quest["theme"],
+                    difficulty=i,
+                    boss_name=quest["boss"] if is_last else map_entry.get("boss", "Strażnik Komnaty"),
+                    final=is_last,
+                    is_kids=is_kids,
+                    system_toughness=cfg.get("toughness", 0.0),
                 )
             )
-    return lochy
+    return dungeons
 
 
-def zbuduj_kieszonkowe(system: str, campaigns: dict | None = None) -> list[Loch]:
-    """Pięć mini-lochów 6×8 na panele książeczki kieszonkowej."""
-    campaigns = campaigns or wczytaj_kampanie()
+def build_pocket_set(system: str, campaigns: dict | None = None) -> list[Dungeon]:
+    """Five 6×8 mini dungeons for the panels of the pocket booklet."""
+    campaigns = campaigns or load_campaigns()
     cfg = campaigns[system]
-    lochy = []
-    for i, mapa in enumerate(cfg["pocket"], start=1):
-        lochy.append(
-            generuj(
+    dungeons = []
+    for i, map_entry in enumerate(cfg["pocket"], start=1):
+        dungeons.append(
+            generate(
                 seed=cfg["base_seed"] + 50_000 + i * 613,
                 width=6, height=8,
-                numer=i,
-                name=mapa["name"],
-                wyprawa="Loch w kieszeni",
-                theme=mapa.get("theme", "crypts"),
-                trudnosc=min(6, i + 1),
-                boss_nazwa=mapa["boss"],
+                number=i,
+                name=map_entry["name"],
+                quest_name="Loch w kieszeni",
+                theme=map_entry.get("theme", "crypts"),
+                difficulty=min(6, i + 1),
+                boss_name=map_entry["boss"],
                 final=(i == len(cfg["pocket"])),
-                kieszonkowy=True,
+                is_pocket=True,
             )
         )
-    return lochy
+    return dungeons
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generator lochów Lochy i Kości")
-    ap.add_argument("--check-all", action="store_true", help="zwaliduj wszystkie mapy z kampanii")
-    ap.add_argument("--seed", type=int, help="wypisz jedną mapę tekstowo")
+    ap = argparse.ArgumentParser(description="Dungeon generator for Dungeons & Dice")
+    ap.add_argument("--check-all", action="store_true", help="validate every map of the campaigns")
+    ap.add_argument("--seed", type=int, help="print one map as text")
     args = ap.parse_args()
 
     if args.seed is not None:
-        loch = generuj(seed=args.seed)
-        znaki = {
+        dungeon = generate(seed=args.seed)
+        symbols = {
             "entrance": "@", "boss": "B", "door": "D", "key": "k", "treasure": "$",
             "gold": "$", "gem": "*", "campfire": "f", "merchant": "m", "trap": "^",
             "altar": "A", "riddle": "?", "water": "~", "web": "w", "skull": "x",
             "potion": "p", "monster1": "1", "monster2": "2", "monster3": "3", "empty": ".",
         }
-        for y in range(loch.height):
-            gora, srodek = "", ""
-            for x in range(loch.width):
-                km = loch.k(x, y)
-                gora += "+   " if N in km.exits else "+---"
-                srodek += ("  %s " % znaki.get(km.text, "?")) if W in km.exits else (" | %s" % znaki.get(km.text, "?"))
-            print(gora + "+")
-            print(srodek + " |")
-        print("+---" * loch.width + "+")
-        for b in sprawdz(loch):
-            print("BŁĄD:", b)
+        for y in range(dungeon.height):
+            top, middle = "", ""
+            for x in range(dungeon.width):
+                room = dungeon.room_at(x, y)
+                top += "+   " if N in room.exits else "+---"
+                middle += ("  %s " % symbols.get(room.content, "?")) if W in room.exits else (" | %s" % symbols.get(room.content, "?"))
+            print(top + "+")
+            print(middle + " |")
+        print("+---" * dungeon.width + "+")
+        for error in validate(dungeon):
+            print("ERROR:", error)
         return 0
 
     if args.check_all:
-        bledy, razem = [], 0
-        # Mini-lochy z książeczek też muszą być przechodzalne — mają własne kwoty
-        # zawartości (`_kwoty(kieszonkowy=True)`) i własne rozmiary, więc zmiana,
-        # która nie ruszy dużych map, potrafi zepsuć akurat te.
+        errors, total = [], 0
+        # The booklet mini dungeons also have to be beatable: they have their own content
+        # quotas (`_quotas(is_pocket=True)`) and their own sizes, so a change that leaves
+        # the big maps alone can break exactly these.
         for system in ("kids", "crawl", "rpg"):
-            for loch in zbuduj_zestaw(system):
-                razem += 1
-                bledy += [f"[{system}] {b}" for b in sprawdz(loch)]
-            for loch in zbuduj_kieszonkowe(system):
-                razem += 1
-                bledy += [f"[{system}/kieszonkowe] {b}" for b in sprawdz(loch)]
-        for b in bledy:
-            print("BŁĄD:", b, file=sys.stderr)
-        print(f"Sprawdzono {razem} map, błędów: {len(bledy)}")
-        return 1 if bledy else 0
+            for dungeon in build_set(system):
+                total += 1
+                errors += [f"[{system}] {error}" for error in validate(dungeon)]
+            for dungeon in build_pocket_set(system):
+                total += 1
+                errors += [f"[{system}/pocket] {error}" for error in validate(dungeon)]
+        for error in errors:
+            print("ERROR:", error, file=sys.stderr)
+        print(f"Checked {total} maps, errors: {len(errors)}")
+        return 1 if errors else 0
 
     ap.print_help()
     return 0

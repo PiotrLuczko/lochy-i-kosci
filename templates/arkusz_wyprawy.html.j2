@@ -8,10 +8,10 @@
 
 {# rozmiary siatki-lustra muszą być znane już w CSS, więc ustawiamy je na poziomie
    szablonu, a nie w bloku treści — zmienne z bloku nie docierają do css_extra #}
-{% set dziecko = system == "kids" %}
-{% set width = dane.campaigns[system].width %}
-{% set height = dane.campaigns[system].height %}
-{% set kom = 13 if dziecko else 8 %}
+{% set is_kids = system == "kids" %}
+{% set width = data.campaigns[system].width %}
+{% set height = data.campaigns[system].height %}
+{% set kom = 13 if is_kids else 8 %}
 
 {% set css_extra %}
 .wyprawa-karta {
@@ -71,7 +71,7 @@
 .sumy .box { flex: 1 1 auto; }
 .sumy .kratka { height: 8mm; border: 1pt solid var(--ink-faint); border-radius: 1mm; background: #fff; }
 .kwota { height: 9mm; border: 1pt solid var(--line); border-radius: 1mm; background: #fff; }
-.wyprawa-karta .write-line { height: {{ 7.5 if dziecko else 5.2 }}mm; }
+.wyprawa-karta .write-line { height: {{ 7.5 if is_kids else 5.2 }}mm; }
 .stopka-karty { font-size: 6pt; color: var(--ink-faint); line-height: 1.25; }
 {% endset %}
 
@@ -80,12 +80,12 @@
 <div class="wyprawa-karta">
 
   <div class="naglowek">
-    <h2>{{ "Moja wyprawa" if dziecko else "Arkusz wyprawy" }}</h2>
+    <h2>{{ "Moja wyprawa" if is_kids else "Arkusz wyprawy" }}</h2>
     <div class="pole" style="flex:0 0 14mm">
       <span class="et">Mapa</span><span class="lin" style="flex:1 1 auto"></span>
     </div>
     <div class="pole" style="flex:1 1 auto">
-      <span class="et">{{ "Kto gra" if dziecko else "Bohater" }}</span>
+      <span class="et">{{ "Kto gra" if is_kids else "Bohater" }}</span>
       <span class="lin" style="flex:1 1 auto"></span>
     </div>
     <div class="pole" style="flex:0 0 24mm">
@@ -98,7 +98,7 @@
     {# --- kolumna 1: siatka-lustro planszy --- #}
     <div class="kol" style="flex:0 0 auto">
       <div>
-        <div class="et-mini">{{ "Gdzie już byłem" if dziecko else "Rozpatrzone komnaty" }}</div>
+        <div class="et-mini">{{ "Gdzie już byłem" if is_kids else "Rozpatrzone komnaty" }}</div>
         <div class="lustro">
           {% for i in range(width * height) %}<div class="p"></div>{% endfor %}
         </div>
@@ -113,7 +113,7 @@
     {# tor .k10 to 10 kratek po 4 mm plus przerwy — kolumna musi mieć 49 mm z okładem,
        inaczej tory wychodzą na sąsiednią kolumnę #}
     <div class="kol" style="flex:0 0 52mm">
-      {% if dziecko %}
+      {% if is_kids %}
       {# tor na maksimum z klas — Zwiadowca i Czarodziejka mają 4, więc skreślają ostatnie #}
       <div>
         <div class="et-mini">Moje serca — {{ classes.kids | map(attribute="hearts") | min }} albo
@@ -177,7 +177,7 @@
          przestrojeniu bossów kratek brakuje i rany nie mają gdzie się zmieścić. #}
       {% set st = monsters.bosses.systems[system] %}
       {% set zycie_najtwardszego = [st.final.life, st.regular.life | max] | max %}
-      {% if dziecko %}
+      {% if is_kids %}
       <div>
         <div class="et-mini" style="color:var(--boss)">Serca bossa — skreślaj, gdy trafisz</div>
         {{ m.tor(zycie_najtwardszego, "boss", "") }}
@@ -203,11 +203,11 @@
       {% endif %}
 
       <div style="flex:1 1 auto; min-height:0">
-        <div class="et-mini">{{ "Co znalazłem" if dziecko else "Zdobyty ekwipunek i skarby" }}</div>
+        <div class="et-mini">{{ "Co znalazłem" if is_kids else "Zdobyty ekwipunek i skarby" }}</div>
         {{ m.linie(6) }}
       </div>
 
-      {% if not dziecko %}
+      {% if not is_kids %}
       <div class="sumy">
         <div class="box">
           <div class="et-mini">Złoto z lochu</div><div class="kratka"></div>
@@ -233,7 +233,7 @@
 {% block content %}
 <div class="page">
   {{ m.head("Arkusz wyprawy",
-            nazwy_systemow[system] ~ " · jedyna kartka, po której się pisze") }}
+            system_names[system] ~ " · jedyna kartka, po której się pisze") }}
 
   <div class="panel accent-leczenie" style="margin-bottom:3mm; padding:2.5mm 3mm">
     <p class="tiny" style="margin:0; font-size:7.6pt">
@@ -247,6 +247,6 @@
   <div class="cut-line"></div>
   {{ karta() }}
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Arkusz 03 · arkusz wyprawy") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Arkusz 03 · arkusz wyprawy") }}
 </div>
 {% endblock %}

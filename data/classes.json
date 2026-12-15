@@ -2,6 +2,7 @@
   "_description": "Bohaterowie. Wersja crawl korzysta z uproszczonych profili, wersja RPG z pełnych klas.",
   "crawl": [
     {
+      "id": "warrior",
       "name": "Wojownik",
       "icon": "sword",
       "life": 7,
@@ -12,6 +13,7 @@
       "starting_slots": 2
     },
     {
+      "id": "rogue",
       "name": "Łotrzyk",
       "icon": "bow",
       "life": 6,
@@ -22,6 +24,7 @@
       "starting_slots": 2
     },
     {
+      "id": "mage",
       "name": "Mag",
       "icon": "scroll",
       "life": 6,
@@ -32,6 +35,7 @@
       "starting_slots": 2
     },
     {
+      "id": "priest",
       "name": "Kapłan",
       "icon": "altar",
       "life": 7,
@@ -44,6 +48,7 @@
   ],
   "rpg": [
     {
+      "id": "warrior",
       "name": "Wojownik",
       "icon": "sword",
       "attributes": {
@@ -83,6 +88,7 @@
       "starting_slots": 3
     },
     {
+      "id": "rogue",
       "name": "Łotrzyk",
       "icon": "bow",
       "attributes": {
@@ -123,6 +129,7 @@
       "starting_slots": 4
     },
     {
+      "id": "mage",
       "name": "Mag",
       "icon": "scroll",
       "attributes": {
@@ -162,6 +169,7 @@
       "starting_slots": 4
     },
     {
+      "id": "priest",
       "name": "Kapłan",
       "icon": "altar",
       "attributes": {
@@ -203,24 +211,28 @@
   ],
   "kids": [
     {
+      "id": "knight",
       "name": "Rycerzyk",
       "icon": "sword",
       "hearts": 5,
       "ability": "Raz na grę: wygrywasz walkę bez rzutu."
     },
     {
+      "id": "scout",
       "name": "Zwiadowca",
       "icon": "bow",
       "hearts": 4,
       "ability": "Możesz przejść o 1 pole więcej niż pokazała kostka."
     },
     {
+      "id": "sorceress",
       "name": "Czarodziejka",
       "icon": "scroll",
       "hearts": 4,
       "ability": "Dwa razy na grę: przerzuć kostkę."
     },
     {
+      "id": "healer",
       "name": "Uzdrowiciel",
       "icon": "heart",
       "hearts": 5,

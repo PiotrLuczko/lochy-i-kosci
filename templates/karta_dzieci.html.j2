@@ -81,10 +81,10 @@
 
   <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
     {# tyle bossów, ile map w kampanii dziecięcej — po jednym na mapę #}
-    {% set ile_map = dane.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
+    {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
     <div style="flex:1 1 auto">
-      <div class="etyk-d">Pokonane bossy ({{ ile_map }})</div>
-      {{ m.tor(ile_map, "boss", "k6") }}
+      <div class="etyk-d">Pokonane bossy ({{ map_count }})</div>
+      {{ m.tor(map_count, "boss", "k6") }}
     </div>
     <div style="flex:2 1 auto">
       <div class="etyk-d">Moja przygoda</div>

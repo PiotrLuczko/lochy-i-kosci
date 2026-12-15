@@ -28,7 +28,7 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
 
 {% block content %}
 <div class="page">
-  {{ m.head("Dziennik wyprawy", nazwy_systemow[system] ~ " · zapisuj postępy, żeby wrócić do gry po tygodniu") }}
+  {{ m.head("Dziennik wyprawy", system_names[system] ~ " · zapisuj postępy, żeby wrócić do gry po tygodniu") }}
 
   <div class="panel accent-leczenie" style="margin-bottom:4mm">
     <p class="lead" style="margin:0">
@@ -38,7 +38,7 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
   </div>
 
   <div class="wyprawy" style="flex:1 1 auto; align-content:start">
-    {% set quests = dane.campaigns[system].quests %}
+    {% set quests = data.campaigns[system].quests %}
     {% for w in quests %}
     <div class="wyprawa-blok">
       <div class="nag">
@@ -50,10 +50,10 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
           <tr><th></th><th>Mapa</th><th>Data</th><th>Złoto / łup</th><th>✓</th></tr>
         </thead>
         <tbody>
-          {% for mapa in w.maps %}
+          {% for map_entry in w.maps %}
           <tr{% if loop.last %} class="finalowa"{% endif %}>
             <td class="nr">{{ loop.index }}</td>
-            <td class="nazwa">{{ mapa.name }}</td>
+            <td class="nazwa">{{ map_entry.name }}</td>
             <td class="wpis"></td>
             <td class="wpis"></td>
             <td class="zrobione"><span class="box"></span></td>
@@ -82,6 +82,6 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
     </div>
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Dziennik wyprawy") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Dziennik wyprawy") }}
 </div>
 {% endblock %}

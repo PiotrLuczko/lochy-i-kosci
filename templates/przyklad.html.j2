@@ -2,7 +2,7 @@
 {% import "_makra.html.j2" as m %}
 
 {% set css_extra %}
-{{ css_mapa }}
+{{ css_map }}
 .przyklad-gora { display: flex; gap: 5mm; align-items: flex-start; margin-bottom: 4mm; }
 .p-siatka { display: grid; grid-template-columns: repeat(6, 14mm); grid-auto-rows: 14mm;
   outline: 2.5pt solid var(--line); outline-offset: -2.5pt;
@@ -51,23 +51,23 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
   {{ m.head("Przykładowa rozgrywka", "Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają") }}
 
   <div class="przyklad-gora">
-    <div class="loch" data-motyw="{{ przyklad.loch.theme }}" style="flex:0 0 auto">
+    <div class="loch" data-motyw="{{ example_game.dungeon.theme }}" style="flex:0 0 auto">
       <div class="p-osie-gora">{% for c in KOL %}<span>{{ c }}</span>{% endfor %}</div>
       <div style="display:flex">
         <div class="p-osie-bok">{% for r in range(1, 9) %}<span>{{ r }}</span>{% endfor %}</div>
         <div class="p-siatka">
-          {% for y in range(przyklad.loch.height) %}
-            {% for x in range(przyklad.loch.width) %}
-              {% set k = przyklad.loch.k(x, y) %}
-              <div class="komnata k-{{ k.text }}
+          {% for y in range(example_game.dungeon.height) %}
+            {% for x in range(example_game.dungeon.width) %}
+              {% set k = example_game.dungeon.room_at(x, y) %}
+              <div class="komnata k-{{ k.content }}
                    {%- if 'N' not in k.exits %} sc-n{% endif %}
                    {%- if 'E' not in k.exits %} sc-e{% endif %}
                    {%- if 'S' not in k.exits %} sc-s{% endif %}
                    {%- if 'W' not in k.exits %} sc-w{% endif %}">
-                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.text] }}"/></svg></span>
+                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.content] }}"/></svg></span>
                 {% set klucz_pola = x ~ "-" ~ y %}
-                {% if klucz_pola in przyklad.postoje %}
-                <span class="postoj">{{ przyklad.postoje[klucz_pola] | join(",") }}</span>
+                {% if klucz_pola in example_game.stops %}
+                <span class="postoj">{{ example_game.stops[klucz_pola] | join(",") }}</span>
                 {% endif %}
               </div>
             {% endfor %}
@@ -80,9 +80,9 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       <div class="panel accent-leczenie">
         <h2>Kto gra</h2>
         <p class="lead" style="margin:0">
-          <b>{{ przyklad.bohater.name }}</b>, {{ przyklad.bohater.klasa }} —
-          ŻYCIE {{ przyklad.bohater.zycie_max }} · ATAK +{{ przyklad.bohater.attack }} ·
-          OBRONA {{ przyklad.bohater.defense }}. Mapa <b>„{{ przyklad.loch.name }}”</b>
+          <b>{{ example_game.hero.name }}</b>, {{ example_game.hero.hero_class }} —
+          ŻYCIE {{ example_game.hero.max_life }} · ATAK +{{ example_game.hero.attack }} ·
+          OBRONA {{ example_game.hero.defense }}. Mapa <b>„{{ example_game.dungeon.name }}”</b>
           z książeczki kieszonkowej (6×8 komnat).
         </p>
         <p class="tiny" style="margin:1.5mm 0 0">
@@ -107,18 +107,18 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
         </p>
         {# Sam zapis „5:6” nic nie mówi komuś, kto nie grał — rozpisujemy pierwszą
            rundę tej partii na czynniki, z prawdziwymi liczbami z dziennika obok. #}
-        {% set r = przyklad.objasnienia.runda %}
+        {% set r = example_game.explanations.round %}
         {% if r %}
         <div class="tiny" style="margin:0 0 1.2mm; border-left:2pt solid var(--potwor);
                                  padding-left:2mm">
-          <b>Co znaczy „{{ r.zapis }}”?</b> To pierwsza runda walki z potworem
-          <b>{{ r.potwor }}</b> w dzienniku obok:
-          <br>• wyrzuciłeś na kostce <b>{{ r.kostka_ty }}</b> i dodałeś swój ATAK
-          <b>+{{ r.atak_ty }}</b> → masz <b>{{ r.wynik_ty }}</b>;
-          <br>• potwór wyrzucił <b>{{ r.kostka_potwor }}</b> i dodał swój ATAK
-          <b>+{{ r.atak_potwor }}</b> → ma <b>{{ r.wynik_potwor }}</b>;
-          <br>• {% if r.wynik_ty > r.wynik_potwor %}masz więcej, więc <b>potwór traci
-          1 życie</b>.{% elif r.wynik_potwor > r.wynik_ty %}potwór ma więcej, więc
+          <b>Co znaczy „{{ r.score }}”?</b> To pierwsza runda walki z potworem
+          <b>{{ r.monster }}</b> w dzienniku obok:
+          <br>• wyrzuciłeś na kostce <b>{{ r.your_die }}</b> i dodałeś swój ATAK
+          <b>+{{ r.your_attack }}</b> → masz <b>{{ r.your_total }}</b>;
+          <br>• potwór wyrzucił <b>{{ r.monster_die }}</b> i dodał swój ATAK
+          <b>+{{ r.monster_attack }}</b> → ma <b>{{ r.monster_total }}</b>;
+          <br>• {% if r.your_total > r.monster_total %}masz więcej, więc <b>potwór traci
+          1 życie</b>.{% elif r.monster_total > r.your_total %}potwór ma więcej, więc
           <b>ty tracisz 1 życie</b> (chyba że masz OBRONĘ — wtedy anulujesz stratę).
           {% else %}<b>remis</b> — nikt nikomu nic nie zabiera, rzucacie od nowa.{% endif %}
           <br>Potem powtarzacie rundę, aż komuś skończy się życie. Kolejne pary liczb
@@ -129,12 +129,12 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
           <b>Ż / zł</b> — ile życia i złota zostało bohaterowi po tej turze.
         </p>
         <p class="tiny" style="margin:0">
-          {% set o = przyklad.objasnienia %}
-          {% if o.stop %}<b>Przykład — tura {{ o.stop.nr }}:</b> na kostce {{ o.stop.rzut }},
-          a bohater przeszedł z {{ o.stop.skad }} tylko do {{ o.stop.dokad }} — wejście
+          {% set o = example_game.explanations %}
+          {% if o.stop %}<b>Przykład — tura {{ o.stop.number }}:</b> na kostce {{ o.stop.roll }},
+          a bohater przeszedł z {{ o.stop.from }} tylko do {{ o.stop.to }} — wejście
           na ikonę kończy ruch niezależnie od tego, ile wypadło.{% endif %}
-          {% if o.przejscie %} <b>Tura {{ o.przejscie.nr }}:</b> k6={{ o.przejscie.rzut }}
-          i przejazd {{ o.przejscie.skad }}→{{ o.przejscie.dokad }} przez puste oraz już
+          {% if o.passage %} <b>Tura {{ o.passage.number }}:</b> k6={{ o.passage.roll }}
+          i przejazd {{ o.passage.from }}→{{ o.passage.to }} przez puste oraz już
           rozpatrzone komnaty — te ruchu nie zatrzymują.{% endif %}
         </p>
       </div>
@@ -142,12 +142,12 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       <div class="panel accent-skarb">
         <h2>Jak się skończyło</h2>
         <p class="lead" style="margin:0">
-          {% if przyklad.koniec.wygrana %}
-          Boss <b>{{ przyklad.loch.boss_nazwa }}</b> pokonany w turze {{ przyklad.kroki | length }}.
-          Zostało <b>{{ przyklad.koniec.life }} życia</b> i <b>{{ przyklad.koniec.gold }} złota</b>,
-          w plecaku {{ przyklad.koniec.mikstury }} {{ 'mikstura' if przyklad.koniec.mikstury == 1 else ('mikstury' if przyklad.koniec.mikstury in (2, 3, 4) else 'mikstur') }}.
+          {% if example_game.end.won %}
+          Boss <b>{{ example_game.dungeon.boss_name }}</b> pokonany w turze {{ example_game.steps | length }}.
+          Zostało <b>{{ example_game.end.life }} życia</b> i <b>{{ example_game.end.gold }} złota</b>,
+          w plecaku {{ example_game.end.potions }} {{ 'mikstura' if example_game.end.potions == 1 else ('mikstury' if example_game.end.potions in (2, 3, 4) else 'mikstur') }}.
           {% else %}
-          Bohater padł w turze {{ przyklad.kroki | length }} — tak też bywa. Wracasz do ostatniego
+          Bohater padł w turze {{ example_game.steps | length }} — tak też bywa. Wracasz do ostatniego
           ogniska z połową życia.
           {% endif %}
         </p>
@@ -155,16 +155,16 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
     </div>
   </div>
 
-  {% set polowa = (przyklad.kroki | length + 1) // 2 %}
+  {% set polowa = (example_game.steps | length + 1) // 2 %}
   <div class="dwie-kolumny-log" style="flex:1 1 auto">
-    {% for czesc in [przyklad.kroki[:polowa], przyklad.kroki[polowa:]] %}
+    {% for czesc in [example_game.steps[:polowa], example_game.steps[polowa:]] %}
     <table class="dziennik-p">
       <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
       <tbody>
         {% for k in czesc %}
-        <tr{% if k.text == "boss" %} class="finalowa"{% endif %}>
-          <td class="nr">{{ k.nr }}</td>
-          <td class="ruch">k6={{ k.rzut }}<br>{{ k.skad }}→{{ k.dokad }}</td>
+        <tr{% if k.content == "boss" %} class="finalowa"{% endif %}>
+          <td class="nr">{{ k.number }}</td>
+          <td class="ruch">k6={{ k.roll }}<br>{{ k.from }}→{{ k.to }}</td>
           <td>{{ k.description | safe }}</td>
           <td class="zz">{{ k.life }} / {{ k.gold }}</td>
         </tr>
@@ -174,7 +174,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
     {% endfor %}
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Przykładowa rozgrywka 1/2") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Przykładowa rozgrywka 1/2") }}
 </div>
 
 {# ---------------------------------------------- STRONA 2: SYTUACJE SPORNE #}
@@ -273,6 +273,6 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Przykładowa rozgrywka 2/2") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Przykładowa rozgrywka 2/2") }}
 </div>
 {% endblock %}

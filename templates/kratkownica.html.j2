@@ -105,13 +105,13 @@
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Rysuj własny loch · instrukcja") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Rysuj własny loch · instrukcja") }}
 </div>
 
 {# ------------------------------------------- STRONY 2-4: CZYSTA KRATKA #}
-{% for nr in range(1, 4) %}
+{% for number in range(1, 4) %}
 <div class="page">
-  {{ m.head("Kratkownica " ~ nr, "Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm") }}
+  {{ m.head("Kratkownica " ~ number, "Rysuj loch ołówkiem · 5 mm kratka, grubsza linia co 25 mm") }}
 
   <div class="pasek-boczny">
     <div class="panel" style="flex:0 0 62mm">
@@ -139,7 +139,7 @@
 
   <div class="kratka-pole"></div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Kratkownica " ~ nr ~ "/3") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Kratkownica " ~ number ~ "/3") }}
 </div>
 {% endfor %}
 

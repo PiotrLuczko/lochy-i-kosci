@@ -19,13 +19,13 @@ table.roll.zwarta td { padding: 0.55mm 1.5mm; }
 table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 {% endset %}
 
-{% macro tab_potwory(tytul, lista, klasa) %}
-<div class="panel {{ klasa }}">
-  <h2>{{ tytul }}</h2>
+{% macro tab_potwory(title, items, hero_class) %}
+<div class="panel {{ hero_class }}">
+  <h2>{{ title }}</h2>
   <table class="roll szeroka">
     <thead><tr><th>2k6</th><th>Potwór</th><th>Ż</th><th>A</th><th>Zdolność</th></tr></thead>
     <tbody>
-      {% for p in lista %}
+      {% for p in items %}
       <tr>
         <td class="d">{{ p.sum }}</td>
         <td class="nazwa">{{ p.name }}</td>
@@ -39,12 +39,12 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 </div>
 {% endmacro %}
 
-{% macro tab_k6(tytul, lista, pole_nazwa, pole_opis, klasa="") %}
-<div class="panel {{ klasa }}">
-  <h2>{{ tytul }}</h2>
+{% macro tab_k6(title, items, pole_nazwa, pole_opis, hero_class="") %}
+<div class="panel {{ hero_class }}">
+  <h2>{{ title }}</h2>
   <table class="roll">
     <tbody>
-      {% for w in lista %}
+      {% for w in items %}
       {% if w.d is defined %}
       <tr>
         <td class="d">{{ w.d }}</td>
@@ -75,7 +75,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
     {{ tab_potwory("★★★ Potwory śmiertelne", monsters.level3, "accent-potwor") }}
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · potwory") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · potwory") }}
 </div>
 
 {# ---------------------------------------------- STRONA 2: TABELE NA 2k6 #}
@@ -128,7 +128,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · skrzynie, pułapki, zagadki") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · skrzynie, pułapki, zagadki") }}
 </div>
 
 {# ---------------------------------------------- STRONA 3: DROBNE TABELE #}
@@ -144,7 +144,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · łupy") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · łupy") }}
 </div>
 
 {# ---------------------------------------------- STRONA 4: KOMNATY #}
@@ -188,14 +188,14 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · łupy i komnaty") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · łupy i komnaty") }}
 </div>
 
 {# ---------------------------------------------- STRONA 5: BOHATER
    Imiona są potrzebne obu systemom — karta postaci Szybkiego Lochu też
    odsyła do tabeli imion. Panel z poziomami dokładamy tylko w RPG. #}
 <div class="page">
-  {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do " ~ nazwy_systemow[system]) }}
+  {{ m.head("Bohater i wyprawa", "Tabele pomocnicze do " ~ system_names[system]) }}
 
   <div class="kolumny kol2">
 
@@ -273,7 +273,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
   </div>
 
-  {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · bohater i wyprawa") }}
+  {{ m.foot("Lochy i Kości · " ~ system_names[system], "Tabele · bohater i wyprawa") }}
 </div>
 
 {% endblock %}

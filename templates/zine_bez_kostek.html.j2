@@ -85,14 +85,14 @@
       Nie podglądaj do przodu — psuje to zabawę.</p>
   {% endcall %}
 
-  {% for blok in bloki_losowe %}
+  {% for block in random_blocks %}
   {% call z.strona(4 + loop.index0) %}
     <div class="blok-nag">
-      <span>BLOK <b>{{ blok.litera }}</b></span>
-      <span>pola {{ blok.od }}–{{ blok.od + 149 }}</span>
+      <span>BLOK <b>{{ block.letter }}</b></span>
+      <span>pola {{ block.first }}–{{ block.first + 149 }}</span>
     </div>
     <table class="tab-los">
-      {% for wiersz in blok.wiersze %}
+      {% for wiersz in block.rows %}
       <tr{% if loop.index % 5 == 0 %} class="piata"{% endif %}>
         <td class="wnr">{{ loop.index }}</td>
         {% for a, b in wiersz %}<td>{{ a }}{{ b }}</td>{% endfor %}
@@ -135,7 +135,7 @@
        przy innym punkcie startu ciąg zachowa się inaczej niż poprzednio.</p>
     {% endif %}
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
-      Lochy i Kości · {{ nazwy_systemow[system] }}</p>
+      Lochy i Kości · {{ system_names[system] }}</p>
   {% endcall %}
 
 {% endcall %}
