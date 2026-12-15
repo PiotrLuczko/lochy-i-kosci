@@ -169,7 +169,7 @@ python3 build/symulacja.py --powtorzen 200      # ~48 000 partii, dokładniej
 
 Bot rozgrywa partie i wypisuje raport: odsetek zwycięstw per system, per mapa i per klasa
 postaci. Uruchom po każdej zmianie statystyk potworów, klas albo bossów — progi, w które
-trzeba trafić, są w `tests/test_gra.py::TestBalans`.
+trzeba trafić, są w `tests/test_game.py::TestBalance`.
 
 ## Podgląd bez drukowania
 
