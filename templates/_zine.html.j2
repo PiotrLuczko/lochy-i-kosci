@@ -21,10 +21,10 @@
 </div>
 {% endmacro %}
 
-{% macro okladka(nr, tytul, podtytul, ikona) %}
+{% macro okladka(nr, tytul, podtytul, icon) %}
 <div class="zine-panel okladka" data-str="{{ nr }}">
   <div class="ramka">
-    <svg viewBox="0 0 64 64"><use href="#ik-{{ ikona }}"/></svg>
+    <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
     <h1>{{ tytul }}</h1>
     <div class="podtytul">{{ podtytul }}</div>
     <div style="font-size:5.8pt;color:var(--ink-faint);margin-top:2mm">
@@ -37,10 +37,10 @@
 {# lista ikon w panelu: [(nazwa_symbolu, klasa_koloru, opis_html), ...] #}
 {% macro legenda(pozycje) %}
 <div class="zine-legenda">
-  {% for ikona, kolor, opis in pozycje %}
+  {% for icon, kolor, description in pozycje %}
   <div class="poz {{ kolor }}">
-    <svg viewBox="0 0 64 64"><use href="#ik-{{ ikona }}"/></svg>
-    <span>{{ opis | safe }}</span>
+    <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg>
+    <span>{{ description | safe }}</span>
   </div>
   {% endfor %}
 </div>

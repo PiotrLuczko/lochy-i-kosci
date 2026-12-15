@@ -131,8 +131,8 @@
       <table class="roll">
         <thead><tr><th>Poziom</th><th>PD</th><th>Co dostajesz</th></tr></thead>
         <tbody>
-          {% for p in klasy.poziomy_rpg %}
-          <tr><td class="d">{{ p.poziom }}</td><td class="d">{{ p.pd }}</td><td>{{ p.nagroda }}</td></tr>
+          {% for p in classes.rpg_levels %}
+          <tr><td class="d">{{ p.level }}</td><td class="d">{{ p.xp }}</td><td>{{ p.reward }}</td></tr>
           {% endfor %}
         </tbody>
       </table>

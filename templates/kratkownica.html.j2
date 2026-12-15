@@ -49,8 +49,8 @@
       <h2>Kształt komnaty — 2k6</h2>
       <table class="roll">
         <tbody>
-          {% for k in rysowanie.komnaty %}
-          <tr><td class="d">{{ k.suma }}</td><td>{{ k.tresc | safe }}</td></tr>
+          {% for k in drawing.rooms %}
+          <tr><td class="d">{{ k.sum }}</td><td>{{ k.text | safe }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -60,8 +60,8 @@
       <h2>Zawartość komnaty — 2k6</h2>
       <table class="roll">
         <tbody>
-          {% for z in rysowanie.zawartosc %}
-          <tr><td class="d">{{ z.suma }}</td><td>{{ z.tresc | safe }}</td></tr>
+          {% for z in drawing.contents %}
+          <tr><td class="d">{{ z.sum }}</td><td>{{ z.text | safe }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -71,8 +71,8 @@
       <h2>Ile wyjść — k6</h2>
       <table class="roll">
         <tbody>
-          {% for w in rysowanie.wyjscia %}
-          <tr><td class="d">{{ w.d }}</td><td>{{ w.tresc | safe }}</td></tr>
+          {% for w in drawing.exits %}
+          <tr><td class="d">{{ w.d }}</td><td>{{ w.text | safe }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -82,8 +82,8 @@
       <h2>Dokąd prowadzi — k6</h2>
       <table class="roll">
         <tbody>
-          {% for k in rysowanie.kierunek %}
-          <tr><td class="d">{{ k.d }}</td><td>{{ k.tresc | safe }}</td></tr>
+          {% for k in drawing.direction %}
+          <tr><td class="d">{{ k.d }}</td><td>{{ k.text | safe }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -92,14 +92,14 @@
     <div class="panel accent-magia">
       <h2>Poziom lochu — im niżej, tym groźniej</h2>
       <ul class="rule-list" style="margin-bottom:0">
-        {% for z in rysowanie.poziom_lochu %}<li>{{ z | safe }}</li>{% endfor %}
+        {% for z in drawing.dungeon_level %}<li>{{ z | safe }}</li>{% endfor %}
       </ul>
     </div>
 
     <div class="panel accent-skarb">
       <h2>Klucz, boss i koniec lochu</h2>
       <ul class="rule-list" style="margin-bottom:0">
-        {% for z in rysowanie.klucz_i_koniec %}<li>{{ z | safe }}</li>{% endfor %}
+        {% for z in drawing.key_and_end %}<li>{{ z | safe }}</li>{% endfor %}
       </ul>
     </div>
 
@@ -122,15 +122,15 @@
     <div class="panel">
       <h2>Oznaczaj tak</h2>
       <div class="mini-legenda">
-        {% for ik, opis, kolor in [
-             ("potwor1","potwór ★","i-potwor"),   ("potwor2","★★","i-potwor"),
-             ("potwor3","★★★","i-potwor"),        ("boss","boss","i-boss"),
-             ("skarb","skarb","i-skarb"),         ("klucz","klucz","i-skarb"),
-             ("drzwi","drzwi","i-pulapka"),       ("pulapka","pułapka","i-pulapka"),
-             ("ognisko","ognisko","i-leczenie"),  ("oltarz","ołtarz","i-magia"),
-             ("kupiec","kupiec","i-skarb"),       ("zagadka","zagadka","i-magia")] %}
+        {% for ik, description, kolor in [
+             ("monster1","potwór ★","i-potwor"),   ("monster2","★★","i-potwor"),
+             ("monster3","★★★","i-potwor"),        ("boss","boss","i-boss"),
+             ("treasure","skarb","i-skarb"),         ("key","klucz","i-skarb"),
+             ("door","drzwi","i-pulapka"),       ("trap","pułapka","i-pulapka"),
+             ("campfire","ognisko","i-leczenie"),  ("altar","ołtarz","i-magia"),
+             ("merchant","kupiec","i-skarb"),       ("riddle","zagadka","i-magia")] %}
         <div class="poz {{ kolor }}">
-          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ opis }}</span>
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ description }}</span>
         </div>
         {% endfor %}
       </div>

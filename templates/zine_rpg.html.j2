@@ -5,7 +5,7 @@
 {% block content %}
 {% call z.arkusz() %}
 
-  {{ z.okladka(1, "Pełna Wyprawa", "Zasady w kieszeni", "miecz") }}
+  {{ z.okladka(1, "Pełna Wyprawa", "Zasady w kieszeni", "sword") }}
 
   {% call z.strona(2, "Bohater") %}
     <ol>
@@ -62,34 +62,34 @@
     <table class="roll">
       <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>
       <tbody>
-        {% for p in klasy.poziomy_rpg %}
-        <tr><td class="d">{{ p.poziom }}</td><td class="d">{{ p.pd }}</td><td>{{ p.nagroda }}</td></tr>
+        {% for p in classes.rpg_levels %}
+        <tr><td class="d">{{ p.level }}</td><td class="d">{{ p.xp }}</td><td>{{ p.reward }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
     <p>Awansujesz <b>przy ognisku</b>, nie w środku walki.</p>
     <h3>Awans wg klasy</h3>
     <table class="roll"><tbody>
-      {% for k in klasy.rpg %}
-      <tr><td class="d" style="width:12mm">{{ k.nazwa }}</td><td>{{ k.awans }}</td></tr>
+      {% for k in classes.rpg %}
+      <tr><td class="d" style="width:12mm">{{ k.name }}</td><td>{{ k.advancement }}</td></tr>
       {% endfor %}
     </tbody></table>
   {% endcall %}
 
   {% call z.strona(6, "Ikony na mapie") %}
     {{ z.legenda([
-      ("potwor1", "i-potwor",  "<b>★</b> potwór słaby — 2k6 poz. 1"),
-      ("potwor2", "i-potwor",  "<b>★★</b> groźny — poz. 2"),
-      ("potwor3", "i-potwor",  "<b>★★★</b> śmiertelny — poz. 3"),
+      ("monster1", "i-potwor",  "<b>★</b> potwór słaby — 2k6 poz. 1"),
+      ("monster2", "i-potwor",  "<b>★★</b> groźny — poz. 2"),
+      ("monster3", "i-potwor",  "<b>★★★</b> śmiertelny — poz. 3"),
       ("boss",    "i-boss",    "<b>Boss</b> — cel mapy"),
-      ("klucz",   "i-skarb",   "<b>Klucz</b> · <b>drzwi</b> obok"),
-      ("skarb",   "i-skarb",   "<b>Skrzynia</b> 2k6 · <b>złoto</b> k6"),
-      ("ognisko", "i-leczenie","<b>Ognisko</b> — k6, działa raz"),
-      ("mikstura","i-leczenie","<b>Mikstura</b> — k6"),
-      ("pulapka", "i-pulapka", "<b>Pułapka</b> — 2k6 + test"),
-      ("zagadka", "i-magia",   "<b>Zagadka</b> — 2k6"),
-      ("oltarz",  "i-magia",   "<b>Ołtarz</b> — k6"),
-      ("kupiec",  "i-skarb",   "<b>Kupiec</b> — cennik, k6 = towar dnia")
+      ("key",   "i-skarb",   "<b>Klucz</b> · <b>drzwi</b> obok"),
+      ("treasure",   "i-skarb",   "<b>Skrzynia</b> 2k6 · <b>złoto</b> k6"),
+      ("campfire", "i-leczenie","<b>Ognisko</b> — k6, działa raz"),
+      ("potion","i-leczenie","<b>Mikstura</b> — k6"),
+      ("trap", "i-pulapka", "<b>Pułapka</b> — 2k6 + test"),
+      ("riddle", "i-magia",   "<b>Zagadka</b> — 2k6"),
+      ("altar",  "i-magia",   "<b>Ołtarz</b> — k6"),
+      ("merchant",  "i-skarb",   "<b>Kupiec</b> — cennik, k6 = towar dnia")
     ]) }}
   {% endcall %}
 

@@ -28,10 +28,10 @@ BLOKI = ("A", "B", "C", "D")
 NA_BLOK = KOLUMN * WIERSZY
 
 
-def ciag_par(seed: int = SEED, ile: int = NA_BLOK * len(BLOKI)) -> list[tuple[int, int]]:
+def ciag_par(seed: int = SEED, count: int = NA_BLOK * len(BLOKI)) -> list[tuple[int, int]]:
     """Pary rzutów: pierwsza liczba to k6, suma obu to 2k6."""
     rng = random.Random(seed)
-    return [(rng.randint(1, 6), rng.randint(1, 6)) for _ in range(ile)]
+    return [(rng.randint(1, 6), rng.randint(1, 6)) for _ in range(count)]
 
 
 def bloki(seed: int = SEED) -> list[dict]:
@@ -55,11 +55,11 @@ def sprawdz(seed: int = SEED) -> list[str]:
 
     licz = Counter(plaskie)
     oczek = len(plaskie) / 6
-    for wartosc in range(1, 7):
-        odchylka = abs(licz[wartosc] - oczek) / oczek
+    for value in range(1, 7):
+        odchylka = abs(licz[value] - oczek) / oczek
         if odchylka > 0.08:
             problemy.append(
-                f"wartość {wartosc} wypada {licz[wartosc]}× zamiast ~{oczek:.0f} "
+                f"wartość {value} wypada {licz[value]}× zamiast ~{oczek:.0f} "
                 f"(odchyłka {odchylka:.1%})"
             )
 

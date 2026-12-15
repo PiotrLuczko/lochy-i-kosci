@@ -1,10 +1,10 @@
 {
-  "_opis": "Generator imienia bohatera i nazwy własnego lochu. Rzuć dwa k6: pierwszy wybiera pierwszą kolumnę, drugi drugą.",
+  "_description": "Generator imienia bohatera i nazwy własnego lochu. Rzuć dwa k6: pierwszy wybiera pierwszą kolumnę, drugi drugą.",
 
-  "imie_przedrostek": ["Bral", "Ored", "Wik", "Thal", "Mor", "Sig"],
-  "imie_przyrostek": ["-dor", "-win", "-ka", "-mir", "-ith", "-ław"],
+  "name_prefix": ["Bral", "Ored", "Wik", "Thal", "Mor", "Sig"],
+  "name_suffix": ["-dor", "-win", "-ka", "-mir", "-ith", "-ław"],
 
-  "przydomek": [
+  "epithet": [
     "z Popielnej Grani",
     "Bezimienny",
     "Łamikość",
@@ -13,10 +13,10 @@
     "Kość Do Gry"
   ],
 
-  "loch_przymiotnik": ["Zapomniany", "Zatopiony", "Krwawy", "Milczący", "Spalony", "Wykuty"],
-  "loch_rzeczownik":  ["Kurhan", "Szyb", "Klasztor", "Labirynt", "Bastion", "Krypta"],
+  "dungeon_adjective": ["Zapomniany", "Zatopiony", "Krwawy", "Milczący", "Spalony", "Wykuty"],
+  "dungeon_noun":  ["Kurhan", "Szyb", "Klasztor", "Labirynt", "Bastion", "Krypta"],
 
-  "powod_wyprawy": [
+  "quest_reason": [
     "Zaginął twój brat — ostatni raz widziano go u wrót.",
     "Wioska zapłaci 100 złota za głowę bestii.",
     "Chcesz odzyskać rodowy miecz, skradziony trzy zimy temu.",

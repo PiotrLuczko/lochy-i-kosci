@@ -21,7 +21,7 @@
   width: 1.9mm; height: 1.9mm; top: 0.4mm; right: 0.4mm; border-width: 0.45pt;
 }
 .mini-siatka .komnata .moc { font-size: 4.2pt; bottom: 0.1mm; left: 0.4mm; }
-.mini-siatka .k-wejscie { box-shadow: inset 0 0 0 1.2pt var(--leczenie); }
+.mini-siatka .k-entrance { box-shadow: inset 0 0 0 1.2pt var(--leczenie); }
 
 .mini-start {
   position: absolute; bottom: -5.2mm;
@@ -50,10 +50,10 @@
 {% endset %}
 
 {% set IKONY = {
-  "wejscie": "wejscie", "boss": "boss", "drzwi": "drzwi", "klucz": "klucz",
-  "skarb": "skarb", "mikstura": "mikstura", "ognisko": "ognisko",
-  "zagadka": "zagadka", "pulapka": "pulapka",
-  "potwor1": "potwor1", "potwor2": "potwor2", "potwor3": "potwor3", "pusta": "pusta"
+  "entrance": "entrance", "boss": "boss", "door": "door", "key": "key",
+  "treasure": "treasure", "potion": "potion", "campfire": "campfire",
+  "riddle": "riddle", "trap": "trap",
+  "monster1": "monster1", "monster2": "monster2", "monster3": "monster3", "empty": "empty"
 } %}
 
 {% block content %}
@@ -83,25 +83,25 @@
 
   {% for loch in lochy_mini %}
   {% call z.strona(3 + loop.index0) %}
-    <div class="loch" data-motyw="{{ loch.motyw }}">
+    <div class="loch" data-motyw="{{ loch.theme }}">
       <div class="mini-nag">
-        <span class="tyt">{{ loch.numer }}. {{ loch.nazwa }}</span>
+        <span class="tyt">{{ loch.numer }}. {{ loch.name }}</span>
         <span class="trud">{{ "★" * loch.trudnosc }}</span>
       </div>
 
       <div class="mini-wrap">
         <div class="mini-siatka">
-          {% for y in range(loch.wys) %}
-            {% for x in range(loch.szer) %}
+          {% for y in range(loch.height) %}
+            {% for x in range(loch.width) %}
               {% set k = loch.k(x, y) %}
-              <div class="komnata k-{{ k.tresc }}
-                   {%- if 'N' not in k.wyjscia %} sc-n{% endif %}
-                   {%- if 'E' not in k.wyjscia %} sc-e{% endif %}
-                   {%- if 'S' not in k.wyjscia and (x, y) != loch.start %} sc-s{% endif %}
-                   {%- if 'W' not in k.wyjscia %} sc-w{% endif %}">
-                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.tresc] }}"/></svg></span>
-                {% if k.tresc != "wejscie" %}<span class="ptak"></span>{% endif %}
-                {% if k.moc and k.tresc != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
+              <div class="komnata k-{{ k.text }}
+                   {%- if 'N' not in k.exits %} sc-n{% endif %}
+                   {%- if 'E' not in k.exits %} sc-e{% endif %}
+                   {%- if 'S' not in k.exits and (x, y) != loch.start %} sc-s{% endif %}
+                   {%- if 'W' not in k.exits %} sc-w{% endif %}">
+                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.text] }}"/></svg></span>
+                {% if k.text != "entrance" %}<span class="ptak"></span>{% endif %}
+                {% if k.moc and k.text != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
               </div>
             {% endfor %}
           {% endfor %}
@@ -111,20 +111,20 @@
              style="left: {{ sx * 8.6 + 2.2 }}mm; width: 4.2mm;
                     bottom: -1mm; height: 2mm;"></div>
         <div class="mini-start" style="left: {{ sx * 8.6 - 4.2 }}mm; width: 17mm;">
-          <svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg><span>START</span>
+          <svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg><span>START</span>
         </div>
       </div>
 
       <div class="mini-legenda">
-        {% for ik, kolor, opis in [
-             ("potwor1","i-potwor","★ 3+"), ("potwor2","i-potwor","★★ 4+"),
-             ("potwor3","i-potwor","★★★ 5+"), ("boss","i-boss","boss 4+"),
-             ("klucz","i-skarb","klucz"), ("drzwi","i-pulapka","drzwi"),
-             ("skarb","i-skarb","skarb k6"), ("mikstura","i-leczenie","+1 serce"),
-             ("ognisko","i-leczenie","+2 serca"), ("pulapka","i-pulapka","4+ unik"),
-             ("zagadka","i-magia","4+ skarb"), ("pusta","","pusto")] %}
+        {% for ik, kolor, description in [
+             ("monster1","i-potwor","★ 3+"), ("monster2","i-potwor","★★ 4+"),
+             ("monster3","i-potwor","★★★ 5+"), ("boss","i-boss","boss 4+"),
+             ("key","i-skarb","klucz"), ("door","i-pulapka","drzwi"),
+             ("treasure","i-skarb","skarb k6"), ("potion","i-leczenie","+1 serce"),
+             ("campfire","i-leczenie","+2 serca"), ("trap","i-pulapka","4+ unik"),
+             ("riddle","i-magia","4+ skarb"), ("empty","","pusto")] %}
         <div class="poz {{ kolor }}">
-          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ opis }}</span>
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg><span>{{ description }}</span>
         </div>
         {% endfor %}
       </div>

@@ -37,40 +37,42 @@
       Bez rozdanych punktów daje to: Wojownik i Łotrzyk <b>+3</b>, Kapłan <b>+2</b>, Mag <b>+1</b>.
     </p>
     {# nazwy atrybutów po polsku — w JSON-ie klucze są bez ogonków (sila, zrecznosc) #}
-    {% set NAZWY_ATR = {"sila": "SIŁA", "zrecznosc": "ZRĘCZNOŚĆ", "umysl": "UMYSŁ"} %}
+    {% set NAZWY_ATR = {"strength": "SIŁA", "dexterity": "ZRĘCZNOŚĆ", "mind": "UMYSŁ"} %}
+    {# the order the printed sheets have always used #}
+    {% set ATTRIBUTE_ORDER = ["strength", "mind", "dexterity"] %}
     <p class="tiny" style="margin:1.5mm 0 0">
       <b>Nie wiesz, gdzie rozdać te 2 punkty?</b> ATAK liczy się z <i>połowy</i> atrybutu,
       więc opłaca się dobić go do liczby parzystej. Propozycja:
-      {% for k in klasy.rpg %}<b>{{ k.nazwa }}</b>&nbsp;{% for a, ile in k.rozdanie_startowe |
-        dictsort %}{{ NAZWY_ATR[a] }}{{ " ×2" if ile > 1 }}{{ " + " if not loop.last }}{% endfor
+      {% for k in classes.rpg %}<b>{{ k.name }}</b>&nbsp;{% for a in ATTRIBUTE_ORDER if a in k.starting_allocation
+        %}{% set count = k.starting_allocation[a] %}{{ NAZWY_ATR[a] }}{{ " ×2" if count > 1 }}{{ " + " if not loop.last }}{% endfor
         %}{{ "" if loop.last else " · " }}{% endfor %}.
       Na tych wartościach policzone są tabele bossów.
     </p>
   </div>
 
   <div class="klasy" style="flex:1 1 auto; align-content:start">
-    {% for k in klasy.rpg %}
+    {% for k in classes.rpg %}
     <div class="klasa i-magia">
       <div class="naglowek">
-        <svg viewBox="0 0 64 64"><use href="#ik-{{ k.ikona }}"/></svg>
-        <h3>{{ k.nazwa }}</h3>
+        <svg viewBox="0 0 64 64"><use href="#ik-{{ k.icon }}"/></svg>
+        <h3>{{ k.name }}</h3>
       </div>
 
       <div class="staty-linia">
-        <span class="chip">SIŁA <b>{{ k.atrybuty.sila }}</b></span>
-        <span class="chip">ZRĘCZ. <b>{{ k.atrybuty.zrecznosc }}</b></span>
-        <span class="chip">UMYSŁ <b>{{ k.atrybuty.umysl }}</b></span>
-        <span class="chip">ŻYCIE <b>{{ k.zycie_baza }}</b></span>
-        <span class="chip">OBRONA <b>{{ k.obrona }}</b></span>
+        <span class="chip">SIŁA <b>{{ k.attributes.strength }}</b></span>
+        <span class="chip">ZRĘCZ. <b>{{ k.attributes.dexterity }}</b></span>
+        <span class="chip">UMYSŁ <b>{{ k.attributes.mind }}</b></span>
+        <span class="chip">ŻYCIE <b>{{ k.base_life }}</b></span>
+        <span class="chip">OBRONA <b>{{ k.defense }}</b></span>
       </div>
 
-      <div class="ekw"><b>Na start:</b> {{ k.ekwipunek | join(" · ") }}</div>
+      <div class="ekw"><b>Na start:</b> {{ k.equipment | join(" · ") }}</div>
 
-      {% for z in k.zdolnosci %}
-      <div class="zdolnosc"><b>{{ z.nazwa }}</b> — {{ z.opis }}</div>
+      {% for z in k.abilities %}
+      <div class="zdolnosc"><b>{{ z.name }}</b> — {{ z.description }}</div>
       {% endfor %}
 
-      <div class="ekw" style="margin-top:auto"><b>Awans:</b> {{ k.awans }}</div>
+      <div class="ekw" style="margin-top:auto"><b>Awans:</b> {{ k.advancement }}</div>
     </div>
     {% endfor %}
   </div>
@@ -97,9 +99,9 @@
       <table class="roll">
         <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
         <tbody>
-          {% for c in czary.mag %}
-          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.nazwa }}</td>
-              <td class="d">{{ c.koszt }}</td><td>{{ c.efekt }}</td></tr>
+          {% for c in spells.mage %}
+          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.name }}</td>
+              <td class="d">{{ c.cost }}</td><td>{{ c.effect }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -113,9 +115,9 @@
       <table class="roll">
         <thead><tr><th>k6</th><th>Czar</th><th>Koszt</th><th>Działanie</th></tr></thead>
         <tbody>
-          {% for c in czary.kaplan %}
-          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.nazwa }}</td>
-              <td class="d">{{ c.koszt }}</td><td>{{ c.efekt }}</td></tr>
+          {% for c in spells.priest %}
+          <tr><td class="d">{{ c.d }}</td><td style="font-weight:bold">{{ c.name }}</td>
+              <td class="d">{{ c.cost }}</td><td>{{ c.effect }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -127,7 +129,7 @@
     <div class="panel" style="grid-column: span 2">
       <h2>Zdolności bossów — z czym się mierzysz</h2>
       <div class="grid g2" style="gap:2mm 4mm">
-        {% for z in potwory.bossy.zdolnosci %}
+        {% for z in monsters.bosses.abilities %}
         <div class="tiny" style="line-height:1.3">• {{ z }}</div>
         {% endfor %}
       </div>

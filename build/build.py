@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dungeon  # noqa: E402
 import losowe  # noqa: E402
 import przyklad  # noqa: E402
+from output_names import POLISH, kit_file_name, localized_name  # noqa: E402
 
 KORZEN = Path(__file__).resolve().parent.parent
 SZABLONY = KORZEN / "templates"
@@ -40,7 +41,7 @@ OUT = KORZEN / "out"
 
 CHROME = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
 
-SYSTEMY = ("dzieci", "crawl", "rpg")
+SYSTEMY = ("kids", "crawl", "rpg")
 
 # Strony mają ustaloną wysokość i `overflow: hidden`, więc nadmiar treści znika
 # bez śladu — tak zniknęły kiedyś tabele złota i klejnotów. W trybie diagnostyki
@@ -57,10 +58,10 @@ CSS_DIAGNOSTYKA = """
 # wysokość arkusza w trybie diagnostyki i granica, poniżej której treść musi się zmieścić
 DIAG_ARKUSZ_MM = 600
 LIMIT_PIONOWY_MM = {"a4": 297,
-                    "kieszonkowe": 210, "kieszonkowe-bez-kostek": 210}
+                    "pocket": 210, "pocket-no-dice": 210}
 
 NAZWY_SYSTEMOW = {
-    "dzieci": "Wyprawy Malucha",
+    "kids": "Wyprawy Malucha",
     "crawl": "Szybki Loch",
     "rpg": "Pełna Wyprawa",
 }
@@ -75,14 +76,15 @@ class Dokument:
     szablon: str
     tytul: str
     system: str
-    format: str            # "a4" | "kieszonkowe"
+    format: str            # "a4" | "pocket" | "pocket-no-dice"
     strony: int            # oczekiwana liczba stron — sprawdzana po renderze
     ctx: dict = field(default_factory=dict)
     landscape: bool = False
 
     @property
     def sciezka_pdf(self) -> Path:
-        return OUT / self.system / self.format / f"{self.plik}.pdf"
+        return (OUT / localized_name(self.system, POLISH) / localized_name(self.format, POLISH)
+                / f"{self.plik}.pdf")
 
     @property
     def sciezka_html(self) -> Path:
@@ -91,40 +93,40 @@ class Dokument:
 
 def wczytaj_dane() -> dict:
     dane = {}
-    for nazwa in ("potwory", "skarby", "wydarzenia", "klasy", "czary",
-                  "imiona", "kampanie", "rysowanie"):
-        dane[nazwa] = json.loads((DANE / f"{nazwa}.json").read_text(encoding="utf-8"))
+    for name in ("monsters", "treasures", "events", "classes", "spells",
+                  "names", "campaigns", "drawing"):
+        dane[name] = json.loads((DANE / f"{name}.json").read_text(encoding="utf-8"))
     return dane
 
 
 def manifest(dane: dict) -> list[Dokument]:
     docs: list[Dokument] = []
-    lochy = {s: dungeon.zbuduj_zestaw(s, dane["kampanie"]) for s in SYSTEMY}
-    mini = {s: dungeon.zbuduj_kieszonkowe(s, dane["kampanie"]) for s in SYSTEMY}
+    lochy = {s: dungeon.zbuduj_zestaw(s, dane["campaigns"]) for s in SYSTEMY}
+    mini = {s: dungeon.zbuduj_kieszonkowe(s, dane["campaigns"]) for s in SYSTEMY}
     # Przykładowa rozgrywka: prawdziwa partia rozegrana botem. Każdy system dostaje
     # własną — bohater, mapa i statystyki na arkuszu muszą pochodzić z tego systemu,
     # inaczej komplet RPG pokazuje wojownika i mapę ze Szybkiego Lochu.
     demo = {s: przyklad.dane_do_szablonu(s, dane) for s in ("crawl", "rpg")}
 
     # ---------------- DZIECI ----------------
-    d = lochy["dzieci"]
+    d = lochy["kids"]
     docs += [
         Dokument("01-zasady", "zasady_dzieci.html.j2", "Zasady dla małych bohaterów",
-                 "dzieci", "a4", 1),
+                 "kids", "a4", 1),
         Dokument("02-karta-postaci", "karta_dzieci.html.j2", "Karta bohatera",
-                 "dzieci", "a4", 1),
+                 "kids", "a4", 1),
         Dokument("03-arkusz-wyprawy", "arkusz_wyprawy.html.j2", "Arkusz wyprawy",
-                 "dzieci", "a4", 1, {"system": "dzieci"}),
+                 "kids", "a4", 1, {"system": "kids"}),
         Dokument("04-mapy", "mapy.html.j2", "Mapy — Wyprawy Malucha",
-                 "dzieci", "a4", len(d), {"lochy": d, "system": "dzieci"}),
+                 "kids", "a4", len(d), {"lochy": d, "system": "kids"}),
         Dokument("05-znaczniki-i-kostka", "znaczniki.html.j2", "Znaczniki i kostka",
-                 "dzieci", "a4", 2, {"system": "dzieci"}),
+                 "kids", "a4", 2, {"system": "kids"}),
         Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "dzieci", "kieszonkowe", 2, {"lochy_mini": mini["dzieci"]}, landscape=True),
+                 "kids", "pocket", 2, {"lochy_mini": mini["kids"]}, landscape=True),
         Dokument("zine-dzieci", "zine_dzieci.html.j2", "Książeczka kieszonkowa",
-                 "dzieci", "kieszonkowe", 2, {"lochy": d}, landscape=True),
+                 "kids", "pocket", 2, {"lochy": d}, landscape=True),
         Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
-                 "dzieci", "kieszonkowe-bez-kostek", 2, {"system": "dzieci"}, landscape=True),
+                 "kids", "pocket-no-dice", 2, {"system": "kids"}, landscape=True),
     ]
 
     # ---------------- CRAWL ----------------
@@ -151,13 +153,13 @@ def manifest(dane: dict) -> list[Dokument]:
         Dokument("09-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
                  "crawl", "a4", 2, {"system": "crawl", "przyklad": demo["crawl"]}),
         Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "crawl", "kieszonkowe", 2, {"lochy_mini": mini["crawl"]}, landscape=True),
+                 "crawl", "pocket", 2, {"lochy_mini": mini["crawl"]}, landscape=True),
         Dokument("zine-zasady", "zine_crawl.html.j2", "Zasady w kieszeni",
-                 "crawl", "kieszonkowe", 2, {}, landscape=True),
+                 "crawl", "pocket", 2, {}, landscape=True),
         Dokument("zine-tabele", "zine_tabele.html.j2", "Tabele w kieszeni",
-                 "crawl", "kieszonkowe", 2, {"system": "crawl"}, landscape=True),
+                 "crawl", "pocket", 2, {"system": "crawl"}, landscape=True),
         Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
-                 "crawl", "kieszonkowe-bez-kostek", 2, {"system": "crawl"}, landscape=True),
+                 "crawl", "pocket-no-dice", 2, {"system": "crawl"}, landscape=True),
     ]
 
     # ---------------- RPG ----------------
@@ -186,13 +188,13 @@ def manifest(dane: dict) -> list[Dokument]:
         Dokument("10-przykladowa-rozgrywka", "przyklad.html.j2", "Przykładowa rozgrywka",
                  "rpg", "a4", 2, {"system": "rpg", "przyklad": demo["rpg"]}),
         Dokument("zine-GRA-loch-w-kieszeni", "zine_gra.html.j2", "Loch w kieszeni",
-                 "rpg", "kieszonkowe", 2, {"lochy_mini": mini["rpg"]}, landscape=True),
+                 "rpg", "pocket", 2, {"lochy_mini": mini["rpg"]}, landscape=True),
         Dokument("zine-zasady", "zine_rpg.html.j2", "Zasady w kieszeni",
-                 "rpg", "kieszonkowe", 2, {}, landscape=True),
+                 "rpg", "pocket", 2, {}, landscape=True),
         Dokument("zine-czary", "zine_czary.html.j2", "Czary w kieszeni",
-                 "rpg", "kieszonkowe", 2, {}, landscape=True),
+                 "rpg", "pocket", 2, {}, landscape=True),
         Dokument("zine-bez-kostek", "zine_bez_kostek.html.j2", "Bez kostek",
-                 "rpg", "kieszonkowe-bez-kostek", 2, {"system": "rpg"}, landscape=True),
+                 "rpg", "pocket-no-dice", 2, {"system": "rpg"}, landscape=True),
     ]
 
     return docs
@@ -295,10 +297,10 @@ def sprawdz_pdf(dok: Dokument) -> list[str]:
     if len(liczby) < 2:
         problemy.append(f"{dok.plik}: nie udało się odczytać rozmiaru strony ('{rozmiar}')")
     else:
-        szer, wys = float(liczby[0]), float(liczby[1])
-        if abs(szer - oczek[0]) > 1 or abs(wys - oczek[1]) > 1:
+        width, height = float(liczby[0]), float(liczby[1])
+        if abs(width - oczek[0]) > 1 or abs(height - oczek[1]) > 1:
             problemy.append(
-                f"{dok.plik}: rozmiar {szer:.0f}×{wys:.0f} pt, oczekiwano {oczek[0]:.0f}×{oczek[1]:.0f}"
+                f"{dok.plik}: rozmiar {width:.0f}×{height:.0f} pt, oczekiwano {oczek[0]:.0f}×{oczek[1]:.0f}"
             )
     return problemy
 
@@ -330,21 +332,21 @@ def zasieg_tresci_mm(pdf: Path, dpi: int = 30) -> list[float]:
         return wyniki
 
 
-def sklej_komplety(docs: list[Dokument], systemy: list[str]) -> None:
-    for system in systemy:
+def sklej_komplety(docs: list[Dokument], systems: list[str]) -> None:
+    for system in systems:
         czesci = [d for d in docs if d.system == system and d.format == "a4"]
         czesci.sort(key=lambda d: d.plik)
         pliki = [str(d.sciezka_pdf) for d in czesci if d.sciezka_pdf.exists()]
         if not pliki:
             continue
-        cel = OUT / system / "a4" / f"KOMPLET-{system}.pdf"
+        cel = OUT / localized_name(system, POLISH) / "a4" / kit_file_name(system, POLISH)
         subprocess.run(["pdfunite", *pliki, str(cel)], check=True)
         ustal_metadane(cel)
         stron = subprocess.run(
             ["pdfinfo", str(cel)], capture_output=True, text=True
         ).stdout
         n = next((l.split(":")[1].strip() for l in stron.splitlines() if l.startswith("Pages")), "?")
-        print(f"  KOMPLET-{system}.pdf — {n} stron")
+        print(f"  {cel.name} — {n} stron")
 
 
 # ---------------------------------------------------------------- main
@@ -352,7 +354,7 @@ def sklej_komplety(docs: list[Dokument], systemy: list[str]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Buduje PDF-y Lochy i Kości")
-    ap.add_argument("systemy", nargs="*", default=None,
+    ap.add_argument("systems", nargs="*", default=None,
                     help=f"które systemy zbudować ({', '.join(SYSTEMY)}); domyślnie wszystkie")
     ap.add_argument("--ink", choices=["full", "low"], default="full",
                     help="full = kolor, low = oszczędny tusz (same kontury)")
@@ -366,15 +368,15 @@ def main() -> int:
         print("Nie znaleziono Chrome/Chromium w PATH.", file=sys.stderr)
         return 2
 
-    systemy = args.systemy or list(SYSTEMY)
-    nieznane = [s for s in systemy if s not in SYSTEMY]
+    systems = args.systems or list(SYSTEMY)
+    nieznane = [s for s in systems if s not in SYSTEMY]
     if nieznane:
         print(f"Nieznany system: {', '.join(nieznane)}", file=sys.stderr)
         return 2
 
     dane = wczytaj_dane()
     env = zbuduj_srodowisko(args.ink, dane, diagnostyka=args.sprawdz_uklad)
-    docs = [d for d in manifest(dane) if d.system in systemy]
+    docs = [d for d in manifest(dane) if d.system in systems]
 
     HTML_TMP.mkdir(parents=True, exist_ok=True)
 
@@ -423,15 +425,15 @@ def main() -> int:
             zle = [(i + 1, z) for i, z in enumerate(zasiegi) if z > limit]
             if zle:
                 przepelnione += 1
-                opis = ", ".join(f"str. {n}: {z:.0f} mm" for n, z in zle[:4])
-                print(f"  ✗ {dok.system}/{dok.plik}: treść wychodzi poza {limit} mm ({opis})")
+                description = ", ".join(f"str. {n}: {z:.0f} mm" for n, z in zle[:4])
+                print(f"  ✗ {dok.system}/{dok.plik}: treść wychodzi poza {limit} mm ({description})")
             else:
                 print(f"  ✓ {dok.system}/{dok.plik}  (max {max(zasiegi):.0f}/{limit} mm)")
         print(f"\nArkuszy z przepełnieniem: {przepelnione}")
         print("UWAGA: PDF-y z tego przebiegu są diagnostyczne. Przebuduj zwykłym 'make all'.")
 
     print("Sklejanie kompletów…")
-    sklej_komplety(docs, systemy)
+    sklej_komplety(docs, systems)
 
     if not args.keep_html:
         shutil.rmtree(HTML_TMP, ignore_errors=True)

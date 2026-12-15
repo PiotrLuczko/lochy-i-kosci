@@ -27,11 +27,11 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
     <tbody>
       {% for p in lista %}
       <tr>
-        <td class="d">{{ p.suma }}</td>
-        <td class="nazwa">{{ p.nazwa }}</td>
-        <td class="d">{{ p.zycie }}</td>
-        <td class="d">+{{ p.atak }}</td>
-        <td>{{ p.zd }}</td>
+        <td class="d">{{ p.sum }}</td>
+        <td class="nazwa">{{ p.name }}</td>
+        <td class="d">{{ p.life }}</td>
+        <td class="d">+{{ p.attack }}</td>
+        <td>{{ p.ability_text }}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -70,9 +70,9 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
   </div>
 
   <div class="kolumny" style="grid-template-columns:1fr">
-    {{ tab_potwory("★ Potwory słabe", potwory.poziom1, "accent-potwor") }}
-    {{ tab_potwory("★★ Potwory groźne", potwory.poziom2, "accent-potwor") }}
-    {{ tab_potwory("★★★ Potwory śmiertelne", potwory.poziom3, "accent-potwor") }}
+    {{ tab_potwory("★ Potwory słabe", monsters.level1, "accent-potwor") }}
+    {{ tab_potwory("★★ Potwory groźne", monsters.level2, "accent-potwor") }}
+    {{ tab_potwory("★★★ Potwory śmiertelne", monsters.level3, "accent-potwor") }}
   </div>
 
   {{ m.foot("Lochy i Kości · " ~ nazwy_systemow[system], "Tabele · potwory") }}
@@ -88,8 +88,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <h2>Skrzynia ze skarbem — 2k6</h2>
       <table class="roll">
         <tbody>
-          {% for s in skarby.skrzynia %}
-          <tr><td class="d">{{ s.suma }}</td><td><b>{{ s.nazwa }}</b> — {{ s.efekt }}</td></tr>
+          {% for s in treasures.chest %}
+          <tr><td class="d">{{ s.sum }}</td><td><b>{{ s.name }}</b> — {{ s.effect }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -100,9 +100,9 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <table class="roll">
         <thead><tr><th>2k6</th><th>Pułapka</th><th>Test</th><th>Jeśli nie zdasz</th></tr></thead>
         <tbody>
-          {% for p in wydarzenia.pulapki %}
-          <tr><td class="d">{{ p.suma }}</td><td class="nazwa">{{ p.nazwa }}</td>
-              <td style="white-space:nowrap">{{ p.test }}</td><td>{{ p.kara }}</td></tr>
+          {% for p in events.traps %}
+          <tr><td class="d">{{ p.sum }}</td><td class="nazwa">{{ p.name }}</td>
+              <td style="white-space:nowrap">{{ p.test }}</td><td>{{ p.penalty }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -116,8 +116,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <h2>Zagadki i dziwne komnaty — 2k6</h2>
       <table class="roll zwarta">
         <tbody>
-          {% for z in wydarzenia.zagadki %}
-          <tr><td class="d">{{ z.suma }}</td><td>{{ z.tresc }}</td></tr>
+          {% for z in events.riddles %}
+          <tr><td class="d">{{ z.sum }}</td><td>{{ z.text }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -137,10 +137,10 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
 
   <div class="kolumny kol2">
 
-    {{ tab_k6("Sakwa złota — k6", skarby.zloto, "nazwa", "wartosc", "accent-skarb") }}
-    {{ tab_k6("Klejnot — k6", skarby.klejnot, "nazwa", "wartosc", "accent-skarb") }}
-    {{ tab_k6("Mikstura — k6", skarby.mikstura, "nazwa", "efekt", "accent-leczenie") }}
-    {{ tab_k6("Ołtarz — k6", skarby.oltarz, "nazwa", "efekt", "accent-magia") }}
+    {{ tab_k6("Sakwa złota — k6", treasures.gold, "name", "value", "accent-skarb") }}
+    {{ tab_k6("Klejnot — k6", treasures.gem, "name", "value", "accent-skarb") }}
+    {{ tab_k6("Mikstura — k6", treasures.potion, "name", "effect", "accent-leczenie") }}
+    {{ tab_k6("Ołtarz — k6", treasures.altar, "name", "effect", "accent-magia") }}
 
   </div>
 
@@ -157,8 +157,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <h2>Kupiec — cennik</h2>
       <table class="roll">
         <tbody>
-          {% for k in skarby.kupiec %}
-          <tr><td class="d">{{ k.d }}</td><td><b>{{ k.nazwa }}</b> ({{ k.cena }}) — {{ k.efekt }}</td></tr>
+          {% for k in treasures.merchant %}
+          <tr><td class="d">{{ k.d }}</td><td><b>{{ k.name }}</b> ({{ k.price }}) — {{ k.effect }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -173,18 +173,18 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <h2>Ognisko — k6</h2>
       <table class="roll">
         <tbody>
-          {% for o in wydarzenia.ognisko %}
-          {% if o.d is defined %}<tr><td class="d">{{ o.d }}</td><td>{{ o.tresc }}</td></tr>{% endif %}
+          {% for o in events.campfire %}
+          {% if o.d is defined %}<tr><td class="d">{{ o.d }}</td><td>{{ o.text }}</td></tr>{% endif %}
           {% endfor %}
         </tbody>
       </table>
-      <p class="tiny" style="margin:1.5mm 0 0">{{ wydarzenia.ognisko[-1]._zasada }}</p>
+      <p class="tiny" style="margin:1.5mm 0 0">{{ events.campfire[-1]._rule }}</p>
     </div>
 
-    {{ tab_k6("Kości i szczątki — k6", wydarzenia.czaszka, "tresc", none) }}
-    {{ tab_k6("Pajęczyna — k6", wydarzenia.pajeczyna, "tresc", none) }}
-    {{ tab_k6("Woda — k6", wydarzenia.woda, "tresc", none, "accent-leczenie") }}
-    {{ tab_k6("Wejście do lochu — k6 na start", wydarzenia.wejscie_lochu, "tresc", none) }}
+    {{ tab_k6("Kości i szczątki — k6", events.skull, "text", none) }}
+    {{ tab_k6("Pajęczyna — k6", events.web, "text", none) }}
+    {{ tab_k6("Woda — k6", events.water, "text", none, "accent-leczenie") }}
+    {{ tab_k6("Wejście do lochu — k6 na start", events.dungeon_entrance, "text", none) }}
 
   </div>
 
@@ -206,8 +206,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
         <tbody>
           {% for i in range(6) %}
           <tr><td class="d">{{ i + 1 }}</td>
-              <td><b>{{ imiona.imie_przedrostek[i] }}</b></td>
-              <td><b>{{ imiona.imie_przyrostek[i] }}</b></td></tr>
+              <td><b>{{ names.name_prefix[i] }}</b></td>
+              <td><b>{{ names.name_suffix[i] }}</b></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -219,7 +219,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <table class="roll">
         <tbody>
           {% for i in range(6) %}
-          <tr><td class="d">{{ i + 1 }}</td><td><b>{{ imiona.przydomek[i] }}</b></td></tr>
+          <tr><td class="d">{{ i + 1 }}</td><td><b>{{ names.epithet[i] }}</b></td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -231,7 +231,7 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <table class="roll">
         <tbody>
           {% for i in range(6) %}
-          <tr><td class="d">{{ i + 1 }}</td><td>{{ imiona.powod_wyprawy[i] }}</td></tr>
+          <tr><td class="d">{{ i + 1 }}</td><td>{{ names.quest_reason[i] }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -243,8 +243,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
       <table class="roll">
         <thead><tr><th>Poz.</th><th>PD</th><th>Co dostajesz</th></tr></thead>
         <tbody>
-          {% for p in klasy.poziomy_rpg %}
-          <tr><td class="d">{{ p.poziom }}</td><td class="d">{{ p.pd }}</td><td>{{ p.nagroda }}</td></tr>
+          {% for p in classes.rpg_levels %}
+          <tr><td class="d">{{ p.level }}</td><td class="d">{{ p.xp }}</td><td>{{ p.reward }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -261,8 +261,8 @@ table.roll.zwarta { font-size: 7.6pt; line-height: 1.2; }
         <tbody>
           {% for i in range(6) %}
           <tr><td class="d">{{ i + 1 }}</td>
-              <td><b>{{ imiona.loch_przymiotnik[i] }}</b></td>
-              <td><b>{{ imiona.loch_rzeczownik[i] }}</b></td></tr>
+              <td><b>{{ names.dungeon_adjective[i] }}</b></td>
+              <td><b>{{ names.dungeon_noun[i] }}</b></td></tr>
           {% endfor %}
         </tbody>
       </table>

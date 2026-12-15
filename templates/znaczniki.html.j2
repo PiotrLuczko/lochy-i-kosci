@@ -75,7 +75,7 @@
 {% endmacro %}
 
 {% block content %}
-{% set dziecko = system == "dzieci" %}
+{% set dziecko = system == "kids" %}
 <div class="page">
   {{ m.head("Znaczniki i kostka", "Wytnij, zegnij, wsuń klapki · gdyby zabrakło kostek i pionków") }}
 
@@ -129,22 +129,22 @@
   <div class="blok">
     <h2>Stojaki bohaterów</h2>
     <div class="stojaki">
-      {% set bohaterowie = klasy.dzieci if dziecko else klasy.crawl %}
+      {% set bohaterowie = classes.kids if dziecko else classes.crawl %}
       {% for b in bohaterowie %}
       <div class="stojak">
-        <div class="polowa gora i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
-          <span class="podpis">{{ b.nazwa }}</span></div>
+        <div class="polowa gora i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg>
+          <span class="podpis">{{ b.name }}</span></div>
         <div class="zgiecie"></div>
-        <div class="polowa i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
-          <span class="podpis">{{ b.nazwa }}</span></div>
+        <div class="polowa i-magia"><svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg>
+          <span class="podpis">{{ b.name }}</span></div>
         <div class="podstawa"></div>
       </div>
       {% endfor %}
       <div class="stojak">
-        <div class="polowa gora i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-kupiec"/></svg>
+        <div class="polowa gora i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-merchant"/></svg>
           <span class="podpis">Kupiec</span></div>
         <div class="zgiecie"></div>
-        <div class="polowa i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-kupiec"/></svg>
+        <div class="polowa i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-merchant"/></svg>
           <span class="podpis">Kupiec</span></div>
         <div class="podstawa"></div>
       </div>
@@ -154,16 +154,16 @@
   <div class="blok">
     <h2>Stojaki potworów</h2>
     <div class="stojaki">
-      {% for ik, nazwa, kolor in [("potwor1","★","i-potwor"), ("potwor2","★★","i-potwor"),
-                                  ("potwor3","★★★","i-potwor"), ("potwor1","★","i-potwor"),
-                                  ("potwor2","★★","i-potwor"), ("potwor3","★★★","i-potwor"),
+      {% for ik, name, kolor in [("monster1","★","i-potwor"), ("monster2","★★","i-potwor"),
+                                  ("monster3","★★★","i-potwor"), ("monster1","★","i-potwor"),
+                                  ("monster2","★★","i-potwor"), ("monster3","★★★","i-potwor"),
                                   ("boss","BOSS","i-boss")] %}
       <div class="stojak">
         <div class="polowa gora {{ kolor }}"><svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg>
-          <span class="podpis">{{ nazwa }}</span></div>
+          <span class="podpis">{{ name }}</span></div>
         <div class="zgiecie"></div>
         <div class="polowa {{ kolor }}"><svg viewBox="0 0 64 64"><use href="#ik-{{ ik }}"/></svg>
-          <span class="podpis">{{ nazwa }}</span></div>
+          <span class="podpis">{{ name }}</span></div>
         <div class="podstawa"></div>
       </div>
       {% endfor %}
@@ -189,14 +189,14 @@
   <div class="blok">
     <h2>{{ "Serca" if dziecko else "Życie" }} — 32 sztuki</h2>
     <div class="zetony">
-      {% for i in range(32) %}<div class="zeton z-zycie"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg></div>{% endfor %}
+      {% for i in range(32) %}<div class="zeton z-zycie"><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg></div>{% endfor %}
     </div>
   </div>
 
   <div class="blok">
     <h2>{{ "Klejnoty" if dziecko else "Złoto" }} — 32 sztuki</h2>
     <div class="zetony">
-      {% for i in range(32) %}<div class="zeton z-zloto"><svg viewBox="0 0 64 64"><use href="#ik-{{ "klejnot" if dziecko else "zloto" }}"/></svg></div>{% endfor %}
+      {% for i in range(32) %}<div class="zeton z-zloto"><svg viewBox="0 0 64 64"><use href="#ik-{{ "gem" if dziecko else "gold" }}"/></svg></div>{% endfor %}
     </div>
   </div>
 
@@ -204,7 +204,7 @@
   <div class="blok">
     <h2>Rany potworów — 32 sztuki</h2>
     <div class="zetony">
-      {% for i in range(32) %}<div class="zeton z-potwor"><svg viewBox="0 0 64 64"><use href="#ik-czaszka"/></svg></div>{% endfor %}
+      {% for i in range(32) %}<div class="zeton z-potwor"><svg viewBox="0 0 64 64"><use href="#ik-skull"/></svg></div>{% endfor %}
     </div>
   </div>
   {% endif %}
@@ -212,10 +212,10 @@
   <div class="blok">
     <h2>Pionki na mapę</h2>
     <div class="zetony">
-      {% for b in (klasy.dzieci if dziecko else klasy.crawl) %}
+      {% for b in (classes.kids if dziecko else classes.crawl) %}
         {% for i in range(4) %}
         <div class="zeton" style="border-color:var(--magia); color:var(--magia); background:var(--magia-bg)">
-          <svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg></div>
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg></div>
         {% endfor %}
       {% endfor %}
     </div>

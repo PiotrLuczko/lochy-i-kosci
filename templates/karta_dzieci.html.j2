@@ -47,15 +47,15 @@
   <div>
     <div class="etyk-d">Kim jestem? Zamaluj kółko</div>
     <div class="bohaterowie">
-      {% for b in klasy.dzieci %}
+      {% for b in classes.kids %}
       <div class="bohater i-magia">
-        <svg viewBox="0 0 64 64"><use href="#ik-{{ b.ikona }}"/></svg>
-        <div class="nazwa" style="color:var(--ink)">{{ b.nazwa }}</div>
+        <svg viewBox="0 0 64 64"><use href="#ik-{{ b.icon }}"/></svg>
+        <div class="nazwa" style="color:var(--ink)">{{ b.name }}</div>
         <div class="serca-klasy i-potwor">
-          {% for i in range(b.serca) %}<svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>{% endfor %}
+          {% for i in range(b.hearts) %}<svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>{% endfor %}
         </div>
         <div class="kolko"></div>
-        <div class="zd">{{ b.zdolnosc }}</div>
+        <div class="zd">{{ b.ability }}</div>
       </div>
       {% endfor %}
     </div>
@@ -64,9 +64,9 @@
   {# Serca, klucz i mikstura zmieniają się co chwilę w trakcie gry — mieszkają
      na jednorazowym Arkuszu wyprawy, żeby tę kartę dało się zalaminować. #}
   <div class="pasek-info">
-    <div class="rzecz i-potwor"><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>
+    <div class="rzecz i-potwor"><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>
       <span class="txt">Serca liczysz na <b>Arkuszu wyprawy</b></span></div>
-    <div class="rzecz i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-klucz"/></svg>
+    <div class="rzecz i-skarb"><svg viewBox="0 0 64 64"><use href="#ik-key"/></svg>
       <span class="txt">Klucz i mikstura — tam samo</span></div>
   </div>
 
@@ -74,14 +74,14 @@
     <div class="etyk-d">Moje klejnoty — zamaluj każdy zdobyty</div>
     <div class="klejnoty-tor">
       {% for i in range(24) %}
-      <div class="kk"><svg viewBox="0 0 64 64"><use href="#ik-klejnot"/></svg></div>
+      <div class="kk"><svg viewBox="0 0 64 64"><use href="#ik-gem"/></svg></div>
       {% endfor %}
     </div>
   </div>
 
   <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
     {# tyle bossów, ile map w kampanii dziecięcej — po jednym na mapę #}
-    {% set ile_map = dane.kampanie.dzieci.wyprawy | map(attribute="mapy") | map("length") | sum %}
+    {% set ile_map = dane.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
     <div style="flex:1 1 auto">
       <div class="etyk-d">Pokonane bossy ({{ ile_map }})</div>
       {{ m.tor(ile_map, "boss", "k6") }}

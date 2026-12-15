@@ -38,11 +38,11 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
 {% endset %}
 
 {% set IKONY = {
-  "wejscie": "wejscie", "boss": "boss", "drzwi": "drzwi", "klucz": "klucz",
-  "skarb": "skarb", "zloto": "zloto", "klejnot": "klejnot", "mikstura": "mikstura",
-  "ognisko": "ognisko", "kupiec": "kupiec", "oltarz": "oltarz", "zagadka": "zagadka",
-  "woda": "woda", "pajeczyna": "pajeczyna", "czaszka": "czaszka", "pulapka": "pulapka",
-  "potwor1": "potwor1", "potwor2": "potwor2", "potwor3": "potwor3", "pusta": "pusta"
+  "entrance": "entrance", "boss": "boss", "door": "door", "key": "key",
+  "treasure": "treasure", "gold": "gold", "gem": "gem", "potion": "potion",
+  "campfire": "campfire", "merchant": "merchant", "altar": "altar", "riddle": "riddle",
+  "water": "water", "web": "web", "skull": "skull", "trap": "trap",
+  "monster1": "monster1", "monster2": "monster2", "monster3": "monster3", "empty": "empty"
 } %}
 {% set KOL = "ABCDEF" %}
 
@@ -51,20 +51,20 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
   {{ m.head("Przykładowa rozgrywka", "Prawdziwa partia, tura po turze · wszystkie rzuty się zgadzają") }}
 
   <div class="przyklad-gora">
-    <div class="loch" data-motyw="{{ przyklad.loch.motyw }}" style="flex:0 0 auto">
+    <div class="loch" data-motyw="{{ przyklad.loch.theme }}" style="flex:0 0 auto">
       <div class="p-osie-gora">{% for c in KOL %}<span>{{ c }}</span>{% endfor %}</div>
       <div style="display:flex">
         <div class="p-osie-bok">{% for r in range(1, 9) %}<span>{{ r }}</span>{% endfor %}</div>
         <div class="p-siatka">
-          {% for y in range(przyklad.loch.wys) %}
-            {% for x in range(przyklad.loch.szer) %}
+          {% for y in range(przyklad.loch.height) %}
+            {% for x in range(przyklad.loch.width) %}
               {% set k = przyklad.loch.k(x, y) %}
-              <div class="komnata k-{{ k.tresc }}
-                   {%- if 'N' not in k.wyjscia %} sc-n{% endif %}
-                   {%- if 'E' not in k.wyjscia %} sc-e{% endif %}
-                   {%- if 'S' not in k.wyjscia %} sc-s{% endif %}
-                   {%- if 'W' not in k.wyjscia %} sc-w{% endif %}">
-                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.tresc] }}"/></svg></span>
+              <div class="komnata k-{{ k.text }}
+                   {%- if 'N' not in k.exits %} sc-n{% endif %}
+                   {%- if 'E' not in k.exits %} sc-e{% endif %}
+                   {%- if 'S' not in k.exits %} sc-s{% endif %}
+                   {%- if 'W' not in k.exits %} sc-w{% endif %}">
+                <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.text] }}"/></svg></span>
                 {% set klucz_pola = x ~ "-" ~ y %}
                 {% if klucz_pola in przyklad.postoje %}
                 <span class="postoj">{{ przyklad.postoje[klucz_pola] | join(",") }}</span>
@@ -80,9 +80,9 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       <div class="panel accent-leczenie">
         <h2>Kto gra</h2>
         <p class="lead" style="margin:0">
-          <b>{{ przyklad.bohater.nazwa }}</b>, {{ przyklad.bohater.klasa }} —
-          ŻYCIE {{ przyklad.bohater.zycie_max }} · ATAK +{{ przyklad.bohater.atak }} ·
-          OBRONA {{ przyklad.bohater.obrona }}. Mapa <b>„{{ przyklad.loch.nazwa }}”</b>
+          <b>{{ przyklad.bohater.name }}</b>, {{ przyklad.bohater.klasa }} —
+          ŻYCIE {{ przyklad.bohater.zycie_max }} · ATAK +{{ przyklad.bohater.attack }} ·
+          OBRONA {{ przyklad.bohater.defense }}. Mapa <b>„{{ przyklad.loch.name }}”</b>
           z książeczki kieszonkowej (6×8 komnat).
         </p>
         <p class="tiny" style="margin:1.5mm 0 0">
@@ -144,7 +144,7 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
         <p class="lead" style="margin:0">
           {% if przyklad.koniec.wygrana %}
           Boss <b>{{ przyklad.loch.boss_nazwa }}</b> pokonany w turze {{ przyklad.kroki | length }}.
-          Zostało <b>{{ przyklad.koniec.zycie }} życia</b> i <b>{{ przyklad.koniec.zloto }} złota</b>,
+          Zostało <b>{{ przyklad.koniec.life }} życia</b> i <b>{{ przyklad.koniec.gold }} złota</b>,
           w plecaku {{ przyklad.koniec.mikstury }} {{ 'mikstura' if przyklad.koniec.mikstury == 1 else ('mikstury' if przyklad.koniec.mikstury in (2, 3, 4) else 'mikstur') }}.
           {% else %}
           Bohater padł w turze {{ przyklad.kroki | length }} — tak też bywa. Wracasz do ostatniego
@@ -162,11 +162,11 @@ table.dziennik-p tr.finalowa td { background: var(--boss-bg); font-weight: bold;
       <thead><tr><th></th><th>Ruch</th><th>Co się stało</th><th>Ż / zł</th></tr></thead>
       <tbody>
         {% for k in czesc %}
-        <tr{% if k.tresc == "boss" %} class="finalowa"{% endif %}>
+        <tr{% if k.text == "boss" %} class="finalowa"{% endif %}>
           <td class="nr">{{ k.nr }}</td>
           <td class="ruch">k6={{ k.rzut }}<br>{{ k.skad }}→{{ k.dokad }}</td>
-          <td>{{ k.opis | safe }}</td>
-          <td class="zz">{{ k.zycie }} / {{ k.zloto }}</td>
+          <td>{{ k.description | safe }}</td>
+          <td class="zz">{{ k.life }} / {{ k.gold }}</td>
         </tr>
         {% endfor %}
       </tbody>

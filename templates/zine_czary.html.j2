@@ -3,40 +3,40 @@
 {% set css_extra = css_zine %}
 
 {% macro klasa_panel(k) %}
-<h3 style="margin-top:0">{{ k.nazwa }}</h3>
+<h3 style="margin-top:0">{{ k.name }}</h3>
 <p style="font-size:5.8pt;color:var(--ink-soft);margin-bottom:1mm">
-  SIŁA {{ k.atrybuty.sila }} · ZR {{ k.atrybuty.zrecznosc }} · UM {{ k.atrybuty.umysl }}
-  · ŻYCIE {{ k.zycie_baza }} · OBR {{ k.obrona }}
+  SIŁA {{ k.attributes.strength }} · ZR {{ k.attributes.dexterity }} · UM {{ k.attributes.mind }}
+  · ŻYCIE {{ k.base_life }} · OBR {{ k.defense }}
 </p>
-<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Start:</b> {{ k.ekwipunek | join(" · ") }}</p>
-{% for zd in k.zdolnosci %}
-<p><b>{{ zd.nazwa }}</b> — {{ zd.opis }}</p>
+<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Start:</b> {{ k.equipment | join(" · ") }}</p>
+{% for ability_text in k.abilities %}
+<p><b>{{ ability_text.name }}</b> — {{ ability_text.description }}</p>
 {% endfor %}
-<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Awans:</b> {{ k.awans }}</p>
+<p style="font-size:5.8pt;color:var(--ink-soft)"><b>Awans:</b> {{ k.advancement }}</p>
 {% endmacro %}
 
 {% block content %}
 {% call z.arkusz() %}
 
-  {{ z.okladka(1, "Klasy i czary", "Pełna Wyprawa", "zwoj") }}
+  {{ z.okladka(1, "Klasy i czary", "Pełna Wyprawa", "scroll") }}
 
   {% call z.strona(2, "Wojownik · Łotrzyk") %}
-    {{ klasa_panel(klasy.rpg[0]) }}
+    {{ klasa_panel(classes.rpg[0]) }}
     <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
-    {{ klasa_panel(klasy.rpg[1]) }}
+    {{ klasa_panel(classes.rpg[1]) }}
   {% endcall %}
 
   {% call z.strona(3, "Mag · Kapłan") %}
-    {{ klasa_panel(klasy.rpg[2]) }}
+    {{ klasa_panel(classes.rpg[2]) }}
     <div style="border-top:1pt solid var(--ink-faint);margin:1.5mm 0"></div>
-    {{ klasa_panel(klasy.rpg[3]) }}
+    {{ klasa_panel(classes.rpg[3]) }}
   {% endcall %}
 
   {% call z.strona(4, "Czary Maga") %}
     <table class="roll"><tbody>
-      {% for c in czary.mag %}
-      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.nazwa }}</b> ({{ c.koszt }})<br>
-          <span style="color:var(--ink-soft)">{{ c.efekt }}</span></td></tr>
+      {% for c in spells.mage %}
+      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.name }}</b> ({{ c.cost }})<br>
+          <span style="color:var(--ink-soft)">{{ c.effect }}</span></td></tr>
       {% endfor %}
     </tbody></table>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
@@ -45,9 +45,9 @@
 
   {% call z.strona(5, "Czary Kapłana") %}
     <table class="roll"><tbody>
-      {% for c in czary.kaplan %}
-      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.nazwa }}</b> ({{ c.koszt }})<br>
-          <span style="color:var(--ink-soft)">{{ c.efekt }}</span></td></tr>
+      {% for c in spells.priest %}
+      <tr><td class="d">{{ c.d }}</td><td><b>{{ c.name }}</b> ({{ c.cost }})<br>
+          <span style="color:var(--ink-soft)">{{ c.effect }}</span></td></tr>
       {% endfor %}
     </tbody></table>
     <p style="margin-top:auto;font-size:5.6pt;color:var(--ink-soft)">
@@ -58,9 +58,9 @@
     <table class="roll">
       <thead><tr><th>Mapa</th><th>Zdolność strażnika</th></tr></thead>
       <tbody>
-        {% for zd in potwory.bossy.zdolnosci %}
+        {% for ability_text in monsters.bosses.abilities %}
         <tr><td class="d">{{ loop.index }}·{{ loop.index + 6 }}<br>{{ loop.index + 12 }}·{{ loop.index + 18 }}</td>
-            <td>{{ zd }}</td></tr>
+            <td>{{ ability_text }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -69,11 +69,11 @@
   {% call z.strona(7, "Władcy Wypraw") %}
     <p>Mapy <b>6, 12, 18 i 24</b> kończą się walką z Władcą Wyprawy: <b>14 życia, ATAK +4</b>.</p>
     <h3>Dwie fazy</h3>
-    {% for f in potwory.bossy.fazy_finalowe %}<p>{{ f }}</p>{% endfor %}
+    {% for f in monsters.bosses.final_phases %}<p>{{ f }}</p>{% endfor %}
     <h3>Odporności</h3>
     <p style="font-size:5.8pt">Każdy Władca jest odporny na jeden typ ataku — odkrywasz to
        po pierwszym nieudanym ciosie tego rodzaju.</p>
-    {% for o in potwory.bossy.odpornosci %}
+    {% for o in monsters.bosses.resistances %}
     <p style="font-size:5.8pt">• {{ o }}</p>
     {% endfor %}
     <p style="margin-top:auto"><b>Nagroda:</b> 20 PD, skarbiec wyprawy i +1 do rzutów

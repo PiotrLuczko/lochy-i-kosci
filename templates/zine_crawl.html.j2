@@ -5,7 +5,7 @@
 {% block content %}
 {% call z.arkusz() %}
 
-  {{ z.okladka(1, "Szybki Loch", "Zasady w kieszeni", "kosc") }}
+  {{ z.okladka(1, "Szybki Loch", "Zasady w kieszeni", "die") }}
 
   {% call z.strona(2, "Zanim zaczniesz") %}
     <p><b>Potrzebujesz:</b> dwóch kostek k6, ołówka z gumką, karty postaci i mapy lochu.</p>
@@ -60,15 +60,15 @@
 
   {% call z.strona(5, "Ikony 1/2") %}
     {{ z.legenda([
-      ("potwor1", "i-potwor",  "<b>Potwór ★</b> — 2k6 na tabelę poz. 1"),
-      ("potwor2", "i-potwor",  "<b>Potwór ★★</b> — poz. 2"),
-      ("potwor3", "i-potwor",  "<b>Potwór ★★★</b> — poz. 3"),
+      ("monster1", "i-potwor",  "<b>Potwór ★</b> — 2k6 na tabelę poz. 1"),
+      ("monster2", "i-potwor",  "<b>Potwór ★★</b> — poz. 2"),
+      ("monster3", "i-potwor",  "<b>Potwór ★★★</b> — poz. 3"),
       ("boss",    "i-boss",    "<b>Boss</b> — cel mapy, za drzwiami"),
-      ("klucz",   "i-skarb",   "<b>Klucz</b> — zabierz go"),
-      ("drzwi",   "i-pulapka", "<b>Zamknięte drzwi</b> — potrzebny klucz"),
-      ("skarb",   "i-skarb",   "<b>Skrzynia</b> — 2k6"),
-      ("zloto",   "i-skarb",   "<b>Sakwa złota</b> — k6"),
-      ("klejnot", "i-skarb",   "<b>Klejnot</b> — k6")
+      ("key",   "i-skarb",   "<b>Klucz</b> — zabierz go"),
+      ("door",   "i-pulapka", "<b>Zamknięte drzwi</b> — potrzebny klucz"),
+      ("treasure",   "i-skarb",   "<b>Skrzynia</b> — 2k6"),
+      ("gold",   "i-skarb",   "<b>Sakwa złota</b> — k6"),
+      ("gem", "i-skarb",   "<b>Klejnot</b> — k6")
     ]) }}
     <p style="margin-top:auto">Pełna legenda jest wydrukowana na każdej mapie, w prawym pasku —
        nie musisz jej pamiętać.</p>
@@ -76,16 +76,16 @@
 
   {% call z.strona(6, "Ikony 2/2") %}
     {{ z.legenda([
-      ("ognisko",   "i-leczenie", "<b>Ognisko</b> — k6. Działa raz"),
-      ("mikstura",  "i-leczenie", "<b>Mikstura</b> — k6"),
-      ("pulapka",   "i-pulapka",  "<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz"),
-      ("zagadka",   "i-magia",    "<b>Zagadka</b> — 2k6"),
-      ("oltarz",    "i-magia",    "<b>Ołtarz</b> — k6, pomoże albo ukarze"),
-      ("kupiec",    "i-skarb",    "<b>Kupiec</b> — k6. Skupuje za połowę"),
-      ("woda",      "i-woda",     "<b>Woda</b> — k6"),
-      ("pajeczyna", "i-pulapka",  "<b>Pajęczyna</b> — k6"),
-      ("czaszka",   "i-pulapka",  "<b>Kości</b> — k6"),
-      ("pusta",     "",           "<b>Pusto</b> — idź dalej")
+      ("campfire",   "i-leczenie", "<b>Ognisko</b> — k6. Działa raz"),
+      ("potion",  "i-leczenie", "<b>Mikstura</b> — k6"),
+      ("trap",   "i-pulapka",  "<b>Pułapka</b> — 2k6. Bez atrybutów: k6, <b>4+</b> unikasz"),
+      ("riddle",   "i-magia",    "<b>Zagadka</b> — 2k6"),
+      ("altar",    "i-magia",    "<b>Ołtarz</b> — k6, pomoże albo ukarze"),
+      ("merchant",    "i-skarb",    "<b>Kupiec</b> — k6. Skupuje za połowę"),
+      ("water",      "i-woda",     "<b>Woda</b> — k6"),
+      ("web", "i-pulapka",  "<b>Pajęczyna</b> — k6"),
+      ("skull",   "i-pulapka",  "<b>Kości</b> — k6"),
+      ("empty",     "",           "<b>Pusto</b> — idź dalej")
     ]) }}
   {% endcall %}
 

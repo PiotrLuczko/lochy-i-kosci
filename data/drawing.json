@@ -1,0 +1,159 @@
+{
+  "_description": "Tabele do trybu „Rysuj własny loch” — zamiast gotowej planszy rysujesz komnaty ołówkiem na kratkownicy w miarę eksploracji.",
+  "rooms": [
+    {
+      "sum": 2,
+      "text": "Sala <b>6×6</b> kratek, 4 wyjścia. Na środku coś ważnego — rzuć na zawartość dwa razy."
+    },
+    {
+      "sum": 3,
+      "text": "Komnata <b>3×5</b>, 2 wyjścia."
+    },
+    {
+      "sum": 4,
+      "text": "Komnata <b>4×4</b>, 2 wyjścia."
+    },
+    {
+      "sum": 5,
+      "text": "Korytarz <b>1×6</b> z zakrętem, 2 wyjścia."
+    },
+    {
+      "sum": 6,
+      "text": "Komnata <b>3×3</b>, 2 wyjścia."
+    },
+    {
+      "sum": 7,
+      "text": "Komnata <b>4×5</b>, 3 wyjścia."
+    },
+    {
+      "sum": 8,
+      "text": "Korytarz <b>1×8</b>, na końcu skrzyżowanie (3 wyjścia)."
+    },
+    {
+      "sum": 9,
+      "text": "Komnata <b>5×5</b>, 2 wyjścia."
+    },
+    {
+      "sum": 10,
+      "text": "Komnata okrągła (<b>5×5</b> ze ściętymi rogami), 3 wyjścia."
+    },
+    {
+      "sum": 11,
+      "text": "Dwie małe <b>3×3</b> połączone krótkim przejściem, razem 3 wyjścia."
+    },
+    {
+      "sum": 12,
+      "text": "Wielka sala <b>8×6</b>, 4 wyjścia. <b>Tu mieszka boss</b> — jeśli już go pokonałeś, to skarbiec (2 skrzynie)."
+    }
+  ],
+  "contents": [
+    {
+      "sum": 2,
+      "text": "<b>Boss</b> za zamkniętymi drzwiami. Jeśli nie masz jeszcze klucza — narysuj drzwi i wróć później."
+    },
+    {
+      "sum": 3,
+      "text": "Potwór <b>★★★</b> pilnujący skrzyni (rzuć 2k6 na potwory i na skrzynię)."
+    },
+    {
+      "sum": 4,
+      "text": "Ognisko — rzuć k6 na tabelę ognisk."
+    },
+    {
+      "sum": 5,
+      "text": "Skarb — rzuć 2k6 na tabelę skrzyni."
+    },
+    {
+      "sum": 6,
+      "text": "Pułapka — rzuć 2k6 na tabelę pułapek."
+    },
+    {
+      "sum": 7,
+      "text": "Pusto. Odetchnij."
+    },
+    {
+      "sum": 8,
+      "text": "Potwór <b>★</b>."
+    },
+    {
+      "sum": 9,
+      "text": "Potwór <b>★★</b>."
+    },
+    {
+      "sum": 10,
+      "text": "Zagadka — rzuć 2k6 na tabelę zagadek."
+    },
+    {
+      "sum": 11,
+      "text": "Sakwa złota albo mikstura — rzuć k6: <b>1-3</b> złoto, <b>4-6</b> mikstura."
+    },
+    {
+      "sum": 12,
+      "text": "Kupiec albo ołtarz — rzuć k6: <b>1-3</b> kupiec, <b>4-6</b> ołtarz."
+    }
+  ],
+  "exits": [
+    {
+      "d": "1",
+      "text": "Ślepy zaułek — wracasz tą samą drogą."
+    },
+    {
+      "d": "2",
+      "text": "Jedno wyjście, prosto."
+    },
+    {
+      "d": "3",
+      "text": "Dwa wyjścia."
+    },
+    {
+      "d": "4",
+      "text": "Dwa wyjścia, jedno to zamknięte drzwi (potrzebny klucz)."
+    },
+    {
+      "d": "5",
+      "text": "Trzy wyjścia."
+    },
+    {
+      "d": "6",
+      "text": "Cztery wyjścia — węzeł lochu."
+    }
+  ],
+  "direction": [
+    {
+      "d": "1",
+      "text": "Prosto."
+    },
+    {
+      "d": "2",
+      "text": "Prosto."
+    },
+    {
+      "d": "3",
+      "text": "W lewo."
+    },
+    {
+      "d": "4",
+      "text": "W prawo."
+    },
+    {
+      "d": "5",
+      "text": "Pętla — połącz korytarzem z komnatą, którą już narysowałeś."
+    },
+    {
+      "d": "6",
+      "text": "Schody w dół — zacznij nową kratkownicę i zaznacz na niej <b>wyższy poziom lochu</b> (patrz ramka obok)."
+    }
+  ],
+  "key_and_end": [
+    "Klucz do zamkniętych drzwi znajdziesz przy pierwszym potworze <b>★★</b> lub silniejszym, którego pokonasz po narysowaniu drzwi.",
+    "Loch kończy się, gdy pokonasz bossa. Jeśli narysowałeś już <b>20 komnat</b>, a boss się nie pojawił — następna komnata to jego sala.",
+    "Zacznij od wejścia przy dolnej krawędzi kartki i rysuj w górę. Zostaw margines — loch lubi rosnąć na boki."
+  ],
+  "dungeon_level": [
+    "<b>Poziom 1</b> — potwory takie, jak wypadły z tabeli.",
+    "<b>Poziom 2</b> — każdy potwór o gwiazdkę silniejszy (★ czytasz jako ★★).",
+    "<b>Poziom 3</b> — o dwie gwiazdki. Boss dostaje +1 ATAK i +2 życia.",
+    "Poziom podnosisz, schodząc <b>schodami w dół</b> (6 na tabeli kierunku)."
+  ],
+  "_distribution_description": "Rozkład zawartości celowo zgadza się z mapami drukowanymi: ok. 17 % komnat pustych, ok. 31 % z potworem (w tym 5,6 % ★★★), reszta to łupy i wydarzenia. Trudność podnosi się poziomem lochu, a nie zagęszczeniem najgroźniejszych potworów."
+}

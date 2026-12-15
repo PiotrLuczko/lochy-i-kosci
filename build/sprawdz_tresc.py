@@ -28,8 +28,8 @@ DANE = KORZEN / "data"
 OUT = KORZEN / "out"
 
 
-def wczytaj(nazwa: str) -> dict:
-    return json.loads((DANE / f"{nazwa}.json").read_text(encoding="utf-8"))
+def wczytaj(name: str) -> dict:
+    return json.loads((DANE / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def normalizuj(t: str) -> str:
@@ -51,47 +51,47 @@ def oczekiwane() -> dict[str, list[tuple[str, str]]]:
 
     Bierzemy ostatnie pozycje tabel — obcięcie zjada koniec, nie początek.
     """
-    potwory, skarby = wczytaj("potwory"), wczytaj("skarby")
-    wydarzenia, czary = wczytaj("wydarzenia"), wczytaj("czary")
-    klasy, rysowanie = wczytaj("klasy"), wczytaj("rysowanie")
+    monsters, treasures = wczytaj("monsters"), wczytaj("treasures")
+    events, spells = wczytaj("events"), wczytaj("spells")
+    classes, drawing = wczytaj("classes"), wczytaj("drawing")
 
-    def ost(lista, pole="tresc"):
+    def ost(lista, pole="text"):
         return normalizuj(lista[-1][pole])
 
     tabele = [
-        ("potwory poz.3, wiersz 12", normalizuj(potwory["poziom3"][-1]["zd"])),
-        ("skrzynia, wiersz 12", normalizuj(skarby["skrzynia"][-1]["efekt"])),
-        ("klejnot, wiersz 6", normalizuj(skarby["klejnot"][-1]["nazwa"])),
-        ("zloto, wiersz 6", normalizuj(skarby["zloto"][-1]["nazwa"])),
-        ("mikstura, wiersz 6", normalizuj(skarby["mikstura"][-1]["efekt"])),
-        ("oltarz, wiersz 6", normalizuj(skarby["oltarz"][-1]["efekt"])),
-        ("kupiec, wiersz 6", normalizuj(skarby["kupiec"][-1]["efekt"])),
-        ("pulapki, wiersz 12", normalizuj(wydarzenia["pulapki"][-1]["kara"])),
-        ("zagadki, wiersz 12", ost(wydarzenia["zagadki"])),
-        ("wejscie do lochu, wiersz 6", ost(wydarzenia["wejscie_lochu"])),
+        ("potwory poz.3, wiersz 12", normalizuj(monsters["level3"][-1]["ability_text"])),
+        ("skrzynia, wiersz 12", normalizuj(treasures["chest"][-1]["effect"])),
+        ("klejnot, wiersz 6", normalizuj(treasures["gem"][-1]["name"])),
+        ("zloto, wiersz 6", normalizuj(treasures["gold"][-1]["name"])),
+        ("mikstura, wiersz 6", normalizuj(treasures["potion"][-1]["effect"])),
+        ("oltarz, wiersz 6", normalizuj(treasures["altar"][-1]["effect"])),
+        ("kupiec, wiersz 6", normalizuj(treasures["merchant"][-1]["effect"])),
+        ("pulapki, wiersz 12", normalizuj(events["traps"][-1]["penalty"])),
+        ("zagadki, wiersz 12", ost(events["riddles"])),
+        ("wejscie do lochu, wiersz 6", ost(events["dungeon_entrance"])),
     ]
     return {
         "*/a4/*tabele-losowe.pdf": tabele,
         "rpg/a4/*klasy-i-czary.pdf": [
-            ("czary maga, wiersz 6", normalizuj(czary["mag"][-1]["efekt"])),
-            ("czary kaplana, wiersz 6", normalizuj(czary["kaplan"][-1]["efekt"])),
-            ("awans ostatniej klasy", normalizuj(klasy["rpg"][-1]["awans"])),
-            ("ostatnia zdolnosc bossa", normalizuj(potwory["bossy"]["zdolnosci"][-1])),
+            ("czary maga, wiersz 6", normalizuj(spells["mage"][-1]["effect"])),
+            ("czary kaplana, wiersz 6", normalizuj(spells["priest"][-1]["effect"])),
+            ("awans ostatniej klasy", normalizuj(classes["rpg"][-1]["advancement"])),
+            ("ostatnia zdolnosc bossa", normalizuj(monsters["bosses"]["abilities"][-1])),
         ],
         "*/a4/*kratkownica.pdf": [
-            ("ksztalt komnaty, wiersz 12", ost(rysowanie["komnaty"])),
-            ("zawartosc, wiersz 12", ost(rysowanie["zawartosc"])),
-            ("kierunek, wiersz 6", ost(rysowanie["kierunek"])),
-            ("poziom lochu, ostatni punkt", normalizuj(rysowanie["poziom_lochu"][-1])),
-            ("klucz i koniec, ostatni punkt", normalizuj(rysowanie["klucz_i_koniec"][-1])),
+            ("ksztalt komnaty, wiersz 12", ost(drawing["rooms"])),
+            ("zawartosc, wiersz 12", ost(drawing["contents"])),
+            ("kierunek, wiersz 6", ost(drawing["direction"])),
+            ("poziom lochu, ostatni punkt", normalizuj(drawing["dungeon_level"][-1])),
+            ("klucz i koniec, ostatni punkt", normalizuj(drawing["key_and_end"][-1])),
         ],
         "rpg/kieszonkowe/zine-zasady.pdf": [
-            ("awans ostatniej klasy", normalizuj(klasy["rpg"][-1]["awans"])),
-            ("ostatni poziom PD", normalizuj(klasy["poziomy_rpg"][-1]["nagroda"])),
+            ("awans ostatniej klasy", normalizuj(classes["rpg"][-1]["advancement"])),
+            ("ostatni poziom PD", normalizuj(classes["rpg_levels"][-1]["reward"])),
         ],
         "rpg/kieszonkowe/zine-czary.pdf": [
-            ("czary maga, wiersz 6", normalizuj(czary["mag"][-1]["nazwa"])),
-            ("czary kaplana, wiersz 6", normalizuj(czary["kaplan"][-1]["nazwa"])),
+            ("czary maga, wiersz 6", normalizuj(spells["mage"][-1]["name"])),
+            ("czary kaplana, wiersz 6", normalizuj(spells["priest"][-1]["name"])),
         ],
         # Litera bloku siedzi w osobnym <b>, więc pdftotext rozdziela ją od słowa „BLOK".
         # Bierzemy zakres pól — on jest jednym ciągiem tekstu i znika razem z blokiem.
@@ -138,11 +138,11 @@ def main() -> int:
             continue
         for pdf in pliki:
             tekst = tekst_pdf(pdf)
-            for opis, fragment in pozycje:
+            for description, fragment in pozycje:
                 sprawdzonych += 1
                 if fragment and fragment not in tekst:
                     braki.append(
-                        f"{pdf.relative_to(OUT)}: nie doszło „{opis}” — "
+                        f"{pdf.relative_to(OUT)}: nie doszło „{description}” — "
                         f"brakuje fragmentu: {fragment[:70]}"
                     )
 

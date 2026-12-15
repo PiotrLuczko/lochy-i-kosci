@@ -3,82 +3,82 @@
 {% set css_extra = css_mapa %}
 
 {% set IKONY = {
-  "wejscie": "wejscie", "boss": "boss", "drzwi": "drzwi", "klucz": "klucz",
-  "skarb": "skarb", "zloto": "zloto", "klejnot": "klejnot", "mikstura": "mikstura",
-  "ognisko": "ognisko", "kupiec": "kupiec", "oltarz": "oltarz", "zagadka": "zagadka",
-  "woda": "woda", "pajeczyna": "pajeczyna", "czaszka": "czaszka", "pulapka": "pulapka",
-  "potwor1": "potwor1", "potwor2": "potwor2", "potwor3": "potwor3", "pusta": "pusta"
+  "entrance": "entrance", "boss": "boss", "door": "door", "key": "key",
+  "treasure": "treasure", "gold": "gold", "gem": "gem", "potion": "potion",
+  "campfire": "campfire", "merchant": "merchant", "altar": "altar", "riddle": "riddle",
+  "water": "water", "web": "web", "skull": "skull", "trap": "trap",
+  "monster1": "monster1", "monster2": "monster2", "monster3": "monster3", "empty": "empty"
 } %}
 
 {% set LEGENDA_PELNA = [
-  ("wejscie",  "START — wyłom w murze"),
-  ("potwor1",  "Potwór ★ — rzuć 2k6"),
-  ("potwor2",  "Potwór ★★"),
-  ("potwor3",  "Potwór ★★★"),
+  ("entrance",  "START — wyłom w murze"),
+  ("monster1",  "Potwór ★ — rzuć 2k6"),
+  ("monster2",  "Potwór ★★"),
+  ("monster3",  "Potwór ★★★"),
   ("boss",     "BOSS — cel wyprawy"),
-  ("drzwi",    "Zamknięte drzwi"),
-  ("klucz",    "Klucz do drzwi"),
-  ("skarb",    "Skrzynia — 2k6"),
-  ("zloto",    "Sakwa złota — k6"),
-  ("klejnot",  "Klejnot — k6"),
-  ("mikstura", "Mikstura — k6"),
-  ("ognisko",  "Ognisko — odpocznij"),
-  ("kupiec",   "Kupiec — cennik, k6 = towar dnia"),
-  ("oltarz",   "Ołtarz — k6"),
-  ("zagadka",  "Zagadka — 2k6"),
-  ("pulapka",  "Pułapka — 2k6"),
-  ("woda",     "Woda — k6"),
-  ("pajeczyna","Pajęczyna — k6"),
-  ("czaszka",  "Kości — k6"),
-  ("pusta",    "Pusto — idź dalej")
+  ("door",    "Zamknięte drzwi"),
+  ("key",    "Klucz do drzwi"),
+  ("treasure",    "Skrzynia — 2k6"),
+  ("gold",    "Sakwa złota — k6"),
+  ("gem",  "Klejnot — k6"),
+  ("potion", "Mikstura — k6"),
+  ("campfire",  "Ognisko — odpocznij"),
+  ("merchant",   "Kupiec — cennik, k6 = towar dnia"),
+  ("altar",   "Ołtarz — k6"),
+  ("riddle",  "Zagadka — 2k6"),
+  ("trap",  "Pułapka — 2k6"),
+  ("water",     "Woda — k6"),
+  ("web","Pajęczyna — k6"),
+  ("skull",  "Kości — k6"),
+  ("empty",    "Pusto — idź dalej")
 ] %}
 
 {% set LEGENDA_DZIECI = [
-  ("wejscie",  "Start — tu wchodzisz"),
-  ("potwor1",  "Mały potwór — 1 serce"),
-  ("potwor2",  "Większy potwór — 2 serca"),
+  ("entrance",  "Start — tu wchodzisz"),
+  ("monster1",  "Mały potwór — 1 serce"),
+  ("monster2",  "Większy potwór — 2 serca"),
   ("boss",     "BOSS — pokonaj go!"),
-  ("drzwi",    "Zamknięte drzwi"),
-  ("klucz",    "Klucz"),
-  ("skarb",    "Skrzynia ze skarbem"),
-  ("klejnot",  "Klejnot"),
-  ("mikstura", "Mikstura — 1 serce"),
-  ("ognisko",  "Ognisko — 2 serca"),
-  ("zagadka",  "Zagadka"),
-  ("pulapka",  "Pułapka — 1 serce mniej"),
-  ("pusta",    "Pusto")
+  ("door",    "Zamknięte drzwi"),
+  ("key",    "Klucz"),
+  ("treasure",    "Skrzynia ze skarbem"),
+  ("gem",  "Klejnot"),
+  ("potion", "Mikstura — 1 serce"),
+  ("campfire",  "Ognisko — 2 serca"),
+  ("riddle",  "Zagadka"),
+  ("trap",  "Pułapka — 1 serce mniej"),
+  ("empty",    "Pusto")
 ] %}
 
 {% block content %}
-{% set dziecko = system == "dzieci" %}
+{% set dziecko = system == "kids" %}
 {% set kom = 25 if dziecko else 18 %}
-{% set bossy = potwory.bossy %}
+{% set bosses = monsters.bosses %}
 {# statystyki bossa są osobne dla każdego systemu — bohaterowie różnią się o rząd wielkości #}
-{% set staty = bossy.systemy[system] %}
+{% set staty = bosses.systems[system] %}
 
 {% for loch in lochy %}
-{% set zycie_bossa = staty.finalowy.zycie if loch.finalowy else staty.zwykly.zycie[loch.trudnosc - 1] %}
-{% set atak_bossa  = staty.finalowy.atak  if loch.finalowy else staty.zwykly.atak[loch.trudnosc - 1] %}
-{% set pd_bossa    = staty.finalowy.pd    if loch.finalowy else staty.zwykly.pd[loch.trudnosc - 1] %}
+{% set zycie_bossa = staty.final.life if loch.final else staty.regular.life[loch.trudnosc - 1] %}
+{% set atak_bossa  = staty.final.attack  if loch.final else staty.regular.attack[loch.trudnosc - 1] %}
+{% set pd_bossa    = staty.final.xp    if loch.final else staty.regular.xp[loch.trudnosc - 1] %}
 {# Zdolność i łup bossa bierzemy z seeda mapy, nie z jej numeru: przy „(numer − 1) % 6”
    wszyscy czterej Władcy Wypraw mieli tę samą zdolność i ten sam łup. Samo „seed % 12”
    też nie wystarcza — seedy map finałowych idą co 6, więc dawały tylko dwie wartości;
    dodanie seed//11 rozbija ten rytm i daje cztery różne finały. #}
 {% set ix = loch.seed // 11 + loch.seed %}
 
-<div class="page loch{% if dziecko %} duze{% endif %}" data-motyw="{{ loch.motyw }}">
+<div class="page loch{% if dziecko %} duze{% endif %}" data-motyw="{{ loch.theme }}">
 
   <div class="loch-head">
     <div class="loch-numer">{{ "%02d"|format(loch.numer) }}</div>
     <div class="loch-tytuly">
       <div class="wyprawa">{{ loch.wyprawa }}</div>
-      <h1>{{ loch.nazwa }}</h1>
+      <h1>{{ loch.name }}</h1>
     </div>
     <div class="trudnosc">
       <span class="etykieta">Trudność</span>
       {# tyle kropek, ile map ma wyprawa — u dzieci są cztery, więc sześć kropek
          sprawiało, że nawet ostatnia plansza wyglądała na niedokończoną #}
-      {% for i in range(1, (dane.kampanie[system].wyprawy[0].mapy | length) + 1) %}
+      {% for i in range(1, (dane.campaigns[system].quests[0].maps | length) + 1) %}
       <span class="pip{% if i <= loch.trudnosc %} on{% endif %}"></span>{% endfor %}
     </div>
   </div>
@@ -86,20 +86,20 @@
   <div class="loch-body">
 
     <div class="siatka-wrap">
-    <div class="siatka" style="grid-template-columns: repeat({{ loch.szer }}, {{ kom }}mm);
+    <div class="siatka" style="grid-template-columns: repeat({{ loch.width }}, {{ kom }}mm);
                                grid-auto-rows: {{ kom }}mm;">
-      {% for y in range(loch.wys) %}
-        {% for x in range(loch.szer) %}
+      {% for y in range(loch.height) %}
+        {% for x in range(loch.width) %}
           {% set k = loch.k(x, y) %}
-          <div class="komnata k-{{ k.tresc }}{% if (x, y) == loch.start %} otwor{% endif %}
-               {%- if 'N' not in k.wyjscia %} sc-n{% endif %}
-               {%- if 'E' not in k.wyjscia %} sc-e{% endif %}
-               {%- if 'S' not in k.wyjscia %} sc-s{% endif %}
-               {%- if 'W' not in k.wyjscia %} sc-w{% endif %}">
-            <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.tresc] }}"/></svg></span>
-            {% if k.tresc != "wejscie" %}<span class="ptak"></span>{% endif %}
-            {% if k.moc and k.tresc != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
-            {% if system == "rpg" and k.pd %}<span class="pd">{{ k.pd }}pd</span>{% endif %}
+          <div class="komnata k-{{ k.text }}{% if (x, y) == loch.start %} otwor{% endif %}
+               {%- if 'N' not in k.exits %} sc-n{% endif %}
+               {%- if 'E' not in k.exits %} sc-e{% endif %}
+               {%- if 'S' not in k.exits %} sc-s{% endif %}
+               {%- if 'W' not in k.exits %} sc-w{% endif %}">
+            <span class="glowna"><svg viewBox="0 0 64 64"><use href="#ik-{{ IKONY[k.text] }}"/></svg></span>
+            {% if k.text != "entrance" %}<span class="ptak"></span>{% endif %}
+            {% if k.moc and k.text != "boss" %}<span class="moc">{{ "★" * k.moc }}</span>{% endif %}
+            {% if system == "rpg" and k.xp %}<span class="pd">{{ k.xp }}pd</span>{% endif %}
           </div>
         {% endfor %}
       {% endfor %}
@@ -111,7 +111,7 @@
          style="left: {{ sx * kom + kom * 0.22 }}mm; width: {{ kom * 0.56 }}mm;
                 bottom: {{ 9 - 1.1 }}mm; height: 2.2mm;"></div>
     <div class="wskaznik-startu" style="left: {{ sx * kom }}mm; width: {{ kom }}mm;">
-      <svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>
+      <svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>
       <span class="podpis">START</span>
     </div>
     </div>
@@ -158,9 +158,9 @@
       <div class="panel">
         <h2>Legenda</h2>
         <div class="legenda">
-          {% for ikona, opis in (LEGENDA_DZIECI if dziecko else LEGENDA_PELNA) %}
-          <div class="poz k-{{ ikona }}" style="background:none">
-            <svg viewBox="0 0 64 64"><use href="#ik-{{ ikona }}"/></svg><span>{{ opis }}</span>
+          {% for icon, description in (LEGENDA_DZIECI if dziecko else LEGENDA_PELNA) %}
+          <div class="poz k-{{ icon }}" style="background:none">
+            <svg viewBox="0 0 64 64"><use href="#ik-{{ icon }}"/></svg><span>{{ description }}</span>
           </div>
           {% endfor %}
         </div>
@@ -175,7 +175,7 @@
     <div class="naglowek">
       <svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>
       <div class="tytul">{{ loch.boss_nazwa }}</div>
-      <div class="rola">{{ "Władca wyprawy" if loch.finalowy else "Strażnik komnaty" }}</div>
+      <div class="rola">{{ "Władca wyprawy" if loch.final else "Strażnik komnaty" }}</div>
     </div>
 
     <div class="boss-staty">
@@ -193,7 +193,7 @@
       {% endif %}
       <div class="blok">
         <span class="etyk">Za drzwiami</span>
-        <svg style="width:5mm;height:5mm;fill:var(--pulapka)" viewBox="0 0 64 64"><use href="#ik-drzwi"/></svg>
+        <svg style="width:5mm;height:5mm;fill:var(--pulapka)" viewBox="0 0 64 64"><use href="#ik-door"/></svg>
         <span class="etyk">potrzebny klucz</span>
       </div>
     </div>
@@ -210,16 +210,16 @@
           <p><b>Walka:</b> ty <span class="kbd">k6 + ATAK</span> przeciw jego
              <span class="kbd">k6 + {{ atak_bossa }}</span>. Kto ma więcej, zabiera przeciwnikowi
              1 życie. Remis — obaj bez szwanku.</p>
-          <p><b>Zdolność:</b> {{ bossy.zdolnosci[ix % bossy.zdolnosci|length] }}</p>
-          {% if loch.finalowy %}
-            {% for faza in bossy.fazy_finalowe %}<p>{{ faza }}</p>{% endfor %}
-            <p><b>{{ bossy.odpornosci[(loch.numer // 6 - 1) % 4] }}</b>
+          <p><b>Zdolność:</b> {{ bosses.abilities[ix % bosses.abilities|length] }}</p>
+          {% if loch.final %}
+            {% for faza in bosses.final_phases %}<p>{{ faza }}</p>{% endfor %}
+            <p><b>{{ bosses.resistances[(loch.numer // 6 - 1) % 4] }}</b>
                {% if system == "rpg" %}Odporność odkrywasz po pierwszym nieudanym ataku tego typu.{% endif %}</p>
           {% endif %}
           <p><b>Łup:</b>
-             {{ bossy.lup_finalowy if loch.finalowy else bossy.lup[ix % bossy.lup|length] }}
+             {{ bosses.final_loot if loch.final else bosses.loot[ix % bosses.loot|length] }}
              {% if system == "rpg" %} Zapisz <b>{{ pd_bossa }} PD</b>.{% endif %}
-             {{ bossy.powrot_do_bossa | safe }}</p>
+             {{ bosses.return_to_boss | safe }}</p>
         {% endif %}
       </div>
 
@@ -236,17 +236,17 @@
     </p>
     <ul class="lista-notatek">
       {% if dziecko %}
-      <li><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>serca, które ci zostały</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-klejnot"/></svg>zebrane klejnoty i znaleziska</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-potwor1"/></svg>pokonane potwory</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>komnaty, w których już byłeś</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>serca, które ci zostały</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-gem"/></svg>zebrane klejnoty i znaleziska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-monster1"/></svg>pokonane potwory</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>komnaty, w których już byłeś</li>
       {% else %}
-      <li><svg viewBox="0 0 64 64"><use href="#ik-serce"/></svg>życie{% if system == "rpg" %}, manę i racje{% endif %}</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-zloto"/></svg>złoto{% if system == "rpg" %} i PD{% endif %} zdobyte w tym lochu</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-skarb"/></svg>ekwipunek i skarby</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-heart"/></svg>życie{% if system == "rpg" %}, manę i racje{% endif %}</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-gold"/></svg>złoto{% if system == "rpg" %} i PD{% endif %} zdobyte w tym lochu</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-treasure"/></svg>ekwipunek i skarby</li>
       <li><svg viewBox="0 0 64 64"><use href="#ik-boss"/></svg>przebieg walki z bossem</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-ognisko"/></svg>wykorzystane ogniska</li>
-      <li><svg viewBox="0 0 64 64"><use href="#ik-wejscie"/></svg>rozpatrzone komnaty (siatka-lustro)</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-campfire"/></svg>wykorzystane ogniska</li>
+      <li><svg viewBox="0 0 64 64"><use href="#ik-entrance"/></svg>rozpatrzone komnaty (siatka-lustro)</li>
       {% endif %}
     </ul>
     <p class="tiny" style="margin:auto 0 0">

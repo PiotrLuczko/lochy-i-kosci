@@ -31,7 +31,7 @@ symulacja:
 	$(PY) build/symulacja.py --powtorzen 60
 
 dzieci:
-	$(BUILD) dzieci
+	$(BUILD) kids
 
 crawl:
 	$(BUILD) crawl

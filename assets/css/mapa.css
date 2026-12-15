@@ -4,15 +4,15 @@
 
 /* motywy: zmieniają tylko akcent nagłówka i delikatny podkład siatki,
    ściany i ikony zostają czarne dla czytelności przy druku */
-.loch[data-motyw="krypty"]     { --akcent: #5b4a6a; --tlo: #f4f1f6; }
-.loch[data-motyw="kopalnia"]   { --akcent: #7a5326; --tlo: #f7f2ea; }
-.loch[data-motyw="woda"]       { --akcent: #24657f; --tlo: #edf4f7; }
-.loch[data-motyw="smok"]       { --akcent: #97341c; --tlo: #f9efe9; }
-.loch[data-motyw="bagno"]      { --akcent: #4d6b33; --tlo: #f0f4ea; }
-.loch[data-motyw="powietrze"]  { --akcent: #3b5f8a; --tlo: #eef2f8; }
-.loch[data-motyw="ogien"]      { --akcent: #a3431a; --tlo: #fbf0e8; }
-.loch[data-motyw="las"]        { --akcent: #2f6b3f; --tlo: #eef6ef; }
-.loch[data-motyw="magia"]      { --akcent: #6b3fa0; --tlo: #f4effa; }
+.loch[data-motyw="crypts"]     { --akcent: #5b4a6a; --tlo: #f4f1f6; }
+.loch[data-motyw="mine"]   { --akcent: #7a5326; --tlo: #f7f2ea; }
+.loch[data-motyw="water"]       { --akcent: #24657f; --tlo: #edf4f7; }
+.loch[data-motyw="dragon"]       { --akcent: #97341c; --tlo: #f9efe9; }
+.loch[data-motyw="swamp"]      { --akcent: #4d6b33; --tlo: #f0f4ea; }
+.loch[data-motyw="air"]  { --akcent: #3b5f8a; --tlo: #eef2f8; }
+.loch[data-motyw="fire"]      { --akcent: #a3431a; --tlo: #fbf0e8; }
+.loch[data-motyw="forest"]        { --akcent: #2f6b3f; --tlo: #eef6ef; }
+.loch[data-motyw="magic"]      { --akcent: #6b3fa0; --tlo: #f4effa; }
 
 :root[data-ink="low"] .loch { --tlo: #fff; }
 
@@ -155,30 +155,30 @@
 }
 
 /* tła komnat wg zawartości */
-.k-potwor1, .k-potwor2, .k-potwor3 { background: var(--potwor-bg); color: var(--potwor); }
+.k-monster1, .k-monster2, .k-monster3 { background: var(--potwor-bg); color: var(--potwor); }
 .k-boss     { background: var(--boss-bg); color: var(--boss); }
-.k-skarb, .k-zloto, .k-klejnot     { background: var(--skarb-bg); color: var(--skarb); }
-.k-mikstura { background: var(--leczenie-bg); color: var(--leczenie); }
-.k-ognisko  { background: var(--leczenie-bg); color: #b5561a; }
-.k-oltarz   { background: var(--magia-bg); color: var(--magia); }
-.k-zagadka  { background: var(--magia-bg); color: var(--magia); }
-.k-pulapka  { background: var(--pulapka-bg); color: var(--pulapka); }
-.k-woda     { background: var(--woda-bg); color: var(--woda); }
-.k-pajeczyna{ background: var(--pulapka-bg); color: var(--ink-soft); }
-.k-czaszka  { background: var(--pulapka-bg); color: var(--pulapka); }
-.k-kupiec   { background: var(--skarb-bg); color: #6b4a12; }
-.k-klucz    { background: #fff; color: var(--skarb); }
-.k-drzwi    { background: var(--pulapka-bg); color: var(--pulapka); }
+.k-treasure, .k-gold, .k-gem     { background: var(--skarb-bg); color: var(--skarb); }
+.k-potion { background: var(--leczenie-bg); color: var(--leczenie); }
+.k-campfire  { background: var(--leczenie-bg); color: #b5561a; }
+.k-altar   { background: var(--magia-bg); color: var(--magia); }
+.k-riddle  { background: var(--magia-bg); color: var(--magia); }
+.k-trap  { background: var(--pulapka-bg); color: var(--pulapka); }
+.k-water     { background: var(--woda-bg); color: var(--woda); }
+.k-web{ background: var(--pulapka-bg); color: var(--ink-soft); }
+.k-skull  { background: var(--pulapka-bg); color: var(--pulapka); }
+.k-merchant   { background: var(--skarb-bg); color: #6b4a12; }
+.k-key    { background: #fff; color: var(--skarb); }
+.k-door    { background: var(--pulapka-bg); color: var(--pulapka); }
 /* komnata startowa ma się rzucać w oczy — zielone tło i gruba wewnętrzna ramka */
-.k-wejscie {
+.k-entrance {
   background: var(--leczenie-bg);
   color: var(--leczenie);
   box-shadow: inset 0 0 0 1.6pt var(--leczenie);
 }
-.k-pusta    { color: var(--ink-faint); }
+.k-empty    { color: var(--ink-faint); }
 
 .k-boss .glowna { width: 74%; height: 74%; }
-.k-wejscie .glowna { width: 62%; height: 62%; }
+.k-entrance .glowna { width: 62%; height: 62%; }
 
 /* ---------------- pasek boczny ---------------- */
 .pasek { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2.5mm; min-width: 0; }

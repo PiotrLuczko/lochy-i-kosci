@@ -41,14 +41,14 @@
   <div>
     <div class="etyk-sekcja">Kim jesteś — zamaluj kółko</div>
     <div class="klasy-wybor">
-      {% for k in klasy.crawl %}
+      {% for k in classes.crawl %}
       <div class="klasa-mini">
         <div class="nag">
-          <svg viewBox="0 0 64 64"><use href="#ik-{{ k.ikona }}"/></svg>{{ k.nazwa }}
+          <svg viewBox="0 0 64 64"><use href="#ik-{{ k.icon }}"/></svg>{{ k.name }}
           <span class="kolko"></span>
         </div>
-        <div>ŻYCIE {{ k.zycie }} · ATAK +{{ k.atak }} · OBRONA {{ k.obrona }}</div>
-        <div style="color:var(--ink-soft);margin-top:0.6mm">{{ k.zdolnosc }}</div>
+        <div>ŻYCIE {{ k.life }} · ATAK +{{ k.attack }} · OBRONA {{ k.defense }}</div>
+        <div style="color:var(--ink-soft);margin-top:0.6mm">{{ k.ability }}</div>
       </div>
       {% endfor %}
     </div>

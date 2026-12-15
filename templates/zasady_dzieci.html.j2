@@ -37,7 +37,7 @@
       Jesteś bohaterem! Wejdź do lochu, zbierz klejnoty, znajdź <b>klucz</b>,
       otwórz <b>drzwi</b> i pokonaj <b>bossa</b>.
       Serc masz tyle, ile ma <b>twój bohater z karty</b>:
-      {% for b in klasy.dzieci %}{{ b.nazwa }} <b>{{ b.serca }}</b>{{ "" if loop.last else " · " }}{% endfor %}.
+      {% for b in classes.kids %}{{ b.name }} <b>{{ b.hearts }}</b>{{ "" if loop.last else " · " }}{% endfor %}.
     </p>
   </div>
 
@@ -53,17 +53,17 @@
   <div class="kroki-duze" style="margin-bottom:4mm">
     <div class="krok-duzy">
       <div class="numer">1</div>
-      <svg class="i-magia" viewBox="0 0 64 64"><use href="#ik-kosc"/></svg>
+      <svg class="i-magia" viewBox="0 0 64 64"><use href="#ik-die"/></svg>
       <p><b>Rzuć kostką.</b><br>Tyle pól możesz przejść.</p>
     </div>
     <div class="krok-duzy">
       <div class="numer">2</div>
-      <svg class="i-leczenie" viewBox="0 0 64 64"><use href="#ik-strzalki"/></svg>
+      <svg class="i-leczenie" viewBox="0 0 64 64"><use href="#ik-arrows"/></svg>
       <p><b>Idź w bok, w górę albo w dół.</b><br>Ale nie przez grubą czarną kreskę — to ściana!</p>
     </div>
     <div class="krok-duzy">
       <div class="numer">3</div>
-      <svg class="i-skarb" viewBox="0 0 64 64"><use href="#ik-skarb"/></svg>
+      <svg class="i-skarb" viewBox="0 0 64 64"><use href="#ik-treasure"/></svg>
       <p><b>Zobacz, co jest w polu.</b><br>Obrazek mówi, co się dzieje. Potem zamaluj kółeczko.</p>
     </div>
   </div>
@@ -73,13 +73,13 @@
     <div class="co-widzisz">
 
       <div class="wiersz-ikona i-potwor">
-        <svg viewBox="0 0 64 64"><use href="#ik-potwor1"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-monster1"/></svg>
         <div class="opis"><b>Mały potwór ★</b>Rzuć kostką. <b>3, 4, 5 lub 6</b> — wygrywasz!
         <b>1 lub 2</b> — tracisz jedno serce i próbujesz jeszcze raz.</div>
       </div>
 
       <div class="wiersz-ikona i-potwor">
-        <svg viewBox="0 0 64 64"><use href="#ik-potwor2"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-monster2"/></svg>
         <div class="opis"><b>Większy potwór ★★</b>Ma <b>2 serca</b>. Rzucasz tak samo:
         <b>3-6</b> zabierasz mu jedno serce, <b>1-2</b> tracisz swoje. Wygrywasz, gdy straci oba.</div>
       </div>
@@ -91,44 +91,44 @@
       </div>
 
       <div class="wiersz-ikona i-skarb">
-        <svg viewBox="0 0 64 64"><use href="#ik-skarb"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-treasure"/></svg>
         <div class="opis"><b>Skrzynia</b>Zamaluj <b>dwa</b> klejnoty na swojej karcie.</div>
       </div>
 
       <div class="wiersz-ikona i-skarb">
-        <svg viewBox="0 0 64 64"><use href="#ik-klejnot"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-gem"/></svg>
         <div class="opis"><b>Klejnot</b>Zamaluj <b>jeden</b> klejnot na karcie.</div>
       </div>
 
       <div class="wiersz-ikona i-leczenie">
-        <svg viewBox="0 0 64 64"><use href="#ik-ognisko"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-campfire"/></svg>
         <div class="opis"><b>Ognisko</b>Odpocznij: wracają ci <b>2 serca</b>.
         Każde ognisko działa tylko raz.</div>
       </div>
 
       <div class="wiersz-ikona i-leczenie">
-        <svg viewBox="0 0 64 64"><use href="#ik-mikstura"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-potion"/></svg>
         <div class="opis"><b>Mikstura</b>Wypij i odzyskaj <b>1 serce</b>.</div>
       </div>
 
       <div class="wiersz-ikona i-pulapka">
-        <svg viewBox="0 0 64 64"><use href="#ik-pulapka"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-trap"/></svg>
         <div class="opis"><b>Pułapka</b>Ojej! Tracisz <b>1 serce</b> i idziesz dalej.</div>
       </div>
 
       <div class="wiersz-ikona i-magia">
-        <svg viewBox="0 0 64 64"><use href="#ik-zagadka"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-riddle"/></svg>
         <div class="opis"><b>Zagadka</b>Rzuć kostką. <b>4, 5, 6</b> — zgadłeś, weź klejnot.
         <b>1, 2, 3</b> — nic się nie dzieje.</div>
       </div>
 
       <div class="wiersz-ikona i-skarb">
-        <svg viewBox="0 0 64 64"><use href="#ik-klucz"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-key"/></svg>
         <div class="opis"><b>Klucz</b>Zabierz go! Bez niego nie wejdziesz do bossa.</div>
       </div>
 
       <div class="wiersz-ikona i-pulapka">
-        <svg viewBox="0 0 64 64"><use href="#ik-drzwi"/></svg>
+        <svg viewBox="0 0 64 64"><use href="#ik-door"/></svg>
         <div class="opis"><b>Zamknięte drzwi</b>Masz klucz? Wchodzisz.
         Nie masz? Zawracasz i szukasz klucza.</div>
       </div>

@@ -1,0 +1,642 @@
+{
+  "_description": "Tabele potworów. Rzuca się 2k6 i sumuje (2-12) — środek tabeli wypada najczęściej, skrajne pozycje to rzadkie spotkania. Poziom bierze się z ikony w komnacie.",
+  "level1": [
+    {
+      "sum": 2,
+      "name": "Nietoperz Krwiopijca",
+      "life": 1,
+      "attack": 1,
+      "xp": 2,
+      "ability_text": "Atakuje pierwszy w każdej rundzie.",
+      "effect": {
+        "tie_goes_to_monster": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 3,
+      "name": "Wielki Szczur",
+      "life": 1,
+      "attack": 0,
+      "xp": 1,
+      "ability_text": "Pojawia się w parze: po pokonaniu pierwszego od razu walczysz z drugim takim samym.",
+      "effect": {
+        "in_pair": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 4,
+      "name": "Ślizgacz Jaskiniowy",
+      "life": 2,
+      "attack": 0,
+      "xp": 1,
+      "ability_text": "Przy remisie zabiera ci 1 przedmiot.",
+      "effect": {
+        "tie_takes_item": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 5,
+      "name": "Goblin Zwiadowca",
+      "life": 1,
+      "attack": 1,
+      "xp": 2,
+      "ability_text": "Ucieka przy 1 życiu i zabiera 2 złota.",
+      "effect": {
+        "flees_at_life": 1,
+        "steals_gold": 2
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 6,
+      "name": "Kościany Pies",
+      "life": 2,
+      "attack": 0,
+      "xp": 2,
+      "ability_text": "Nie da się przed nim uciec — biegnie za tobą.",
+      "effect": {
+        "no_escape": true
+      },
+      "undead": true,
+      "troll": false
+    },
+    {
+      "sum": 7,
+      "name": "Szkielet Sługi",
+      "life": 2,
+      "attack": 1,
+      "xp": 2,
+      "ability_text": "Bez zdolności — zwykły przeciwnik.",
+      "effect": {},
+      "undead": true,
+      "troll": false
+    },
+    {
+      "sum": 8,
+      "name": "Pełzacz Pleśniowy",
+      "life": 2,
+      "attack": 0,
+      "xp": 1,
+      "ability_text": "Gdy przegrasz rundę, tracisz dodatkowo 1 złoto (wypada ci z sakwy).",
+      "effect": {
+        "gold_on_loss": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 9,
+      "name": "Chochlik",
+      "life": 1,
+      "attack": 1,
+      "xp": 2,
+      "ability_text": "Raz na walkę anuluje jedno twoje trafienie.",
+      "effect": {
+        "cancels_hits": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 10,
+      "name": "Pająk Kosarz",
+      "life": 2,
+      "attack": 1,
+      "xp": 2,
+      "ability_text": "Raz na walkę, gdy wygra rundę, oplata cię — tracisz następną.",
+      "effect": {
+        "takes_round": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 11,
+      "name": "Ropuch Bagienny",
+      "life": 2,
+      "attack": 0,
+      "xp": 2,
+      "ability_text": "Leczy sobie 1 życie, gdy wyrzuci 6.",
+      "effect": {
+        "heals_on_six": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 12,
+      "name": "Duszek Kominowy",
+      "life": 1,
+      "attack": 2,
+      "xp": 3,
+      "ability_text": "Przechodzi przez ściany — nie da się uciec.",
+      "effect": {
+        "no_escape": true
+      },
+      "undead": false,
+      "troll": false
+    }
+  ],
+  "level2": [
+    {
+      "sum": 2,
+      "name": "Golem Gliniany",
+      "life": 4,
+      "attack": 1,
+      "xp": 5,
+      "ability_text": "Odporny: twoje trafienia krytyczne zadają mu tylko 1 życie.",
+      "effect": {
+        "reduced_critical": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 3,
+      "name": "Ork Berserk",
+      "life": 3,
+      "attack": 2,
+      "xp": 5,
+      "ability_text": "Im mniej ma życia, tym silniejszy: +1 ATAK za pierwsze stracone życie (i tylko za nie).",
+      "effect": {
+        "attack_after_first_wound": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 4,
+      "name": "Zbrojny Szkielet",
+      "life": 3,
+      "attack": 1,
+      "xp": 4,
+      "ability_text": "Tarcza: pierwsza przegrana runda nie zabiera mu życia.",
+      "effect": {
+        "shield": 1
+      },
+      "undead": true,
+      "troll": false
+    },
+    {
+      "sum": 5,
+      "name": "Goblin Szaman",
+      "life": 2,
+      "attack": 2,
+      "xp": 4,
+      "ability_text": "Co druga runda: rzuca klątwę, masz −1 do rzutu.",
+      "effect": {
+        "penalty_every_other_round": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 6,
+      "name": "Wielki Pająk",
+      "life": 3,
+      "attack": 1,
+      "xp": 4,
+      "ability_text": "Jad: po walce rzuć k6, przy 1-2 tracisz 1 życie.",
+      "effect": {
+        "venom_after_fight": {
+          "threshold": 2,
+          "damage": 1
+        }
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 7,
+      "name": "Ork Wojownik",
+      "life": 3,
+      "attack": 2,
+      "xp": 4,
+      "ability_text": "Bez zdolności — solidny wojownik.",
+      "effect": {},
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 8,
+      "name": "Zbój z Traktu",
+      "life": 3,
+      "attack": 1,
+      "xp": 4,
+      "ability_text": "Zamiast walki możesz zapłacić mu 5 złota.",
+      "effect": {
+        "ransom": 5
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 9,
+      "name": "Upiór Mgielny",
+      "life": 2,
+      "attack": 2,
+      "xp": 5,
+      "ability_text": "Mglisty: pierwsze dwa trafienia w walce nie zabierają mu życia.",
+      "effect": {
+        "shield": 2
+      },
+      "undead": true,
+      "troll": false
+    },
+    {
+      "sum": 10,
+      "name": "Harpia",
+      "life": 3,
+      "attack": 1,
+      "xp": 4,
+      "ability_text": "Śpiew: przed walką rzuć k6, przy 1 opuszczasz rundę.",
+      "effect": {
+        "lose_round_at": 1
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 11,
+      "name": "Trollik Mostowy",
+      "life": 4,
+      "attack": 1,
+      "xp": 5,
+      "ability_text": "Regeneruje 1 życie, ale tylko w rundzie, w której wyrzucił 6.",
+      "effect": {
+        "heals_on_six": 1
+      },
+      "undead": false,
+      "troll": true
+    },
+    {
+      "sum": 12,
+      "name": "Rycerz Cieni",
+      "life": 3,
+      "attack": 2,
+      "xp": 6,
+      "ability_text": "Gasi światło: przez całą walkę masz −1 do rzutu.",
+      "effect": {
+        "constant_penalty": 1
+      },
+      "undead": false,
+      "troll": false
+    }
+  ],
+  "level3": [
+    {
+      "sum": 2,
+      "name": "Hydra Trójgłowa",
+      "life": 6,
+      "attack": 2,
+      "xp": 10,
+      "ability_text": "Trzy głowy: dopóki ma więcej niż połowę życia, rzuca dwiema kośćmi i bierze wyższą.",
+      "effect": {
+        "higher_of_two_above_half": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 3,
+      "name": "Kamienny Golem",
+      "life": 6,
+      "attack": 2,
+      "xp": 9,
+      "ability_text": "Odporny na magię, ale wolny: pierwszą rundę pomija.",
+      "effect": {
+        "skips_first_round": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 4,
+      "name": "Minotaur",
+      "life": 4,
+      "attack": 3,
+      "xp": 9,
+      "ability_text": "Szarża: pierwsza runda z +3 do jego rzutu.",
+      "effect": {
+        "first_round_bonus": 3
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 5,
+      "name": "Wywerna",
+      "life": 4,
+      "attack": 3,
+      "xp": 8,
+      "ability_text": "Lata: nie możesz uciec z komnaty.",
+      "effect": {
+        "no_escape": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 6,
+      "name": "Ogr Łamikość",
+      "life": 5,
+      "attack": 2,
+      "xp": 8,
+      "ability_text": "Wygrana o 3 lub więcej zabiera ci 2 życia.",
+      "effect": {
+        "heavy_blow_from": 3
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 7,
+      "name": "Troll Jaskiniowy",
+      "life": 5,
+      "attack": 2,
+      "xp": 8,
+      "ability_text": "Raz na walkę, gdy spadnie do 1 życia, leczy się o 3. Ogień (pochodnia, ognista mikstura) blokuje tę zdolność.",
+      "effect": {
+        "heals_once_at_life": {
+          "threshold": 1,
+          "count": 3
+        }
+      },
+      "undead": false,
+      "troll": true
+    },
+    {
+      "sum": 8,
+      "name": "Mroczny Rycerz",
+      "life": 5,
+      "attack": 2,
+      "xp": 8,
+      "ability_text": "Zbroja: pierwsze dwa trafienia w walce nie zabierają mu życia.",
+      "effect": {
+        "shield": 2
+      },
+      "undead": true,
+      "troll": false
+    },
+    {
+      "sum": 9,
+      "name": "Bazyliszek",
+      "life": 4,
+      "attack": 3,
+      "xp": 9,
+      "ability_text": "Spojrzenie: przy jego 6 tracisz rundę (kamieniejesz).",
+      "effect": {
+        "takes_round_on_six": true
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 10,
+      "name": "Nekromanta",
+      "life": 4,
+      "attack": 2,
+      "xp": 9,
+      "ability_text": "Raz na walkę przyzywa Szkielet Sługi (życie 2, atak 1). Dopóki szkielet żyje, masz −1 do rzutów.",
+      "effect": {
+        "summons": {
+          "life": 2,
+          "attack": 1,
+          "penalty": 1
+        }
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 11,
+      "name": "Chimera",
+      "life": 6,
+      "attack": 2,
+      "xp": 10,
+      "ability_text": "Rzuć k6 co rundę: 1-2 pazur, 3-4 ogon, 5-6 ognisty oddech (+2).",
+      "effect": {
+        "breath_at": {
+          "threshold": 5,
+          "bonus": 2
+        }
+      },
+      "undead": false,
+      "troll": false
+    },
+    {
+      "sum": 12,
+      "name": "Młody Smok",
+      "life": 5,
+      "attack": 3,
+      "xp": 12,
+      "ability_text": "Raz na walkę zieje ogniem: rzuć k6. Przy 1-3 tracisz 2 życia, przy 4-6 odskakujesz w porę.",
+      "effect": {
+        "breathes_once": {
+          "threshold": 3,
+          "damage": 2
+        }
+      },
+      "undead": false,
+      "troll": false
+    }
+  ],
+  "bosses": {
+    "_description": "Statystyki bossa zależą od systemu i od numeru mapy w wyprawie (1-6). Boss finałowy ma własne, mocniejsze wartości i dwie fazy. Wartości muszą być osobne dla każdego systemu, bo bohaterowie różnią się o rząd wielkości: w Szybkim Lochu mają ATAK 1-2 i 6-7 życia, w Pełnej Wyprawie ATAK 2-3 i 7-11 życia. Wspólny boss 9/+3 dawał w Szybkim Lochu 29 % przejść i średnio 48 powrotów do ogniska na jedną mapę.",
+    "systems": {
+      "kids": {
+        "regular": {
+          "life": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "attack": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "xp": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "final": {
+          "life": 3,
+          "attack": 0,
+          "xp": 0
+        }
+      },
+      "crawl": {
+        "regular": {
+          "life": [
+            5,
+            6,
+            6,
+            7,
+            7,
+            8
+          ],
+          "attack": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "xp": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "final": {
+          "life": 8,
+          "attack": 2,
+          "xp": 20
+        }
+      },
+      "rpg": {
+        "regular": {
+          "life": [
+            8,
+            10,
+            12,
+            14,
+            15,
+            16
+          ],
+          "attack": [
+            3,
+            4,
+            5,
+            5,
+            5,
+            5
+          ],
+          "xp": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "final": {
+          "life": 28,
+          "attack": 5,
+          "xp": 20
+        }
+      }
+    },
+    "abilities": [
+      "Twarda skóra: pierwsze trafienie w walce nie zabiera mu życia.",
+      "Furia: gdy spadnie do połowy życia, dostaje +2 ATAK.",
+      "Raz na walkę przyzywa Szkielet Sługi (życie 2, atak 1). Dopóki szkielet żyje, masz −1 do rzutów.",
+      "Zatruty cios: gdy wyrzuci 6, tracisz dodatkowo 1 życie.",
+      "Odbija ciosy: przy jego 6 tracisz 1 życie mimo wygranej rundy.",
+      "Cofa się i leczy 2 życia, gdy wyrzucisz dwie 1 z rzędu.",
+      "Rozbija broń: po twoim pierwszym trafieniu krytycznym masz −1 do ATAKU do końca walki.",
+      "Nie do ruszenia: pierwsze dwie rundy walczy z +1, potem opada z sił.",
+      "Krzyk: raz na walkę, gdy wyrzuci 5-6, opuszczasz następną rundę.",
+      "Kradnie łup: przy każdej swojej 6 zabiera ci 3 złota (albo klejnot, jeśli nie masz złota).",
+      "Druga skóra: przy połowie życia zrzuca pancerz — od tej chwili ma +1 ATAK, ale ty trafiasz go przy remisie.",
+      "Gasi pochodnie: przez pierwsze trzy rundy masz −1 do rzutu."
+    ],
+    "final_phases": [
+      "FAZA I — walczy normalnie, dopóki nie straci połowy życia.",
+      "FAZA II — szał: +2 ATAK, ale ty trafiasz go już przy remisie."
+    ],
+    "loot": [
+      "k6 złota + mikstura (rzuć k6 na tabelę mikstur).",
+      "2k6 złota + klejnot (rzuć k6).",
+      "Skrzynia strażnika: rzuć 2k6 na tabelę skrzyni.",
+      "2k6 złota + wybierz: +1 ATAK albo +1 OBRONA do końca wyprawy.",
+      "Skrzynia (2k6) + k6 złota.",
+      "Skrzynia (2k6) + klejnot (k6) + pełne życie po walce.",
+      "3k6 złota — strażnik zbierał je od dawna.",
+      "Klejnot (k6) + dwie mikstury (rzuć k6 dwa razy).",
+      "Skrzynia (2k6) + pełne życie po walce.",
+      "k6 złota + zwój: jednorazowo zadaj 3 życia bez rzutu.",
+      "2k6 złota + klucz zapasowy (otwiera jedne dowolne drzwi).",
+      "Skrzynia (2k6) + k6 złota + racja na drogę (w Pełnej Wyprawie)."
+    ],
+    "final_loot": "SKARBIEC WYPRAWY: 3k6 złota, skrzynia (2k6) i klejnot (k6). Od tej pory masz +1 do rzutów przeciw potworom tego motywu.",
+    "resistances": [
+      "Odporny na OGIEŃ — mikstury ogniste i pochodnie nic nie dają.",
+      "Odporny na MAGIĘ — czary nie działają, licz się z gołą stalą.",
+      "Odporny na STAL — tylko czary i magiczna broń go ranią.",
+      "Odporny na TRUCIZNĘ — jad i pułapki go nie ruszają."
+    ],
+    "_choice_description": "Zdolność i łup bossa bierze się z seeda mapy, nie z jej numeru. Wcześniej indeks liczył się jako (numer mapy − 1) % 6, więc wszyscy czterej Władcy Wypraw mieli identyczną zdolność, a bossowie „mapy 1” wszystkich wypraw też. Przy 24 mapach i 12 pozycjach seed daje różne wyniki w każdej wyprawie.",
+    "return_to_boss": "Rany bossa zostają — wracając po śmierci zastajesz go z ranami, odzyskuje tylko <b>2 życia</b>.",
+    "ability_effects": [
+      {
+        "shield": 1
+      },
+      {
+        "fury_at_half": 2
+      },
+      {
+        "summons": {
+          "life": 2,
+          "attack": 1,
+          "penalty": 1
+        }
+      },
+      {
+        "poisoned_blow_on_six": 1
+      },
+      {
+        "reflects_on_six": 1
+      },
+      {
+        "heals_after_two_ones": 2
+      },
+      {
+        "penalty_after_critical": 1
+      },
+      {
+        "bonus_first_two_rounds": 1
+      },
+      {
+        "takes_round_from": 5
+      },
+      {
+        "steals_on_six": 3
+      },
+      {
+        "second_skin": {
+          "attack": 1
+        }
+      },
+      {
+        "penalty_first_three_rounds": 1
+      }
+    ]
+  },
+  "_effect_description": "Pole `effect` to maszynowy odpowiednik tekstu z `ability_text` — symulator działa na nim, a nie na prozie. Każdy potwór MUSI je mieć (pilnuje tego test), żeby nowa zdolność nie przeszła przez symulację niezauważona. Pusty obiekt {} znaczy „bez zdolności”.",
+  "_types_description": "Pola `undead` i `troll` są potrzebne trzem zasadom z arkuszy: Pochodnia Wieczysta (+1 przeciw nieumarłym i trollom), pochodnia z wejścia do lochu (+1 przeciw nieumarłym) oraz Odpędzenie Kapłana (nieumarli mają −2 do rzutów). Bez nich symulator nie umiał ich zastosować."
+}

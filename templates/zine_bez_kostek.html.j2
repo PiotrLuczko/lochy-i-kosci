@@ -21,7 +21,7 @@
 {% block content %}
 {% call z.arkusz() %}
 
-  {{ z.okladka(1, "Bez kostek", "Gdy nie masz czym rzucać", "zwoj") }}
+  {{ z.okladka(1, "Bez kostek", "Gdy nie masz czym rzucać", "scroll") }}
 
   {% call z.strona(2, "Trzy sposoby") %}
     <div class="sposob">
@@ -65,7 +65,7 @@
     <ul>
       <li>Potrzebujesz <b>k6</b> → bierzesz <b>pierwszą</b> cyfrę (3).</li>
       {# Wyprawy Malucha nie mają ani jednej tabeli na 2k6 — nie ma po co uczyć sumowania #}
-      {% if system != "dzieci" %}
+      {% if system != "kids" %}
       <li>Potrzebujesz <b>2k6</b> → <b>sumujesz obie</b> (3+5 = 8).</li>
       <li>Potrzebujesz <b>dwóch osobnych k6</b> → bierzesz obie po kolei.</li>
       {% else %}
@@ -105,7 +105,7 @@
   {% call z.strona(8, "Kiedy czym rzucasz") %}
     {# Wyprawy Malucha nie mają żadnej tabeli na 2k6 — cała gra chodzi na jednym k6,
        więc lista rzutów musi być inna niż w Szybkim Lochu i Pełnej Wyprawie. #}
-    {% if system == "dzieci" %}
+    {% if system == "kids" %}
     <table class="roll"><tbody>
       <tr><td class="d">k6</td><td>Ruch — tyle pól przechodzisz</td></tr>
       <tr><td class="d">k6</td><td>Walka z potworem i z bossem</td></tr>

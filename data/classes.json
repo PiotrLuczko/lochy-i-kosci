@@ -1,0 +1,270 @@
+{
+  "_description": "Bohaterowie. Wersja crawl korzysta z uproszczonych profili, wersja RPG z pełnych klas.",
+  "crawl": [
+    {
+      "name": "Wojownik",
+      "icon": "sword",
+      "life": 7,
+      "attack": 2,
+      "defense": 1,
+      "ability": "Raz na loch: powtórz przegraną rundę walki.",
+      "slots": 3,
+      "starting_slots": 2
+    },
+    {
+      "name": "Łotrzyk",
+      "icon": "bow",
+      "life": 6,
+      "attack": 2,
+      "defense": 0,
+      "ability": "Raz na komnatę z drzwiami: rzuć k6. Przy 5-6 otwierasz je bez klucza.",
+      "slots": 3,
+      "starting_slots": 2
+    },
+    {
+      "name": "Mag",
+      "icon": "scroll",
+      "life": 6,
+      "attack": 1,
+      "defense": 1,
+      "ability": "Trzy razy na loch: zadaj 2 życia bez rzutu.",
+      "slots": 3,
+      "starting_slots": 2
+    },
+    {
+      "name": "Kapłan",
+      "icon": "altar",
+      "life": 7,
+      "attack": 1,
+      "defense": 1,
+      "ability": "Dwa razy na loch: odzyskaj 3 życia.",
+      "slots": 3,
+      "starting_slots": 2
+    }
+  ],
+  "rpg": [
+    {
+      "name": "Wojownik",
+      "icon": "sword",
+      "attributes": {
+        "strength": 4,
+        "dexterity": 2,
+        "mind": 1
+      },
+      "base_life": 11,
+      "defense": 2,
+      "equipment": [
+        "Miecz (+1 ATAK)",
+        "Tarcza (+1 OBRONA)",
+        "Racje ×2"
+      ],
+      "abilities": [
+        {
+          "name": "Nieustępliwość",
+          "description": "Raz na loch powtarzasz dowolny przegrany rzut walki."
+        },
+        {
+          "name": "Rozpęd",
+          "description": "Wchodzisz do komnaty i od razu bijesz: masz <b>+2</b> w pierwszej rundzie każdej walki."
+        }
+      ],
+      "advancement": "Co poziom +2 ŻYCIE. Na 3. i 5. poziomie +1 SIŁA (czyli co drugi awans +1 ATAK).",
+      "weapon_bonus": 1,
+      "attack_attribute": "strength",
+      "starting_allocation": {
+        "dexterity": 1,
+        "mind": 1
+      },
+      "per_level": {
+        "life": 2,
+        "mana": 0
+      },
+      "slots": 8,
+      "starting_slots": 3
+    },
+    {
+      "name": "Łotrzyk",
+      "icon": "bow",
+      "attributes": {
+        "strength": 2,
+        "dexterity": 4,
+        "mind": 2
+      },
+      "base_life": 8,
+      "defense": 1,
+      "equipment": [
+        "Sztylety (+1 ATAK)",
+        "Łuk (+2 na dystans)",
+        "Wytrychy",
+        "Racje ×2"
+      ],
+      "abilities": [
+        {
+          "name": "Wytrych",
+          "description": "Raz na komnatę z drzwiami: rzuć k6. Przy <b>4+</b> otwierasz je bez klucza."
+        },
+        {
+          "name": "Cios w plecy",
+          "description": "Przed walką rzuć k6. Przy <b>4+</b> zaskakujesz potwora i masz <b>+3</b> w pierwszej rundzie."
+        }
+      ],
+      "advancement": "Co poziom +1 ŻYCIE. Na 3. i 5. poziomie +1 ZRĘCZNOŚĆ.",
+      "weapon_bonus": 1,
+      "attack_attribute": "dexterity",
+      "starting_allocation": {
+        "strength": 1,
+        "mind": 1
+      },
+      "per_level": {
+        "life": 1,
+        "mana": 0
+      },
+      "slots": 8,
+      "starting_slots": 4
+    },
+    {
+      "name": "Mag",
+      "icon": "scroll",
+      "attributes": {
+        "strength": 1,
+        "dexterity": 2,
+        "mind": 5
+      },
+      "base_life": 7,
+      "defense": 1,
+      "equipment": [
+        "Kostur (+1 ATAK)",
+        "Księga czarów",
+        "Szata z runami (+1 OBRONA)",
+        "Racje ×2"
+      ],
+      "abilities": [
+        {
+          "name": "Arkana",
+          "description": "Znasz 3 czary z listy maga. Punkty many = UMYSŁ."
+        },
+        {
+          "name": "Odczyt run",
+          "description": "+2 do zagadek i odczytywania napisów."
+        }
+      ],
+      "advancement": "Co poziom +1 ŻYCIE i +1 many. Na 3. i 5. poziomie +1 SIŁA, na 2. i 4. nowy czar.",
+      "weapon_bonus": 1,
+      "attack_attribute": "strength",
+      "starting_allocation": {
+        "strength": 2
+      },
+      "per_level": {
+        "life": 1,
+        "mana": 1
+      },
+      "slots": 8,
+      "starting_slots": 4
+    },
+    {
+      "name": "Kapłan",
+      "icon": "altar",
+      "attributes": {
+        "strength": 3,
+        "dexterity": 1,
+        "mind": 4
+      },
+      "base_life": 9,
+      "defense": 1,
+      "equipment": [
+        "Buława (+1 ATAK)",
+        "Święty symbol",
+        "Racje ×3"
+      ],
+      "abilities": [
+        {
+          "name": "Modlitwa",
+          "description": "Znasz 3 czary z listy kapłana. Punkty wiary = UMYSŁ."
+        },
+        {
+          "name": "Odpędzenie",
+          "description": "Nieumarli mają −2 do rzutów przeciw tobie."
+        }
+      ],
+      "advancement": "Co poziom +2 ŻYCIE i +1 wiary. Na 3. i 5. poziomie +1 SIŁA, na 2. i 4. nowy czar.",
+      "weapon_bonus": 1,
+      "attack_attribute": "strength",
+      "starting_allocation": {
+        "strength": 1,
+        "mind": 1
+      },
+      "per_level": {
+        "life": 2,
+        "mana": 1
+      },
+      "slots": 8,
+      "starting_slots": 3
+    }
+  ],
+  "kids": [
+    {
+      "name": "Rycerzyk",
+      "icon": "sword",
+      "hearts": 5,
+      "ability": "Raz na grę: wygrywasz walkę bez rzutu."
+    },
+    {
+      "name": "Zwiadowca",
+      "icon": "bow",
+      "hearts": 4,
+      "ability": "Możesz przejść o 1 pole więcej niż pokazała kostka."
+    },
+    {
+      "name": "Czarodziejka",
+      "icon": "scroll",
+      "hearts": 4,
+      "ability": "Dwa razy na grę: przerzuć kostkę."
+    },
+    {
+      "name": "Uzdrowiciel",
+      "icon": "heart",
+      "hearts": 5,
+      "ability": "Dwa razy na grę: odzyskaj 2 serca."
+    }
+  ],
+  "rpg_levels": [
+    {
+      "level": 1,
+      "xp": 0,
+      "reward": "start",
+      "attribute": false,
+      "spell": false
+    },
+    {
+      "level": 2,
+      "xp": 40,
+      "reward": "+ŻYCIE, nowa zdolność lub czar",
+      "attribute": false,
+      "spell": true
+    },
+    {
+      "level": 3,
+      "xp": 100,
+      "reward": "+ŻYCIE, +1 atrybut",
+      "attribute": true,
+      "spell": false
+    },
+    {
+      "level": 4,
+      "xp": 190,
+      "reward": "+ŻYCIE, nowa zdolność lub czar",
+      "attribute": false,
+      "spell": true
+    },
+    {
+      "level": 5,
+      "xp": 320,
+      "reward": "+ŻYCIE, +1 atrybut, tytuł Mistrza",
+      "attribute": true,
+      "spell": false
+    }
+  ],
+  "_attack_formula": "ATAK = bonus broni + połowa atrybutu ataku (w dół). Łotrzyk liczy ZRĘCZNOŚĆ, reszta SIŁĘ.",
+  "_allocation_description": "Domyślne rozdanie 2 punktów startowych — tak zbudowałby postać gracz, który chce ją prowadzić przez całą wyprawę. Symulator liczy balans na tych wartościach, bo bohater bez rozdanych punktów nie istnieje w grze.",
+  "_slots_description": "Ekwipunek: `slots` to pojemność plecaka z arkusza zasad, `starting_slots` to miejsca zajęte przez startową broń i zbroję. Mikstury i zwoje mieszczą się po 3 na slot — bez tego limitu bohater dociąga wyprawę na zapasie mikstur i żaden boss nie stanowi zagrożenia."
+}

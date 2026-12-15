@@ -103,8 +103,8 @@
     <div class="panel">
       <h2>Poziom — zamaluj osiągnięty</h2>
       <div class="poziomy">
-        {% for p in klasy.poziomy_rpg %}
-        <div class="p"><b>{{ p.poziom }}</b>{{ p.pd }} PD</div>
+        {% for p in classes.rpg_levels %}
+        <div class="p"><b>{{ p.level }}</b>{{ p.xp }} PD</div>
         {% endfor %}
       </div>
     </div>

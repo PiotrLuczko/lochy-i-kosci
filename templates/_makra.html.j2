@@ -1,7 +1,7 @@
 {# ---------- wspólne makra używane przez wszystkie arkusze ---------- #}
 
-{% macro ikona(nazwa, klasa="", styl="") -%}
-<svg class="icon {{ klasa }}"{% if styl %} style="{{ styl }}"{% endif %}><use href="#ik-{{ nazwa }}"/></svg>
+{% macro icon(name, klasa="", styl="") -%}
+<svg class="icon {{ klasa }}"{% if styl %} style="{{ styl }}"{% endif %}><use href="#ik-{{ name }}"/></svg>
 {%- endmacro %}
 
 {% macro head(tytul, podtytul) -%}

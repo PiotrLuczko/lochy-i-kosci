@@ -38,11 +38,11 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
   </div>
 
   <div class="wyprawy" style="flex:1 1 auto; align-content:start">
-    {% set wyprawy = dane.kampanie[system].wyprawy %}
-    {% for w in wyprawy %}
+    {% set quests = dane.campaigns[system].quests %}
+    {% for w in quests %}
     <div class="wyprawa-blok">
       <div class="nag">
-        <span class="tyt">{{ w.nazwa }}</span>
+        <span class="tyt">{{ w.name }}</span>
         <span class="wladca">Władca: {{ w.boss }}</span>
       </div>
       <table class="dziennik">
@@ -50,10 +50,10 @@ table.dziennik td.wpis { border-left: 0.7pt solid var(--ink-faint); }
           <tr><th></th><th>Mapa</th><th>Data</th><th>Złoto / łup</th><th>✓</th></tr>
         </thead>
         <tbody>
-          {% for mapa in w.mapy %}
+          {% for mapa in w.maps %}
           <tr{% if loop.last %} class="finalowa"{% endif %}>
             <td class="nr">{{ loop.index }}</td>
-            <td class="nazwa">{{ mapa.nazwa }}</td>
+            <td class="nazwa">{{ mapa.name }}</td>
             <td class="wpis"></td>
             <td class="wpis"></td>
             <td class="zrobione"><span class="box"></span></td>

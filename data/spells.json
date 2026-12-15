@@ -1,0 +1,21 @@
+{
+  "_description": "Czary dla trybu RPG. Rzucenie czaru kosztuje 1 punkt many (Mag) lub wiary (Kapłan). Punkty odnawiają się przy ognisku.",
+
+  "mage": [
+    { "d": "1", "name": "Ognista Strzała",  "cost": 1, "effect": "Zadaj 3 życia bez rzutu. Podwójnie przeciw trollom i roślinom." },
+    { "d": "2", "name": "Tarcza Arkanów",   "cost": 1, "effect": "Do końca walki: pierwsze trafienie w ciebie nie liczy się." },
+    { "d": "3", "name": "Sen",              "cost": 1, "effect": "Potwór poziomu 1-2 zasypia — mijasz go bez walki." },
+    { "d": "4", "name": "Krok w Cień",      "cost": 1, "effect": "Przejdź natychmiast przez jedną ścianę do sąsiedniej komnaty." },
+    { "d": "5", "name": "Odczyt Myśli",     "cost": 1, "effect": "Poznajesz zawartość trzech dowolnych komnat na mapie." },
+    { "d": "6", "name": "Rozpad",           "cost": 2, "effect": "Zadaj 6 życia jednemu potworowi. Nie działa na bossa finałowego." }
+  ],
+
+  "priest": [
+    { "d": "1", "name": "Uzdrowienie",      "cost": 1, "effect": "Odzyskaj 3 życia." },
+    { "d": "2", "name": "Błogosławieństwo", "cost": 1, "effect": "+2 do rzutów do końca walki." },
+    { "d": "3", "name": "Odpędzenie Zła",   "cost": 1, "effect": "Nieumarły ucieka. Boss traci zamiast tego 2 życia." },
+    { "d": "4", "name": "Oczyszczenie",     "cost": 1, "effect": "Zdejmuje klątwę, truciznę i wszystkie kary do rzutów." },
+    { "d": "5", "name": "Światło Wiary",    "cost": 1, "effect": "Rozbraja jedną pułapkę w tej lub sąsiedniej komnacie." },
+    { "d": "6", "name": "Wskrzeszenie",     "cost": 2, "effect": "Gdy padniesz: wstajesz z połową życia. Raz na wyprawę." }
+  ]
+}

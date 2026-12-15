@@ -80,10 +80,10 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
       <tr><th>Arkusz</th><th>Co to jest</th><th>Ile stron</th><th>Ile kopii</th><th>Trwałość</th><th>Uwagi</th><th>Gotowe</th></tr>
     </thead>
     <tbody>
-      {% for nr, nazwa, stron, kopii, trwalosc, uwaga in ARKUSZE[system] %}
+      {% for nr, name, stron, kopii, trwalosc, uwaga in ARKUSZE[system] %}
       <tr>
         <td class="ark">{{ nr }}</td>
-        <td><b>{{ nazwa }}</b></td>
+        <td><b>{{ name }}</b></td>
         <td>{{ stron }}</td>
         <td class="ile">{{ kopii }}</td>
         <td class="trw"><span class="znak {{ trwalosc }}">{{ trwalosc }}</span></td>
@@ -101,10 +101,10 @@ table.spis .znak.papier  { color: var(--potwor);   background: var(--potwor-bg);
       <table class="roll">
         <thead><tr><th>Mapy</th><th>Wyprawa</th><th>Władca</th></tr></thead>
         <tbody>
-          {% for w in dane.kampanie[system].wyprawy %}
+          {% for w in dane.campaigns[system].quests %}
           <tr>
             <td class="d">{{ loop.index0 * 6 + 1 }}–{{ loop.index * 6 }}</td>
-            <td><b>{{ w.nazwa }}</b></td>
+            <td><b>{{ w.name }}</b></td>
             <td>{{ w.boss }}</td>
           </tr>
           {% endfor %}

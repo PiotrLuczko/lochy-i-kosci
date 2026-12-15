@@ -1,0 +1,266 @@
+{
+  "_description": "Tabele łupów. Skrzynia i klejnot: 2k6. Sakwa złota, mikstura, ołtarz i kupiec: jeden k6.",
+  "chest": [
+    {
+      "sum": 2,
+      "name": "Miecz Runiczny",
+      "effect": "+2 ATAK na stałe. Zajmuje 1 slot."
+    },
+    {
+      "sum": 3,
+      "name": "Płaszcz Cienia",
+      "effect": "Raz na loch: pomijasz jedną walkę bez rzutu."
+    },
+    {
+      "sum": 4,
+      "name": "Kolczuga Krasnoludów",
+      "effect": "+1 OBRONA na stałe. Zajmuje 1 slot."
+    },
+    {
+      "sum": 5,
+      "name": "Sakwa 8 złota",
+      "effect": "Nie zajmuje slotu."
+    },
+    {
+      "sum": 6,
+      "name": "Mikstura Leczenia ×2",
+      "effect": "Każda przywraca 2 życia. Razem 1 slot."
+    },
+    {
+      "sum": 7,
+      "name": "Sakwa 5 złota",
+      "effect": "Nie zajmuje slotu."
+    },
+    {
+      "sum": 8,
+      "name": "Wytrych Złodzieja",
+      "effect": "Otwiera jedne zamknięte drzwi zamiast klucza."
+    },
+    {
+      "sum": 9,
+      "name": "Pochodnia Wieczysta",
+      "effect": "+1 do rzutów przeciw nieumarłym i trollom."
+    },
+    {
+      "sum": 10,
+      "name": "Zwój Ognistej Strzały",
+      "effect": "Jednorazowo: zadaj 3 życia bez rzutu."
+    },
+    {
+      "sum": 11,
+      "name": "Amulet Szczęścia",
+      "effect": "Trzy razy na loch przerzucasz dowolną kość."
+    },
+    {
+      "sum": 12,
+      "name": "Korona Dawnych Królów",
+      "effect": "+1 do WSZYSTKICH rzutów. Warta 30 złota."
+    }
+  ],
+  "gem": [
+    {
+      "d": "1",
+      "name": "Kwarc mleczny",
+      "value": "3 złota"
+    },
+    {
+      "d": "2",
+      "name": "Bursztyn",
+      "value": "5 złota"
+    },
+    {
+      "d": "3",
+      "name": "Ametyst",
+      "value": "7 złota"
+    },
+    {
+      "d": "4",
+      "name": "Szmaragd",
+      "value": "10 złota"
+    },
+    {
+      "d": "5",
+      "name": "Rubin",
+      "value": "14 złota"
+    },
+    {
+      "d": "6",
+      "name": "Diament",
+      "value": "20 złota"
+    }
+  ],
+  "gold": [
+    {
+      "d": "1",
+      "name": "Garść miedziaków",
+      "value": "1 złoto"
+    },
+    {
+      "d": "2",
+      "name": "Sakiewka",
+      "value": "2 złota"
+    },
+    {
+      "d": "3",
+      "name": "Sakiewka",
+      "value": "3 złota"
+    },
+    {
+      "d": "4",
+      "name": "Trzos",
+      "value": "4 złota"
+    },
+    {
+      "d": "5",
+      "name": "Trzos kupiecki",
+      "value": "6 złota"
+    },
+    {
+      "d": "6",
+      "name": "Skrytka",
+      "value": "8 złota"
+    }
+  ],
+  "potion": [
+    {
+      "d": "1",
+      "name": "Napar Ziołowy",
+      "effect": "Przywraca 1 życie.",
+      "sim_effect": {
+        "heals": 1
+      }
+    },
+    {
+      "d": "2",
+      "name": "Mikstura Leczenia",
+      "effect": "Przywraca 2 życia.",
+      "sim_effect": {
+        "heals": 2
+      }
+    },
+    {
+      "d": "3",
+      "name": "Eliksir Siły",
+      "effect": "+2 ATAK do końca następnej walki.",
+      "sim_effect": {
+        "attack_next_fight": 2
+      }
+    },
+    {
+      "d": "4",
+      "name": "Wywar Kociego Oka",
+      "effect": "+1 do rzutów w tej komnacie i sąsiednich.",
+      "sim_effect": {
+        "roll_bonus": 1
+      }
+    },
+    {
+      "d": "5",
+      "name": "Ogniste Wino",
+      "effect": "Zadaj 2 życia dowolnemu potworowi bez rzutu.",
+      "sim_effect": {
+        "damage_without_roll": 2
+      }
+    },
+    {
+      "d": "6",
+      "name": "Eliksir Życia",
+      "effect": "Uzupełnia życie do pełna.",
+      "sim_effect": {
+        "heals_fully": true
+      }
+    }
+  ],
+  "altar": [
+    {
+      "d": "1",
+      "name": "Bóstwo milczy",
+      "effect": "Nic się nie dzieje.",
+      "sim_effect": {}
+    },
+    {
+      "d": "2",
+      "name": "Ofiara przyjęta",
+      "effect": "Oddaj 3 złota → odzyskaj 2 życia.",
+      "sim_effect": {
+        "gold_cost": 3,
+        "heals": 2
+      }
+    },
+    {
+      "d": "3",
+      "name": "Błogosławieństwo",
+      "effect": "+1 do następnych trzech rzutów.",
+      "sim_effect": {
+        "roll_bonus": 1
+      }
+    },
+    {
+      "d": "4",
+      "name": "Kara za chciwość",
+      "effect": "Tracisz 1 życie, chyba że oddasz klejnot.",
+      "sim_effect": {
+        "life_loss": 1
+      }
+    },
+    {
+      "d": "5",
+      "name": "Dar Ostrza",
+      "effect": "+1 ATAK do końca tego lochu.",
+      "sim_effect": {
+        "attack_until_dungeon_end": 1
+      }
+    },
+    {
+      "d": "6",
+      "name": "Cud",
+      "effect": "Pełne życie.",
+      "sim_effect": {
+        "heals_fully": true
+      }
+    }
+  ],
+  "merchant": [
+    {
+      "d": "1",
+      "name": "Suchary podróżne ×2",
+      "price": "6 złota",
+      "effect": "Zjedz przy ognisku: odpoczynek leczy o 1 więcej. W Pełnej Wyprawie liczą się jako racje."
+    },
+    {
+      "d": "2",
+      "name": "Mikstura Leczenia",
+      "price": "12 złota",
+      "effect": "Przywraca 2 życia. Kupiec ma w zapasie 2 sztuki na wizytę."
+    },
+    {
+      "d": "3",
+      "name": "Mapa Skrótu",
+      "price": "15 złota",
+      "effect": "Raz: przejdź przez jedną ścianę."
+    },
+    {
+      "d": "4",
+      "name": "Ostrzałka",
+      "price": "20 złota",
+      "effect": "+1 ATAK do końca tego lochu."
+    },
+    {
+      "d": "5",
+      "name": "Puklerz",
+      "price": "55 złota",
+      "effect": "+1 OBRONA na stałe. Zajmuje 1 slot. Kupiec ma tylko jeden na wyprawę."
+    },
+    {
+      "d": "6",
+      "name": "Mistrzowski oręż",
+      "price": "120 złota",
+      "effect": "+1 ATAK na stałe. Zajmuje 1 slot. Kupiec ma tylko jeden na wyprawę."
+    }
+  ],
+  "sale_prices": {
+    "_description": "Kupiec skupuje łupy za połowę wartości. Zaokrąglaj w górę. Klejnoty są więc realnym dochodem: diament (20) to połowa Ostrzałki."
+  },
+  "_merchant_description": "Kupiec ma stały cennik i sprzedaje wszystko, na co gracza stać — to wybór, a nie loteria. Rzut k6 wskazuje TOWAR DNIA: tę jedną pozycję kupujesz dziś za pół ceny. Ceny są ~10× wyższe niż pierwotne, bo dochód z mapy to 25-68 złota, a stary cennik (2-8) dawał się wykupić w całości po pierwszej mapie i złoto przestawało być decyzją. Dwa trwałe ulepszenia (Puklerz, Mistrzowski oręż) kupuje się RAZ NA WYPRAWĘ — bez tego limitu bohater Pełnej Wyprawy, kończący ją z ~333 złota, wykupywał je u każdego kupca i odsetek zwycięstw skakał z 94 % do 97 %. Mikstury są limitowane do 2 na wizytę — bez tego bohater dopełniał plecak u każdego kupca i samo złoto podnosiło odsetek zwycięstw Pełnej Wyprawy o 3 pp.",
+  "_sim_effect_description": "Pole `sim_effect` to maszynowy odpowiednik `effect`/`value` — symulator działa na nim zamiast zgadywać z tekstu. Każda pozycja musi je mieć (pilnuje test)."
+}

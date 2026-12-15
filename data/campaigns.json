@@ -1,422 +1,422 @@
 {
-  "dzieci": {
-    "seed_bazowy": 4200,
-    "szer": 5,
-    "wys": 6,
-    "wyprawy": [
+  "kids": {
+    "base_seed": 4200,
+    "width": 5,
+    "height": 6,
+    "quests": [
       {
-        "nazwa": "Lisia Nora",
-        "motyw": "las",
+        "name": "Lisia Nora",
+        "theme": "forest",
         "boss": "Wielki Borsuk",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Wejście do Nory",
+            "name": "Wejście do Nory",
             "boss": "Zrzędliwy Jeż"
           },
           {
-            "nazwa": "Spiżarnia Wiewiórek",
+            "name": "Spiżarnia Wiewiórek",
             "boss": "Wiewiór Łakomczuch"
           },
           {
-            "nazwa": "Korzenna Sala",
+            "name": "Korzenna Sala",
             "boss": "Kret Kopacz"
           },
           {
-            "nazwa": "Legowisko Borsuka",
+            "name": "Legowisko Borsuka",
             "boss": "Wielki Borsuk"
           }
         ]
       },
       {
-        "nazwa": "Piracka Grota",
-        "motyw": "woda",
+        "name": "Piracka Grota",
+        "theme": "water",
         "boss": "Kapitan Krab",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Plaża Muszelek",
+            "name": "Plaża Muszelek",
             "boss": "Rak Zabijaka"
           },
           {
-            "nazwa": "Jaskinia Ech",
+            "name": "Jaskinia Ech",
             "boss": "Nietoperz Wrzask"
           },
           {
-            "nazwa": "Zatoka Beczek",
+            "name": "Zatoka Beczek",
             "boss": "Mewa Rabuś"
           },
           {
-            "nazwa": "Skarbiec Kapitana",
+            "name": "Skarbiec Kapitana",
             "boss": "Kapitan Krab"
           }
         ]
       },
       {
-        "nazwa": "Cukrowa Wieża",
-        "motyw": "magia",
+        "name": "Cukrowa Wieża",
+        "theme": "magic",
         "boss": "Smok Piernik",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Schody z Pierników",
+            "name": "Schody z Pierników",
             "boss": "Ciasteczkowy Golem"
           },
           {
-            "nazwa": "Sala Lizaków",
+            "name": "Sala Lizaków",
             "boss": "Galaretka Malinowa"
           },
           {
-            "nazwa": "Komnata Balonów",
+            "name": "Komnata Balonów",
             "boss": "Balonowy Duszek"
           },
           {
-            "nazwa": "Gniazdo Smoka",
+            "name": "Gniazdo Smoka",
             "boss": "Smok Piernik"
           }
         ]
       }
     ],
-    "twardosc": 0.0,
-    "kieszonkowe": [
+    "toughness": 0.0,
+    "pocket": [
       {
-        "nazwa": "Kretowisko",
-        "motyw": "las",
+        "name": "Kretowisko",
+        "theme": "forest",
         "boss": "Gruby Kret"
       },
       {
-        "nazwa": "Mysia Spiżarnia",
-        "motyw": "las",
+        "name": "Mysia Spiżarnia",
+        "theme": "forest",
         "boss": "Mysi Herszt"
       },
       {
-        "nazwa": "Mokra Grota",
-        "motyw": "woda",
+        "name": "Mokra Grota",
+        "theme": "water",
         "boss": "Śliski Traszek"
       },
       {
-        "nazwa": "Wieża Ciastek",
-        "motyw": "magia",
+        "name": "Wieża Ciastek",
+        "theme": "magic",
         "boss": "Piernikowy Rycerz"
       },
       {
-        "nazwa": "Gniazdo Puchacza",
-        "motyw": "las",
+        "name": "Gniazdo Puchacza",
+        "theme": "forest",
         "boss": "Stary Puchacz"
       }
     ]
   },
   "crawl": {
-    "seed_bazowy": 1000,
-    "szer": 7,
-    "wys": 9,
-    "wyprawy": [
+    "base_seed": 1000,
+    "width": 7,
+    "height": 9,
+    "quests": [
       {
-        "nazwa": "Krypty Popielnej Grani",
-        "motyw": "krypty",
+        "name": "Krypty Popielnej Grani",
+        "theme": "crypts",
         "boss": "Lisz Malagor",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Zapadnięty Przedsionek",
+            "name": "Zapadnięty Przedsionek",
             "boss": "Grobowy Strażnik"
           },
           {
-            "nazwa": "Sala Sarkofagów",
+            "name": "Sala Sarkofagów",
             "boss": "Zbrojny Umarlak"
           },
           {
-            "nazwa": "Studnia Szeptów",
+            "name": "Studnia Szeptów",
             "boss": "Zjawa Studzienna"
           },
           {
-            "nazwa": "Katakumby Bezimiennych",
+            "name": "Katakumby Bezimiennych",
             "boss": "Kościej Kapitan"
           },
           {
-            "nazwa": "Krużganek Kości",
+            "name": "Krużganek Kości",
             "boss": "Kostny Kolos"
           },
           {
-            "nazwa": "Tron Lisza",
+            "name": "Tron Lisza",
             "boss": "Lisz Malagor"
           }
         ]
       },
       {
-        "nazwa": "Kopalnia Krzywego Kilofa",
-        "motyw": "kopalnia",
+        "name": "Kopalnia Krzywego Kilofa",
+        "theme": "mine",
         "boss": "Król Goblinów Grzmot",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Szyb Wejściowy",
+            "name": "Szyb Wejściowy",
             "boss": "Sztygar Rzezimieszek"
           },
           {
-            "nazwa": "Chodnik Zawalisk",
+            "name": "Chodnik Zawalisk",
             "boss": "Skalny Pełzacz"
           },
           {
-            "nazwa": "Kuźnia Goblinów",
+            "name": "Kuźnia Goblinów",
             "boss": "Mistrz Kowal Zgrzyt"
           },
           {
-            "nazwa": "Jezioro Smoły",
+            "name": "Jezioro Smoły",
             "boss": "Smoliste Straszydło"
           },
           {
-            "nazwa": "Targ Łupieżców",
+            "name": "Targ Łupieżców",
             "boss": "Herszt Obdzieracz"
           },
           {
-            "nazwa": "Komnata Króla",
+            "name": "Komnata Króla",
             "boss": "Król Goblinów Grzmot"
           }
         ]
       },
       {
-        "nazwa": "Zatopiona Świątynia Merduna",
-        "motyw": "woda",
+        "name": "Zatopiona Świątynia Merduna",
+        "theme": "water",
         "boss": "Kraken Merdun",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Zalany Ganek",
+            "name": "Zalany Ganek",
             "boss": "Strażnik Przypływu"
           },
           {
-            "nazwa": "Sala Modlitw",
+            "name": "Sala Modlitw",
             "boss": "Kapłan Głębin"
           },
           {
-            "nazwa": "Ogród Wodorostów",
+            "name": "Ogród Wodorostów",
             "boss": "Wodorostowy Splot"
           },
           {
-            "nazwa": "Rezonatory Głębin",
+            "name": "Rezonatory Głębin",
             "boss": "Śpiewający Topielec"
           },
           {
-            "nazwa": "Kanał Przypływu",
+            "name": "Kanał Przypływu",
             "boss": "Rekin Cieni"
           },
           {
-            "nazwa": "Otchłań Merduna",
+            "name": "Otchłań Merduna",
             "boss": "Kraken Merdun"
           }
         ]
       },
       {
-        "nazwa": "Smocza Grań",
-        "motyw": "smok",
+        "name": "Smocza Grań",
+        "theme": "dragon",
         "boss": "Prastary Smok Wyrgoth",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Ścieżka Wichrów",
+            "name": "Ścieżka Wichrów",
             "boss": "Kamienny Gargulec"
           },
           {
-            "nazwa": "Gniazdo Wywern",
+            "name": "Gniazdo Wywern",
             "boss": "Matka Wywern"
           },
           {
-            "nazwa": "Spalona Warownia",
+            "name": "Spalona Warownia",
             "boss": "Wypalony Rycerz"
           },
           {
-            "nazwa": "Skarbiec Łuskowców",
+            "name": "Skarbiec Łuskowców",
             "boss": "Złoty Bazyliszek"
           },
           {
-            "nazwa": "Popielne Schody",
+            "name": "Popielne Schody",
             "boss": "Popielny Żywiołak"
           },
           {
-            "nazwa": "Legowisko Wyrgotha",
+            "name": "Legowisko Wyrgotha",
             "boss": "Prastary Smok Wyrgoth"
           }
         ]
       }
     ],
-    "twardosc": 0.0,
-    "kieszonkowe": [
+    "toughness": 0.0,
+    "pocket": [
       {
-        "nazwa": "Studnia Bez Dna",
-        "motyw": "krypty",
+        "name": "Studnia Bez Dna",
+        "theme": "crypts",
         "boss": "Coś w Studni"
       },
       {
-        "nazwa": "Lisia Kopalnia",
-        "motyw": "kopalnia",
+        "name": "Lisia Kopalnia",
+        "theme": "mine",
         "boss": "Sztygar Widmo"
       },
       {
-        "nazwa": "Zalana Krypta",
-        "motyw": "woda",
+        "name": "Zalana Krypta",
+        "theme": "water",
         "boss": "Topielec"
       },
       {
-        "nazwa": "Gniazdo Wywerny",
-        "motyw": "smok",
+        "name": "Gniazdo Wywerny",
+        "theme": "dragon",
         "boss": "Młoda Wywerna"
       },
       {
-        "nazwa": "Czarny Kurhan",
-        "motyw": "krypty",
+        "name": "Czarny Kurhan",
+        "theme": "crypts",
         "boss": "Kurhanny Pan"
       }
     ]
   },
   "rpg": {
-    "seed_bazowy": 7700,
-    "szer": 7,
-    "wys": 9,
-    "wyprawy": [
+    "base_seed": 7700,
+    "width": 7,
+    "height": 9,
+    "quests": [
       {
-        "nazwa": "Ruiny Czarnego Dworu",
-        "motyw": "krypty",
+        "name": "Ruiny Czarnego Dworu",
+        "theme": "crypts",
         "boss": "Baron Cierń",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Wyłamana Brama",
+            "name": "Wyłamana Brama",
             "boss": "Zardzewiały Strażnik"
           },
           {
-            "nazwa": "Galeria Portretów",
+            "name": "Galeria Portretów",
             "boss": "Portret, Który Patrzy"
           },
           {
-            "nazwa": "Biblioteka Popiołów",
+            "name": "Biblioteka Popiołów",
             "boss": "Bibliotekarz Widmo"
           },
           {
-            "nazwa": "Laboratorium Alchemika",
+            "name": "Laboratorium Alchemika",
             "boss": "Zlepek z Kadzi"
           },
           {
-            "nazwa": "Podziemna Kaplica",
+            "name": "Podziemna Kaplica",
             "boss": "Kapłan Odstępca"
           },
           {
-            "nazwa": "Sala Tronowa Barona",
+            "name": "Sala Tronowa Barona",
             "boss": "Baron Cierń"
           }
         ]
       },
       {
-        "nazwa": "Bagna Wilgotnego Cienia",
-        "motyw": "bagno",
+        "name": "Bagna Wilgotnego Cienia",
+        "theme": "swamp",
         "boss": "Wiedźma Mokradeł",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Grobla przez Trzcinowisko",
+            "name": "Grobla przez Trzcinowisko",
             "boss": "Błotny Czyhacz"
           },
           {
-            "nazwa": "Chata na Palach",
+            "name": "Chata na Palach",
             "boss": "Straszydło z Sitowia"
           },
           {
-            "nazwa": "Topielisko",
+            "name": "Topielisko",
             "boss": "Utopiec Przewoźnik"
           },
           {
-            "nazwa": "Kurhan Utopców",
+            "name": "Kurhan Utopców",
             "boss": "Kurhanny Wódz"
           },
           {
-            "nazwa": "Gniazdo Pijawek",
+            "name": "Gniazdo Pijawek",
             "boss": "Matka Pijawek"
           },
           {
-            "nazwa": "Krąg Wiedźmy",
+            "name": "Krąg Wiedźmy",
             "boss": "Wiedźma Mokradeł"
           }
         ]
       },
       {
-        "nazwa": "Podniebna Forteca Ashkar",
-        "motyw": "powietrze",
+        "name": "Podniebna Forteca Ashkar",
+        "theme": "air",
         "boss": "Archimag Ashkar",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Zerwany Most",
+            "name": "Zerwany Most",
             "boss": "Wiatrowy Duch"
           },
           {
-            "nazwa": "Wieża Wiatrów",
+            "name": "Wieża Wiatrów",
             "boss": "Harpia Wichrzycielka"
           },
           {
-            "nazwa": "Kuźnia Golemów",
+            "name": "Kuźnia Golemów",
             "boss": "Niedokończony Golem"
           },
           {
-            "nazwa": "Sala Zwierciadeł",
+            "name": "Sala Zwierciadeł",
             "boss": "Twoje Odbicie"
           },
           {
-            "nazwa": "Obserwatorium",
+            "name": "Obserwatorium",
             "boss": "Strażnik Gwiazd"
           },
           {
-            "nazwa": "Sanktuarium Archimaga",
+            "name": "Sanktuarium Archimaga",
             "boss": "Archimag Ashkar"
           }
         ]
       },
       {
-        "nazwa": "Serce Góry Ognistej",
-        "motyw": "ogien",
+        "name": "Serce Góry Ognistej",
+        "theme": "fire",
         "boss": "Władca Ognia Pyroth",
-        "mapy": [
+        "maps": [
           {
-            "nazwa": "Wrota Żużlu",
+            "name": "Wrota Żużlu",
             "boss": "Żużlowy Kolos"
           },
           {
-            "nazwa": "Rzeka Lawy",
+            "name": "Rzeka Lawy",
             "boss": "Lawowy Wąż"
           },
           {
-            "nazwa": "Kuźnia Praojców",
+            "name": "Kuźnia Praojców",
             "boss": "Duch Mistrza Kowala"
           },
           {
-            "nazwa": "Klatka Elementali",
+            "name": "Klatka Elementali",
             "boss": "Zbiegły Żywiołak"
           },
           {
-            "nazwa": "Most Nad Otchłanią",
+            "name": "Most Nad Otchłanią",
             "boss": "Ognisty Gargulec"
           },
           {
-            "nazwa": "Tron Pyrotha",
+            "name": "Tron Pyrotha",
             "boss": "Władca Ognia Pyroth"
           }
         ]
       }
     ],
-    "twardosc": 1.2,
-    "kieszonkowe": [
+    "toughness": 1.2,
+    "pocket": [
       {
-        "nazwa": "Piwnice Dworu",
-        "motyw": "krypty",
+        "name": "Piwnice Dworu",
+        "theme": "crypts",
         "boss": "Zardzewiały Strażnik"
       },
       {
-        "nazwa": "Torfowisko",
-        "motyw": "bagno",
+        "name": "Torfowisko",
+        "theme": "swamp",
         "boss": "Błotny Czyhacz"
       },
       {
-        "nazwa": "Wieżyczka Wiatru",
-        "motyw": "powietrze",
+        "name": "Wieżyczka Wiatru",
+        "theme": "air",
         "boss": "Wiatrowy Duch"
       },
       {
-        "nazwa": "Żużlowa Sztolnia",
-        "motyw": "ogien",
+        "name": "Żużlowa Sztolnia",
+        "theme": "fire",
         "boss": "Żużlowy Kolos"
       },
       {
-        "nazwa": "Sala Zwierciadeł",
-        "motyw": "magia",
+        "name": "Sala Zwierciadeł",
+        "theme": "magic",
         "boss": "Twoje Odbicie"
       }
     ]

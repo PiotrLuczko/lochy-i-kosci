@@ -8,9 +8,9 @@
 
 {# rozmiary siatki-lustra muszą być znane już w CSS, więc ustawiamy je na poziomie
    szablonu, a nie w bloku treści — zmienne z bloku nie docierają do css_extra #}
-{% set dziecko = system == "dzieci" %}
-{% set szer = dane.kampanie[system].szer %}
-{% set wys = dane.kampanie[system].wys %}
+{% set dziecko = system == "kids" %}
+{% set width = dane.campaigns[system].width %}
+{% set height = dane.campaigns[system].height %}
 {% set kom = 13 if dziecko else 8 %}
 
 {% set css_extra %}
@@ -18,7 +18,7 @@
   border: 2pt solid var(--line); border-radius: 2mm; padding: 3.5mm;
   display: flex; flex-direction: column; gap: 2.5mm; background: var(--parch);
   /* Dwie karty muszą się zmieścić nad stopką, która siedzi 10 mm od dołu. */
-  height: {{ 115 if system == "dzieci" else 116 }}mm;
+  height: {{ 115 if system == "kids" else 116 }}mm;
 }
 .wyprawa-karta .naglowek {
   display: flex; align-items: baseline; gap: 3mm;
@@ -44,7 +44,7 @@
 /* siatka-lustro: ta sama geometria co plansza lochu, tylko puste pola */
 .lustro {
   display: grid;
-  grid-template-columns: repeat({{ szer }}, {{ kom }}mm);
+  grid-template-columns: repeat({{ width }}, {{ kom }}mm);
   grid-auto-rows: {{ kom }}mm;
   outline: 1.6pt solid var(--line);
   outline-offset: -1.6pt;   /* obrys do środka — poza pudełkiem wychodzi za margines */
@@ -100,9 +100,9 @@
       <div>
         <div class="et-mini">{{ "Gdzie już byłem" if dziecko else "Rozpatrzone komnaty" }}</div>
         <div class="lustro">
-          {% for i in range(szer * wys) %}<div class="p"></div>{% endfor %}
+          {% for i in range(width * height) %}<div class="p"></div>{% endfor %}
         </div>
-        <div class="stopka-karty" style="margin-top:1mm; width:{{ szer * kom }}mm">
+        <div class="stopka-karty" style="margin-top:1mm; width:{{ width * kom }}mm">
           Skreślaj pole w tym samym miejscu, co komnata na mapie —
           plansza zostaje czysta.
         </div>
@@ -116,13 +116,13 @@
       {% if dziecko %}
       {# tor na maksimum z klas — Zwiadowca i Czarodziejka mają 4, więc skreślają ostatnie #}
       <div>
-        <div class="et-mini">Moje serca — {{ klasy.dzieci | map(attribute="serca") | min }} albo
-          {{ klasy.dzieci | map(attribute="serca") | max }}</div>
-        {{ m.tor(klasy.dzieci | map(attribute="serca") | max, "serce", "k5") }}
+        <div class="et-mini">Moje serca — {{ classes.kids | map(attribute="hearts") | min }} albo
+          {{ classes.kids | map(attribute="hearts") | max }}</div>
+        {{ m.tor(classes.kids | map(attribute="hearts") | max, "heart", "k5") }}
       </div>
       <div>
         <div class="et-mini">Zebrane klejnoty</div>
-        {{ m.tor(10, "klejnot", "k5") }}
+        {{ m.tor(10, "gem", "k5") }}
       </div>
       <div>
         <div class="et-mini">Mam przy sobie</div>
@@ -132,12 +132,12 @@
       </div>
       <div>
         <div class="et-mini">Pokonane potwory</div>
-        {{ m.tor(12, "potwor1", "k5") }}
+        {{ m.tor(12, "monster1", "k5") }}
       </div>
       {% else %}
       <div>
         <div class="et-mini">Życie</div>
-        {{ m.tor(20 if system == "rpg" else 10, "serce", "small k10") }}
+        {{ m.tor(20 if system == "rpg" else 10, "heart", "small k10") }}
       </div>
       {% if system == "rpg" %}
       {# Mag/Kapłan startują z many = UMYSŁ (do 5) i dostają +1 na każdym z czterech
@@ -166,7 +166,7 @@
       </div>
       <div>
         <div class="et-mini">Wykorzystane ogniska</div>
-        {{ m.tor(6, "ognisko", "small") }}
+        {{ m.tor(6, "campfire", "small") }}
       </div>
       {% endif %}
     </div>
@@ -175,8 +175,8 @@
     <div class="kol" style="flex:1 1 auto">
       {# Tor liczony z danych, a nie wpisany na sztywno — inaczej po każdym
          przestrojeniu bossów kratek brakuje i rany nie mają gdzie się zmieścić. #}
-      {% set st = potwory.bossy.systemy[system] %}
-      {% set zycie_najtwardszego = [st.finalowy.zycie, st.zwykly.zycie | max] | max %}
+      {% set st = monsters.bosses.systems[system] %}
+      {% set zycie_najtwardszego = [st.final.life, st.regular.life | max] | max %}
       {% if dziecko %}
       <div>
         <div class="et-mini" style="color:var(--boss)">Serca bossa — skreślaj, gdy trafisz</div>
