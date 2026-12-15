@@ -97,12 +97,12 @@ Wynik:
 | `out/<system>/kieszonkowe/*.pdf` | zine 8×A7 na kartce A4 poziomo |
 | `out/<system>/kieszonkowe-bez-kostek/*.pdf` | jw. plus tabela 600 rzutów |
 
-Systemy: `dzieci` (Wyprawy Malucha), `crawl` (Szybki Loch), `rpg` (Pełna Wyprawa).
+Systemy (foldery w `out/`): `dzieci` (Wyprawy Malucha), `crawl` (Szybki Loch), `rpg` (Pełna Wyprawa).
 
 Węższe przebiegi, gdy nie potrzebujesz wszystkiego:
 
 ```bash
-make dzieci      # tylko jeden system
+make kids        # tylko jeden system
 make crawl
 make rpg
 make low         # wszystko w wersji oszczędnej tuszem (--ink low)
@@ -129,7 +129,7 @@ Dwie kontrole, obie bez renderowania czegokolwiek — sekundy, nie minuty:
 make test
 ```
 
-**58 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
+**61 testów** (unittest): struktura danych w `data/*.json`, spójność map, balans walk
 i zgodność tabel z zasadami wydrukowanymi na arkuszach. Ta ostatnia grupa łapie rozjazd,
 którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
 zasady obok niej.
@@ -138,7 +138,7 @@ zasady obok niej.
 są opisane w [`CLAUDE.md`](CLAUDE.md).
 
 ```bash
-make sprawdz-uklad
+make check-layout
 ```
 
 Wykrywa arkusze, na których **treść jest ucinana**. Strony mają stałą wysokość
@@ -150,7 +150,7 @@ tusz; wszystko powyżej 297 mm (210 mm dla książeczek) jest zgłaszane.
 i mają zły rozmiar strony — potem przebuduj zwykłym `make all`.
 
 ```bash
-make sprawdz-tresc
+make check-content
 ```
 
 Sprawdza dwie rzeczy: czy **treść z `data/*.json` faktycznie doszła do PDF-u** i czy pliki
@@ -163,8 +163,8 @@ pozycje tabel i szuka ich w gotowych plikach. Uruchamiaj po `make all`.
 ## Balans
 
 ```bash
-make symulacja                                  # 60 powtórzeń
-python3 build/symulacja.py --powtorzen 200      # ~48 000 partii, dokładniej
+make simulate                                   # 60 powtórzeń
+python3 build/simulation.py --repeats 200        # ~48 000 partii, dokładniej
 ```
 
 Bot rozgrywa partie i wypisuje raport: odsetek zwycięstw per system, per mapa i per klasa
@@ -177,7 +177,7 @@ trzeba trafić, są w `tests/test_game.py::TestBalance`.
 make preview
 ```
 
-Zapisuje rendery PNG do `out/_podglad/`: pierwsza strona każdego PDF-u plus kilka map
+Zapisuje rendery PNG do `out/_preview/`: pierwsza strona każdego PDF-u plus kilka map
 z różnych wypraw. Szybsze niż otwieranie czterdziestu plików.
 
 ```bash
@@ -189,10 +189,10 @@ make clean       # kasuje out/ i pośredni HTML
 Treść gry mieszka w `data/*.json`, a szablony w `templates/` tylko układają ją na stronie. Nowy potwór, czar czy
 skarb to edycja JSON-a i `make all`.
 
-Ikony rysuj w `assets/svg/ikony.svg` jako `<symbol id="ik-nazwa">`, bez emoji i fontów ikonowych, żeby wydruk
+Ikony rysuj w `assets/svg/icons.svg` jako `<symbol id="icon-nazwa">`, bez emoji i fontów ikonowych, żeby wydruk
 wyglądał tak samo na każdej maszynie.
 
-Nie zmieniaj `seed_bazowy` w `data/kampanie.json` bez potrzeby: unieważnia to wszystkie już wydrukowane mapy.
+Nie zmieniaj `base_seed` w `data/campaigns.json` bez potrzeby: unieważnia to wszystkie już wydrukowane mapy.
 
 Reguły projektowe, progi balansu i pułapki druku przez Chrome: [`CLAUDE.md`](CLAUDE.md).
 Historia decyzji i porzuconych kierunków: [`SESJA.md`](SESJA.md) — to dziennik pisany
