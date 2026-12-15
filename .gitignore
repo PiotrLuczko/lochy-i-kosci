@@ -56,3 +56,4 @@ htmlcov/
 # Local configuration
 .env.local
 .env.*.local
+docs/superpowers/
