@@ -205,7 +205,9 @@
 
       <div style="flex:1 1 auto; min-height:0">
         <div class="field-label-mini">{{ _("Co znalazłem") if is_kids else _("Zdobyty ekwipunek i skarby") }}</div>
-        {{ m.lines(6) }}
+        {# Full Quest also keeps the boss fight in this column: six lines pushed the footnote
+           below the card, onto the cut line. #}
+        {{ m.lines(4 if system == "rpg" else 6) }}
       </div>
 
       {% if not is_kids %}

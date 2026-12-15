@@ -187,6 +187,9 @@
 
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6mm 1.5mm; }
 .legend .entry { display: flex; align-items: center; gap: 1mm; font-size: 6.4pt; line-height: 1.1; }
+/* An entry takes the colour of its room class, not the room's fill or frame: the start
+   room's frame held one line of text and cut through the wrapped "START" entry. */
+.legend .entry[class*="room-"] { background: none; box-shadow: none; }
 .legend .entry svg { width: 3.4mm; height: 3.4mm; flex: 0 0 auto; fill: currentColor; }
 
 .move-list { margin: 0; padding-left: 3.5mm; font-size: 6.8pt; line-height: 1.35; }

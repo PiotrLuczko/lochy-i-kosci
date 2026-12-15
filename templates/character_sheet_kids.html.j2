@@ -4,8 +4,8 @@
 {% set css_extra %}
 .card-kids {
   border: 2.5pt solid var(--line); border-radius: 3mm; padding: 4mm;
-  /* two cards must fit above the footer, which takes up 284-286 mm */
-  display: flex; flex-direction: column; gap: 2.2mm; height: 120mm; background: var(--parch);
+  /* two cards must fit above the footer, which takes up 284-286 mm: they end at 278 mm */
+  display: flex; flex-direction: column; gap: 2mm; height: 124mm; background: var(--parch);
 }
 .card-kids .header { display: flex; align-items: center; gap: 4mm; }
 .card-kids .header h2 {
@@ -25,12 +25,14 @@
 .hero .class-hearts { display: flex; gap: 0.6mm; }
 .hero .class-hearts svg { width: 3.4mm; height: 3.4mm; fill: currentColor; }
 .tag-kids { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 1.2mm; }
-.gem-track { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5mm; }
+/* Boxes stretched across the card were 13.6 mm squares: two rows of them pushed the
+   boss row below the card's border, onto the cut line. */
+.gem-track { display: grid; grid-template-columns: repeat(12, 10mm); justify-content: space-between; row-gap: 1.5mm; }
 .gem-track .gem-box { aspect-ratio: 1; border: 1.2pt solid var(--treasure); border-radius: 1mm; background: #fff;
   display: flex; align-items: center; justify-content: center; }
 .gem-track .gem-box svg { width: 62%; height: 62%; fill: var(--treasure); opacity: .28; }
 .info-bar { display: flex; gap: 3mm; }
-.item { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 13mm; background: #fff;
+.item { flex: 1 1 auto; border: 1.4pt solid var(--line); border-radius: 2mm; height: 11mm; background: #fff;
   display: flex; align-items: center; justify-content: center; gap: 2mm; padding: 0 2mm; }
 .item svg { width: 8mm; height: 8mm; fill: currentColor; flex: 0 0 auto; }
 .item .txt { font-size: 8pt; color: var(--ink-soft); line-height: 1.2; }
@@ -82,7 +84,8 @@
   <div style="flex:1 1 auto; min-height:0; display:flex; gap:5mm">
     {# as many bosses as there are maps in the kids' campaign: one per map #}
     {% set map_count = data.campaigns.kids.quests | map(attribute="maps") | map("length") | sum %}
-    <div style="flex:1 1 auto">
+    {# as wide as its twelve boxes: squeezed, they wrapped into a second row #}
+    <div style="flex:0 0 auto">
       <div class="tag-kids">{% trans %}Pokonane bossy ({{ map_count }}){% endtrans %}</div>
       {{ m.track(map_count, "boss", "k6") }}
     </div>

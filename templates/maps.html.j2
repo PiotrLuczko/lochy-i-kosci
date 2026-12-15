@@ -159,7 +159,7 @@
         <h2>{{ _("Legenda") }}</h2>
         <div class="legend">
           {% for icon, description in (KIDS_LEGEND if is_kids else FULL_LEGEND) %}
-          <div class="entry room-{{ icon }}" style="background:none">
+          <div class="entry room-{{ icon }}">
             <svg viewBox="0 0 64 64"><use href="#icon-{{ icon }}"/></svg><span>{{ description }}</span>
           </div>
           {% endfor %}

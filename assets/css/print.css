@@ -93,6 +93,9 @@ html, body {
   flex: 0 0 auto;
 }
 .sheet-head h1 {
+  /* the title stays on one line; a long subtitle wraps instead */
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-family: var(--f-title);
   font-size: 20pt;
   letter-spacing: 0.06em;
@@ -101,6 +104,8 @@ html, body {
   line-height: 1;
 }
 .sheet-head .sub {
+  margin-left: 6mm;
+  text-align: right;
   font-size: 8.5pt;
   color: var(--ink-soft);
   letter-spacing: 0.14em;
