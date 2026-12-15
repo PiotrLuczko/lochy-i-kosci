@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from i18n import (MissingTranslationError, Translator, load_translator, normalize,  # noqa: E402
-                  translate_data)
-from build import OUT, build_environment, load_data, output_path  # noqa: E402
+from i18n import (LANGUAGES, POLISH_LETTERS, MissingTranslationError, Translator,  # noqa: E402
+                  load_translator, normalize, translate_data)
+from build import OUT, build_environment, load_data, output_path, parse_arguments  # noqa: E402
 from i18n_sources import all_messages  # noqa: E402
 from i18n_helpers import (MarkerTranslator, RecordingTranslator, render_all_documents,  # noqa: E402
                           visible_text, visible_text_outside_markers)
@@ -26,7 +26,6 @@ import example_game  # noqa: E402
 # Catalog entries whose numbers differ from the source on purpose: each one needs its reason beside it.
 NUMBER_EXCEPTIONS: frozenset[str] = frozenset()
 MARKUP_AND_PLACEHOLDERS = re.compile(r"</?\w+[^>]*>|&\w+;|%\(\w+\)s|%%|\{\w*\}")
-POLISH_LETTERS = re.compile("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
 # Letters on the page that are not words of any language.
 ALLOWED_UNMARKED: frozenset[str] = frozenset()
 # The words of the example game: the game itself is what lies under them.
@@ -79,6 +78,13 @@ class TestLanguageInBuild(unittest.TestCase):
         environment = build_environment("full", load_data(), MarkerTranslator())
         html = environment.from_string('{% extends "base.html.j2" %}').render(title="x")
         self.assertIn('<html lang="en"', html)
+
+    def test_language_option_leaves_the_systems_alone(self):
+        arguments = parse_arguments(["--language", "en", "kids"])
+        self.assertEqual((arguments.language, arguments.systems), (["en"], ["kids"]))
+
+    def test_every_language_is_built_by_default(self):
+        self.assertEqual(parse_arguments(["kids"]).language, list(LANGUAGES))
 
 
 

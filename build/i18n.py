@@ -20,6 +20,8 @@ SOURCE_LANGUAGE = "pl"
 LANGUAGES = ("pl", "en")
 
 WHITESPACE = re.compile(r"\s+")
+# The letters of the source language that no other edition may show.
+POLISH_LETTERS = re.compile("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
 
 # The keys of data/*.json whose text reaches the printed sheets.
 TRANSLATED_FIELDS = frozenset({

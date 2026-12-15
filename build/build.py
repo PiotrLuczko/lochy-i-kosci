@@ -272,10 +272,16 @@ FIXED_DATE = b"D:20000101000000+00'00'"
 # and encryption), so it is safe to fix it. The hexadecimal form needs no
 # escaping, which keeps the file the same length every time.
 FIXED_ID = b"/ID [<" + b"0" * 32 + b"> <" + b"0" * 32 + b">]"
+# Chrome names the structure elements of a tagged PDF after a global DOM node counter, which
+# now and then starts one lower, so a sheet with the same content came out with other bytes.
+# We number them from 1 in the order of the old numbers: the width stays the same (so does the
+# xref table), and the /IDTree, whose keys must stay sorted, keeps its order.
+STRUCTURE_NODE = re.compile(rb"(?<=\()node\d{8}(?=\))")
 
 
 def fix_metadata(pdf: Path) -> None:
-    """Zeroes the timestamps and the /ID, so the build is reproducible byte for byte."""
+    """Zeroes the timestamps and the /ID and renumbers the structure nodes,
+    so the build is reproducible byte for byte."""
     original = pdf.read_bytes()
     updated = re.sub(rb"(/(?:CreationDate|ModDate)\s*\()[^)]*(\))",
                   lambda m: m.group(1) + FIXED_DATE + m.group(2), original)
@@ -286,8 +292,15 @@ def fix_metadata(pdf: Path) -> None:
     pdf_string = rb"\((?:[^()\\]|\\.)*\)|<[0-9A-Fa-f]*>"
     updated = re.sub(rb"/ID\s*\[\s*(?:" + pdf_string + rb")\s*(?:" + pdf_string + rb")\s*\]",
                   FIXED_ID, updated)
+    updated = renumbered_structure_nodes(updated)
     if updated != original:
         pdf.write_bytes(updated)
+
+
+def renumbered_structure_nodes(pdf_bytes: bytes) -> bytes:
+    nodes = sorted(set(STRUCTURE_NODE.findall(pdf_bytes)))
+    new_names = {node: b"node%08d" % number for number, node in enumerate(nodes, 1)}
+    return STRUCTURE_NODE.sub(lambda match: new_names[match.group(0)], pdf_bytes)
 
 
 def render_pdf(document: Document, profile: Path) -> tuple[Document, bool, str]:
@@ -396,7 +409,7 @@ def render_html(document: Document, environment: Environment) -> str:
 # ---------------------------------------------------------------- main
 
 
-def main() -> int:
+def parse_arguments(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="Builds the Dungeons & Dice PDFs")
     ap.add_argument("systems", nargs="*", default=None,
                     help=f"which systems to build ({', '.join(SYSTEMS)}); all by default")
@@ -406,9 +419,16 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=4, help="how many Chrome instances run in parallel")
     ap.add_argument("--check-layout", action="store_true",
                     help="turn off page clipping and report the pages whose content does not fit")
-    ap.add_argument("--language", nargs="+", choices=LANGUAGES, default=[SOURCE_LANGUAGE],
-                    help="which languages to build the kit in")
-    args = ap.parse_args()
+    # one value per option: a list option would swallow the systems that follow it
+    ap.add_argument("--language", action="append", choices=LANGUAGES,
+                    help="a language to build the kit in; repeat it for more (all by default)")
+    arguments = ap.parse_args(argv)
+    arguments.language = arguments.language or list(LANGUAGES)
+    return arguments
+
+
+def main() -> int:
+    args = parse_arguments(sys.argv[1:])
 
     if not CHROME:
         print("Chrome/Chromium not found in PATH.", file=sys.stderr)

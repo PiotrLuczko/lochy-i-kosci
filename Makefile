@@ -3,13 +3,13 @@
 
 PY        := python3
 # not LANG: that variable would reach Chrome as its locale
-LANGUAGES ?= pl
-BUILD     := $(PY) build/build.py --language $(LANGUAGES)
+LANGUAGES ?= pl en
+BUILD     := $(PY) build/build.py $(foreach language,$(LANGUAGES),--language $(language))
 
 .PHONY: all kids crawl rpg low check test simulate check-layout check-content preview clean help
 
 help:
-	@echo "make all           - builds every PDF (kids + crawl + rpg)"
+	@echo "make all           - builds every PDF (kids + crawl + rpg, in Polish and English)"
 	@echo "make kids          - only the kids' edition"
 	@echo "make crawl         - only Quick Dungeon"
 	@echo "make rpg           - only Full Quest"
@@ -21,7 +21,7 @@ help:
 	@echo "make simulate      - balance report: a bot plays hundreds of games"
 	@echo "make preview       - PNG renders to look at before printing"
 	@echo "make clean         - deletes out/ and the intermediate HTML"
-	@echo "LANGUAGES='pl en' make all - picks the languages (pl by default)"
+	@echo "LANGUAGES=en make all   - builds only the languages given (pl and en by default)"
 
 all: check
 	$(BUILD)

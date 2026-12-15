@@ -12,6 +12,9 @@ We check the ends of entries: clipping takes the end away, so if the last row of
 is in the PDF, the rest is there too.
 
     python3 build/check_content.py --language pl
+
+A translated edition is checked against the translated data, and every one of its PDFs
+must be free of Polish words: a message the catalog missed shows up here.
 """
 
 from __future__ import annotations
@@ -29,12 +32,20 @@ DATA = ROOT / "data"
 OUT = ROOT / "out"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from i18n import LANGUAGES, SOURCE_LANGUAGE  # noqa: E402
+from i18n import LANGUAGES, POLISH_LETTERS, SOURCE_LANGUAGE, load_translator, translate_data  # noqa: E402
 from output_names import localized_name  # noqa: E402
+
+
+POLISH_WORD = re.compile(rf"\w*{POLISH_LETTERS.pattern}\w*")
+DATA_FILES = ("monsters", "treasures", "events", "spells", "classes", "drawing")
 
 
 def load(name: str) -> dict:
     return json.loads((DATA / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def polish_words(text: str) -> list[str]:
+    return POLISH_WORD.findall(text)
 
 
 def normalize(text: str) -> str:
@@ -56,9 +67,9 @@ def expected_entries(language: str) -> dict[str, list[tuple[str, str]]]:
 
     We take the last entries of the tables: clipping eats the end, not the beginning.
     """
-    monsters, treasures = load("monsters"), load("treasures")
-    events, spells = load("events"), load("spells")
-    classes, drawing = load("classes"), load("drawing")
+    translate = load_translator(language).translate
+    monsters, treasures, events, spells, classes, drawing = (
+        translate_data(load(name), translate) for name in DATA_FILES)
 
     def last_entry(items, field_name="text"):
         return normalize(items[-1][field_name])
@@ -103,9 +114,10 @@ def expected_entries(language: str) -> dict[str, list[tuple[str, str]]]:
             ("priest spells, row 6", normalize(spells["priest"][-1]["name"])),
         ],
         # The block letter sits in its own <b>, so pdftotext separates it from the word "BLOK".
-        # We take the range of positions instead: it is one run of text and disappears with the block.
+        # We take the range of positions instead, without the word before it: it is one run of text,
+        # the same in every language, and disappears with the block.
         f"*/{pocket}*/{name('zine-no-dice')}.pdf": [
-            ("last block of the random number table (positions 451-600)", "pola 451–600"),
+            ("last block of the random number table (positions 451-600)", "451–600"),
         ],
     }
 
@@ -126,7 +138,29 @@ def check_reproducibility(pdf: Path) -> str | None:
         return "modification date not zeroed"
     if re.search(rb"/ID\s*\[", pdf_bytes) and re.search(rb"/ID \[<0{32}> <0{32}>\]", pdf_bytes) is None:
         return "/ID not fixed"
+    structure_nodes = re.findall(rb"\(node(\d{8})\)", pdf_bytes)
+    if structure_nodes and min(structure_nodes) != b"00000001":
+        return "structure nodes not renumbered"
     return None
+
+
+def irreproducible_files(root: Path) -> list[str]:
+    problems = []
+    for pdf in sorted(root.glob("*/*/*.pdf")):
+        problem = check_reproducibility(pdf)
+        if problem:
+            problems.append(f"{pdf.relative_to(OUT)}: {problem}, the build is not reproducible")
+    return problems
+
+
+def untranslated_files(root: Path) -> list[str]:
+    """The PDFs of a translated edition that still show Polish words."""
+    problems = []
+    for pdf in sorted(root.glob("*/*/*.pdf")):
+        words = polish_words(pdf_text(pdf))
+        if words:
+            problems.append(f"{pdf.relative_to(OUT)}: Polish words left: {' '.join(words[:8])}")
+    return problems
 
 
 def main() -> int:
@@ -138,11 +172,9 @@ def main() -> int:
         print(f"No {root.relative_to(ROOT)}/: run `make all` first.", file=sys.stderr)
         return 2
 
-    missing_entries: list[str] = []
-    for pdf in sorted(root.glob("*/*/*.pdf")):
-        problem = check_reproducibility(pdf)
-        if problem:
-            missing_entries.append(f"{pdf.relative_to(OUT)}: {problem}, the build is not reproducible")
+    missing_entries = irreproducible_files(root)
+    if args.language != SOURCE_LANGUAGE:
+        missing_entries += untranslated_files(root)
     checked = 0
     for pattern, entries in expected_entries(args.language).items():
         pdfs = sorted(root.glob(pattern))
