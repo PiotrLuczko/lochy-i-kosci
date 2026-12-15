@@ -14,6 +14,10 @@ Generator lochów jest deterministyczny — to samo ziarno zawsze daje tę samą
 Gra powstała po polsku. Ten sam komplet buduje się też po angielsku jako *Dungeons & Dice*
 (`out/en/`); tłumaczenie mieszka w katalogu `i18n/en.json`.
 
+![Mapy 1 i 6 Szybkiego Lochu: pierwsza komnata wyprawy i sala tronowa jej bossa](docs/images/maps-pl.png)
+
+![Arkusz klas Pełnej Wyprawy, wersja kieszonkowa składana z jednej kartki A4 i papierowa kostka ze stojakami bohaterów i potworów](docs/images/sheets-pl.png)
+
 ---
 
 # Dla grających

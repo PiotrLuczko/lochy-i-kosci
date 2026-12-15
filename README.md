@@ -14,6 +14,10 @@ The dungeon generator is deterministic — the same seed always gives the same b
 The game was written in Polish as *Lochy i Kości*. The English edition is built from the
 same data and templates, translated through the catalog in `i18n/en.json`.
 
+![Maps 1 and 6 of Quick Dungeon: the first room of the Crypts of Ashen Ridge and the throne room of its boss](docs/images/maps-en.png)
+
+![The Full Quest classes sheet, the pocket edition folded from one A4 sheet, and the paper die with hero and monster stands](docs/images/sheets-en.png)
+
 ---
 
 # For players
