@@ -16,34 +16,35 @@ import random
 import re
 import sys
 from collections import deque
+from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dungeon import DELTA, build_pocket_set  # noqa: E402
+from i18n import SOURCE_LANGUAGE, load_translator  # noqa: E402
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 COLUMN_LETTERS = "ABCDEFGH"
 
-DEFAULT_HERO = {"name": "Bral-mir Łamikość", "hero_class": "Wojownik",
-           "max_life": 7, "attack": 2, "defense": 1}
-
 
 def hero_for(system: str, data: dict) -> dict:
-    """The hero of the example, built from a class of this system, not hard-coded.
+    """The hero of the example: the warrior of this system, built from the data, not hard-coded.
 
     The RPG sheet used to show the Quick Dungeon warrior (L7 A+2 D1),
     a character that cannot be created in Full Quest.
     """
+    warrior = next(c for c in data["classes"][system] if c["id"] == "warrior")
     if system != "rpg":
-        return dict(DEFAULT_HERO)
-    warrior = next(c for c in data["classes"]["rpg"] if c["name"] == "Wojownik")
+        return {"hero_class": warrior["name"], "max_life": warrior["life"],
+                "attack": warrior["attack"], "defense": warrior["defense"]}
     # the same formula and the same allocation of the 2 starting points as in the simulator,
     # otherwise the sheet would show an ATTACK that the rules cannot produce
     attributes_now = dict(warrior["attributes"])
     for name, count in warrior.get("starting_allocation", {}).items():
         attributes_now[name] += count
     attack = warrior["weapon_bonus"] + attributes_now[warrior["attack_attribute"]] // 2
-    return {"name": DEFAULT_HERO["name"], "hero_class": warrior["name"],
+    return {"hero_class": warrior["name"],
             "max_life": warrior["base_life"], "attack": attack, "defense": warrior["defense"]}
 
 
@@ -83,11 +84,13 @@ def _path(dungeon, start, target, through_door):
     return None
 
 
-def play(game_seed: int, dungeon, data: dict, hero: dict | None = None,
-             system: str = "crawl") -> dict | None:
-    """One game. Returns its log, or None if the game is no good as an example."""
+def play(game_seed: int, dungeon, data: dict, hero: dict, system: str,
+         translate: Callable[[str], str]) -> dict | None:
+    """One game, told in the language of `translate`. Returns its log, or None if there was no turn.
+
+    The rolls depend only on the seed and the source data, so every language tells the same game.
+    """
     rng = random.Random(game_seed)
-    hero = hero or DEFAULT_HERO
     life, gold, key = hero["max_life"], 0, False
     potions = 0
     resolved = {dungeon.start}
@@ -137,7 +140,7 @@ def play(game_seed: int, dungeon, data: dict, hero: dict | None = None,
             # otherwise the log jumps between cells
             if position != origin:
                 record(roll, origin, position, "passage",
-                       "Przechodzisz przez puste i już rozpatrzone komnaty — one nie zatrzymują ruchu.")
+                       translate("Przechodzisz przez puste i już rozpatrzone komnaty — one nie zatrzymują ruchu."))
             continue
 
         content = dungeon.room_at(*position).content
@@ -156,7 +159,7 @@ def play(game_seed: int, dungeon, data: dict, hero: dict | None = None,
                 # down into factors: the bare score "5:6" tells nothing to someone who has not played.
                 if first_round is None:
                     first_round = {
-                        "monster": m["name"], "your_die": a, "your_attack": hero["attack"],
+                        "monster": translate(m["name"]), "your_die": a, "your_attack": hero["attack"],
                         "monster_die": b, "monster_attack": m["attack"],
                         "your_total": a + hero["attack"], "monster_total": b + m["attack"],
                         "score": f"{a + hero['attack']}:{b + m['attack']}",
@@ -168,19 +171,24 @@ def play(game_seed: int, dungeon, data: dict, hero: dict | None = None,
                         shield -= 1
                     else:
                         life -= 1
+            fight = {"roll_sum": roll_sum, "monster": translate(m["name"]), "life": m["life"],
+                     "attack": m["attack"], "rounds": ", ".join(rounds)}
             if monster_life <= 0:
                 loot = rng.randint(1, 6)
                 gold += loot
-                description = (f"2k6={roll_sum} → <b>{m['name']}</b> (Ż{m['life']} A+{m['attack']}). "
-                        f"Rundy (ty:potwór) {', '.join(rounds)}. Pokonany, łup k6={loot} → {loot} złota.")
+                description = translate(
+                    "2k6={roll_sum} → <b>{monster}</b> (Ż{life} A+{attack}). "
+                    "Rundy (ty:potwór) {rounds}. Pokonany, łup k6={loot} → {loot} złota.").format(**fight, loot=loot)
             elif life > 0:
                 # the fight drags on, and the hero would rather retreat than die
                 resolved.discard(position)
-                description = (f"2k6={roll_sum} → <b>{m['name']}</b> (Ż{m['life']} A+{m['attack']}). "
-                        f"Rundy (ty:potwór) {', '.join(rounds)}. Idzie źle — <b>uciekasz</b>, komnata zostaje "
-                        f"nierozpatrzona.")
+                description = translate(
+                    "2k6={roll_sum} → <b>{monster}</b> (Ż{life} A+{attack}). "
+                    "Rundy (ty:potwór) {rounds}. Idzie źle — <b>uciekasz</b>, komnata zostaje "
+                    "nierozpatrzona.").format(**fight)
             else:
-                description = f"2k6={roll_sum} → <b>{m['name']}</b>. Rundy (ty:potwór) {', '.join(rounds)}. Padasz."
+                description = translate(
+                    "2k6={roll_sum} → <b>{monster}</b>. Rundy (ty:potwór) {rounds}. Padasz.").format(**fight)
         elif content == "boss":
             stats = data["monsters"]["bosses"]["systems"][system]
             boss_life = (stats["final"]["life"] if dungeon.final
@@ -198,66 +206,82 @@ def play(game_seed: int, dungeon, data: dict, hero: dict | None = None,
                         shield -= 1
                     else:
                         life -= 1
-            description = (f"<b>{dungeon.boss_name}</b> (Ż{boss_life_start} A+{boss_attack}). "
-                    f"Rundy (ty:boss) {', '.join(rounds)}. "
-                    + ("<b>Loch zaliczony!</b>" if boss_life <= 0 else "Padasz przed bossem."))
+            fight = {"boss": translate(dungeon.boss_name), "life": boss_life_start, "attack": boss_attack,
+                     "rounds": ", ".join(rounds)}
+            if boss_life <= 0:
+                description = translate(
+                    "<b>{boss}</b> (Ż{life} A+{attack}). Rundy (ty:boss) {rounds}. "
+                    "<b>Loch zaliczony!</b>").format(**fight)
+            else:
+                description = translate(
+                    "<b>{boss}</b> (Ż{life} A+{attack}). Rundy (ty:boss) {rounds}. "
+                    "Padasz przed bossem.").format(**fight)
         elif content == "treasure":
             roll_sum = rng.randint(1, 6) + rng.randint(1, 6)
             chest = next(w for w in data["treasures"]["chest"] if w["sum"] == roll_sum)
-            description = f"2k6={roll_sum} → <b>{chest['name']}</b>. {chest['effect']}"
+            description = translate("2k6={roll_sum} → <b>{chest}</b>. {effect}").format(
+                roll_sum=roll_sum, chest=translate(chest["name"]), effect=translate(chest["effect"]))
             gold += chest.get("gold", 0)
         elif content in ("gold", "gem"):
             r = rng.randint(1, 6)
             table = data["treasures"]["gold" if content == "gold" else "gem"]
             row = next(x for x in table if x["d"] == str(r))
             gold += int(row["value"].split()[0])
-            description = f"k6={r} → <b>{row['name']}</b>, {row['value']}."
+            description = translate("k6={roll} → <b>{find}</b>, {value}.").format(
+                roll=r, find=translate(row["name"]), value=translate(row["value"]))
         elif content == "potion":
             r = rng.randint(1, 6)
             row = next(x for x in data["treasures"]["potion"] if x["d"] == str(r))
             potions += 1
-            description = f"k6={r} → <b>{row['name']}</b>. {row['effect']} Chowasz na potem."
+            description = translate("k6={roll} → <b>{potion}</b>. {effect} Chowasz na potem.").format(
+                roll=r, potion=translate(row["name"]), effect=translate(row["effect"]))
         elif content == "campfire":
             r = rng.randint(1, 6)
             recovered = {1: 1, 2: 2, 3: 2, 4: 3, 5: 2, 6: hero["max_life"]}[r]
             before = life
             life = min(hero["max_life"], life + recovered)
             used_campfires.add(position)
-            description = f"k6={r} → odpoczynek, {before} → {life} życia. Ognisko wypalone."
+            description = translate("k6={roll} → odpoczynek, {before} → {after} życia. Ognisko wypalone.").format(
+                roll=r, before=before, after=life)
         elif content == "trap":
             roll_sum = rng.randint(1, 6) + rng.randint(1, 6)
             trap = next(w for w in data["events"]["traps"] if w["sum"] == roll_sum)
             dodge = rng.randint(1, 6)
             if dodge >= 4:
-                description = f"2k6={roll_sum} → <b>{trap['name']}</b>. Unik k6={dodge} — udany."
+                description = translate("2k6={roll_sum} → <b>{trap}</b>. Unik k6={dodge} — udany.").format(
+                    roll_sum=roll_sum, trap=translate(trap["name"]), dodge=dodge)
             else:
                 life -= 1
-                description = f"2k6={roll_sum} → <b>{trap['name']}</b>. Unik k6={dodge} — pudło, −1 życie."
+                description = translate("2k6={roll_sum} → <b>{trap}</b>. Unik k6={dodge} — pudło, −1 życie.").format(
+                    roll_sum=roll_sum, trap=translate(trap["name"]), dodge=dodge)
         elif content == "riddle":
             roll_sum = rng.randint(1, 6) + rng.randint(1, 6)
             riddle = next(w for w in data["events"]["riddles"] if w["sum"] == roll_sum)
             # No cutting: nine of the eleven riddles are longer than 70 characters,
             # and other log entries run to 170, so the table holds them without trouble.
-            description = f"2k6={roll_sum} → {riddle['text']}"
+            description = translate("2k6={roll_sum} → {riddle}").format(
+                roll_sum=roll_sum, riddle=translate(riddle["text"]))
         elif content == "key":
             key = True
-            description = "<b>Klucz!</b> Teraz możesz otworzyć zamknięte drzwi."
+            description = translate("<b>Klucz!</b> Teraz możesz otworzyć zamknięte drzwi.")
         elif content == "door":
-            description = ("Zamknięte drzwi — masz klucz, przechodzisz."
-                    if key else "Zamknięte drzwi, a klucza brak. Zawracasz.")
+            description = (translate("Zamknięte drzwi — masz klucz, przechodzisz.")
+                           if key else translate("Zamknięte drzwi, a klucza brak. Zawracasz."))
             if not key:
                 resolved.discard(position)
         elif content == "merchant":
             r = rng.randint(1, 6)
             ware = next(x for x in data["treasures"]["merchant"] if x["d"] == str(r))
-            description = f"k6={r} → kupiec ma <b>{ware['name']}</b> za {ware['price']}."
+            description = translate("k6={roll} → kupiec ma <b>{ware}</b> za {price}.").format(
+                roll=r, ware=translate(ware["name"]), price=translate(ware["price"]))
         else:
             r = rng.randint(1, 6)
-            description = {"empty": "Pusto. Idziesz dalej.",
-                    "water": f"Woda, k6={r}.",
-                    "skull": f"Stare kości, k6={r}.",
-                    "web": f"Pajęczyna, k6={r}.",
-                    "altar": f"Ołtarz, k6={r}."}.get(content, "Idziesz dalej.")
+            quiet_rooms = {"empty": translate("Pusto. Idziesz dalej."),
+                           "water": translate("Woda, k6={roll}."),
+                           "skull": translate("Stare kości, k6={roll}."),
+                           "web": translate("Pajęczyna, k6={roll}."),
+                           "altar": translate("Ołtarz, k6={roll}.")}
+            description = quiet_rooms.get(content, translate("Idziesz dalej.")).format(roll=r)
 
         record(roll, origin, position, content, description)
         if content == "boss" and life > 0:
@@ -275,9 +299,10 @@ def find_example(system: str, data: dict) -> tuple:
     """Looks for a game that fits the sheet: won, of a sensible length, with a campfire."""
     dungeon = build_pocket_set(system, data["campaigns"])[0]
     hero = hero_for(system, data)
+    source_text = load_translator(SOURCE_LANGUAGE).translate
     best = None
     for seed in range(1, 4000):
-        result = play(seed, dungeon, data, hero, system)
+        result = play(seed, dungeon, data, hero, system, source_text)
         if not result or not result["won"]:
             continue
         contents_seen = {k["content"] for k in result["steps"]}
@@ -291,12 +316,17 @@ def find_example(system: str, data: dict) -> tuple:
             continue
         best = (dungeon, result, seed)
         break
-    return best or (dungeon, play(1, dungeon, data, hero, system), 1)
+    return best or (dungeon, play(1, dungeon, data, hero, system, source_text), 1)
 
 
-def template_data(system: str, data: dict) -> dict:
-    """Everything the template needs: the map, the log and the stop numbers on the cells."""
-    dungeon, result, seed = find_example(system, data)
+def template_data(system: str, data: dict, translate: Callable[[str], str]) -> dict:
+    """Everything the template needs, in the language of `translate`: the map, the log and the stop numbers.
+
+    The game is found and replayed on the source data, so every language prints the same rolls.
+    """
+    dungeon, _, seed = find_example(system, data)
+    hero = hero_for(system, data)
+    result = play(seed, dungeon, data, hero, system, translate)
     stops = {f"{x}-{y}": numbers for (x, y), numbers in result["stops"].items()}
 
     # examples for the explanation panel, looked up in the actual log,
@@ -306,12 +336,15 @@ def template_data(system: str, data: dict) -> dict:
     passage = next((k for k in result["steps"] if k["content"] == "passage"), None)
     fight = next((k for k in result["steps"] if k["content"].startswith("monster")), None)
 
-    return {"dungeon": dungeon, "steps": result["steps"], "stops": stops,
+    return {"steps": result["steps"], "stops": stops,
             "explanations": {"stop": icon_stop, "passage": passage, "fight": fight,
                              "round": result.get("first_round")},
             "end": {"life": result["life"], "gold": result["gold"],
                        "won": result["won"], "potions": result["potions"]},
-            "hero": hero_for(system, data), "game_seed": seed}
+            "dungeon": replace(dungeon, name=translate(dungeon.name), quest_name=translate(dungeon.quest_name),
+                               boss_name=translate(dungeon.boss_name)),
+            "hero": {**hero, "name": translate("Bral-mir Łamikość"), "hero_class": translate(hero["hero_class"])},
+            "game_seed": seed}
 
 
 def main() -> int:

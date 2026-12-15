@@ -6,9 +6,10 @@ live in catalogs under i18n/, keyed by the normalized Polish text.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -19,6 +20,17 @@ SOURCE_LANGUAGE = "pl"
 LANGUAGES = ("pl", "en")
 
 WHITESPACE = re.compile(r"\s+")
+
+# The keys of data/*.json whose text reaches the printed sheets.
+TRANSLATED_FIELDS = frozenset({
+    "_rule", "abilities", "ability", "ability_text", "advancement", "boss", "description",
+    "dungeon_adjective", "dungeon_level", "dungeon_noun", "effect", "epithet", "equipment",
+    "final_loot", "final_phases", "key_and_end", "loot", "name", "name_prefix", "name_suffix",
+    "penalty", "price", "quest_reason", "resistances", "return_to_boss", "reward", "test",
+    "text", "value",
+})
+# The simulator's machine descriptions: never printed, so they keep their identifiers.
+MACHINE_FIELDS = frozenset({"effect", "sim_effect"})
 
 
 class MissingTranslationError(KeyError):
@@ -42,6 +54,28 @@ class Translator:
         if key not in self.catalog:
             raise MissingTranslationError(message)
         return self.catalog[key]
+
+
+def translate_data(data: dict, translate: Callable[[str], str]) -> dict:
+    """A deep copy of the data with the printed fields translated.
+
+    Numbers, identifiers and the machine fields stay as they are, so the same rules
+    apply in every language.
+    """
+    return _translated(data, "", translate)
+
+
+def _translated(value, key: str, translate: Callable[[str], str]):
+    if isinstance(value, str):
+        return translate(value) if key in TRANSLATED_FIELDS else value
+    if key in MACHINE_FIELDS:
+        return copy.deepcopy(value)
+    if isinstance(value, dict):
+        return {inner_key: _translated(inner, inner_key, translate) for inner_key, inner in value.items()}
+    if isinstance(value, list):
+        # the items of a list are printed or not as the key of the whole list says
+        return [_translated(item, key, translate) for item in value]
+    return value
 
 
 def load_translator(language: str) -> Translator:

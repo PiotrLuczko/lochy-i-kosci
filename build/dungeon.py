@@ -244,11 +244,11 @@ def generate(
     width: int = 7,
     height: int = 9,
     number: int = 1,
-    name: str = "Bezimienny Loch",
+    name: str = "Nameless Dungeon",
     quest_name: str = "",
     theme: str = "crypts",
     difficulty: int = 1,
-    boss_name: str = "Strażnik",
+    boss_name: str = "Guardian",
     final: bool = False,
     is_kids: bool = False,
     system_toughness: float = 0.0,
@@ -410,7 +410,7 @@ def build_set(system: str, campaigns: dict | None = None) -> list[Dungeon]:
                     quest_name=quest["name"],
                     theme=quest["theme"],
                     difficulty=i,
-                    boss_name=quest["boss"] if is_last else map_entry.get("boss", "Strażnik Komnaty"),
+                    boss_name=quest["boss"] if is_last else map_entry["boss"],
                     final=is_last,
                     is_kids=is_kids,
                     system_toughness=cfg.get("toughness", 0.0),
@@ -423,19 +423,20 @@ def build_pocket_set(system: str, campaigns: dict | None = None) -> list[Dungeon
     """Five 6×8 mini dungeons for the panels of the pocket booklet."""
     campaigns = campaigns or load_campaigns()
     cfg = campaigns[system]
+    pocket = cfg["pocket"]
     dungeons = []
-    for i, map_entry in enumerate(cfg["pocket"], start=1):
+    for i, map_entry in enumerate(pocket["maps"], start=1):
         dungeons.append(
             generate(
                 seed=cfg["base_seed"] + 50_000 + i * 613,
                 width=6, height=8,
                 number=i,
                 name=map_entry["name"],
-                quest_name="Loch w kieszeni",
+                quest_name=pocket["name"],
                 theme=map_entry.get("theme", "crypts"),
                 difficulty=min(6, i + 1),
                 boss_name=map_entry["boss"],
-                final=(i == len(cfg["pocket"])),
+                final=(i == len(pocket["maps"])),
                 is_pocket=True,
             )
         )

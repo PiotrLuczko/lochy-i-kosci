@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "build"))
 
 from dungeon import _bfs, generate, validate, build_pocket_set, build_set  # noqa: E402
 import random_table  # noqa: E402
+from i18n import SOURCE_LANGUAGE, load_translator  # noqa: E402
 from output_names import kit_file_name, localized_name, localized_stem  # noqa: E402
 import simulation  # noqa: E402
 
@@ -244,7 +245,7 @@ class TestDungeonGenerator(unittest.TestCase):
         import example_game  # noqa: PLC0415
         data = load_all()
         for system in ("crawl", "rpg"):
-            result = example_game.template_data(system, data)
+            result = example_game.template_data(system, data, load_translator(SOURCE_LANGUAGE).translate)
             for step in result["steps"]:
                 clean = without_tags(step["description"])
                 self.assertNotIn("…", clean,
@@ -1024,7 +1025,7 @@ class TestRulesMatchData(unittest.TestCase):
     def test_every_system_has_a_quest_sheet(self):
         """Since the fields to write in are gone from the maps and cards, they must be somewhere else."""
         import build as build_script
-        documents = build_script.manifest(self.d)
+        documents = build_script.manifest(self.d, load_translator(SOURCE_LANGUAGE).translate)
         for system in SYSTEMS:
             sheets = [d for d in documents
                       if d.system == system and d.template == "quest_sheet.html.j2"]

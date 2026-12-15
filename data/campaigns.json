@@ -75,33 +75,36 @@
       }
     ],
     "toughness": 0.0,
-    "pocket": [
-      {
-        "name": "Kretowisko",
-        "theme": "forest",
-        "boss": "Gruby Kret"
-      },
-      {
-        "name": "Mysia Spiżarnia",
-        "theme": "forest",
-        "boss": "Mysi Herszt"
-      },
-      {
-        "name": "Mokra Grota",
-        "theme": "water",
-        "boss": "Śliski Traszek"
-      },
-      {
-        "name": "Wieża Ciastek",
-        "theme": "magic",
-        "boss": "Piernikowy Rycerz"
-      },
-      {
-        "name": "Gniazdo Puchacza",
-        "theme": "forest",
-        "boss": "Stary Puchacz"
-      }
-    ]
+    "pocket": {
+      "name": "Loch w kieszeni",
+      "maps": [
+        {
+          "name": "Kretowisko",
+          "theme": "forest",
+          "boss": "Gruby Kret"
+        },
+        {
+          "name": "Mysia Spiżarnia",
+          "theme": "forest",
+          "boss": "Mysi Herszt"
+        },
+        {
+          "name": "Mokra Grota",
+          "theme": "water",
+          "boss": "Śliski Traszek"
+        },
+        {
+          "name": "Wieża Ciastek",
+          "theme": "magic",
+          "boss": "Piernikowy Rycerz"
+        },
+        {
+          "name": "Gniazdo Puchacza",
+          "theme": "forest",
+          "boss": "Stary Puchacz"
+        }
+      ]
+    }
   },
   "crawl": {
     "base_seed": 1000,
@@ -234,33 +237,36 @@
       }
     ],
     "toughness": 0.0,
-    "pocket": [
-      {
-        "name": "Studnia Bez Dna",
-        "theme": "crypts",
-        "boss": "Coś w Studni"
-      },
-      {
-        "name": "Lisia Kopalnia",
-        "theme": "mine",
-        "boss": "Sztygar Widmo"
-      },
-      {
-        "name": "Zalana Krypta",
-        "theme": "water",
-        "boss": "Topielec"
-      },
-      {
-        "name": "Gniazdo Wywerny",
-        "theme": "dragon",
-        "boss": "Młoda Wywerna"
-      },
-      {
-        "name": "Czarny Kurhan",
-        "theme": "crypts",
-        "boss": "Kurhanny Pan"
-      }
-    ]
+    "pocket": {
+      "name": "Loch w kieszeni",
+      "maps": [
+        {
+          "name": "Studnia Bez Dna",
+          "theme": "crypts",
+          "boss": "Coś w Studni"
+        },
+        {
+          "name": "Lisia Kopalnia",
+          "theme": "mine",
+          "boss": "Sztygar Widmo"
+        },
+        {
+          "name": "Zalana Krypta",
+          "theme": "water",
+          "boss": "Topielec"
+        },
+        {
+          "name": "Gniazdo Wywerny",
+          "theme": "dragon",
+          "boss": "Młoda Wywerna"
+        },
+        {
+          "name": "Czarny Kurhan",
+          "theme": "crypts",
+          "boss": "Kurhanny Pan"
+        }
+      ]
+    }
   },
   "rpg": {
     "base_seed": 7700,
@@ -393,32 +399,35 @@
       }
     ],
     "toughness": 1.2,
-    "pocket": [
-      {
-        "name": "Piwnice Dworu",
-        "theme": "crypts",
-        "boss": "Zardzewiały Strażnik"
-      },
-      {
-        "name": "Torfowisko",
-        "theme": "swamp",
-        "boss": "Błotny Czyhacz"
-      },
-      {
-        "name": "Wieżyczka Wiatru",
-        "theme": "air",
-        "boss": "Wiatrowy Duch"
-      },
-      {
-        "name": "Żużlowa Sztolnia",
-        "theme": "fire",
-        "boss": "Żużlowy Kolos"
-      },
-      {
-        "name": "Sala Zwierciadeł",
-        "theme": "magic",
-        "boss": "Twoje Odbicie"
-      }
-    ]
+    "pocket": {
+      "name": "Loch w kieszeni",
+      "maps": [
+        {
+          "name": "Piwnice Dworu",
+          "theme": "crypts",
+          "boss": "Zardzewiały Strażnik"
+        },
+        {
+          "name": "Torfowisko",
+          "theme": "swamp",
+          "boss": "Błotny Czyhacz"
+        },
+        {
+          "name": "Wieżyczka Wiatru",
+          "theme": "air",
+          "boss": "Wiatrowy Duch"
+        },
+        {
+          "name": "Żużlowa Sztolnia",
+          "theme": "fire",
+          "boss": "Żużlowy Kolos"
+        },
+        {
+          "name": "Sala Zwierciadeł",
+          "theme": "magic",
+          "boss": "Twoje Odbicie"
+        }
+      ]
+    }
   }
 }

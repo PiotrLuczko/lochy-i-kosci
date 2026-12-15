@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -30,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dungeon import build_pocket_set, build_set  # noqa: E402
 import random_table  # noqa: E402
 import example_game  # noqa: E402
-from i18n import LANGUAGES, SOURCE_LANGUAGE, Translator, load_translator  # noqa: E402
+from i18n import LANGUAGES, SOURCE_LANGUAGE, Translator, load_translator, translate_data  # noqa: E402
 from output_names import kit_file_name, localized_name, localized_stem  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,11 +62,13 @@ DIAGNOSTIC_SHEET_MM = 600
 VERTICAL_LIMIT_MM = {"a4": 297,
                     "pocket": 210, "pocket-no-dice": 210}
 
-SYSTEM_NAMES = {
-    "kids": "Wyprawy Malucha",
-    "crawl": "Szybki Loch",
-    "rpg": "Pełna Wyprawa",
-}
+
+def system_names(translate: Callable[[str], str]) -> dict[str, str]:
+    return {
+        "kids": translate("Wyprawy Malucha"),
+        "crawl": translate("Szybki Loch"),
+        "rpg": translate("Pełna Wyprawa"),
+    }
 
 
 # ---------------------------------------------------------------- documents
@@ -106,101 +109,107 @@ def load_data() -> dict:
     return data
 
 
-def manifest(data: dict) -> list[Document]:
+def manifest(data: dict, translate: Callable[[str], str]) -> list[Document]:
+    """Every sheet of the kit, with its title and context in the language of `translate`.
+
+    `data` is the source data: the example game is played on it, so it is the same in every language.
+    """
     documents: list[Document] = []
-    dungeons = {s: build_set(s, data["campaigns"]) for s in SYSTEMS}
-    pocket_dungeons = {s: build_pocket_set(s, data["campaigns"]) for s in SYSTEMS}
+    # the names do not seed the maps, so translated campaigns give the same boards
+    campaigns = translate_data(data["campaigns"], translate)
+    dungeons = {s: build_set(s, campaigns) for s in SYSTEMS}
+    pocket_dungeons = {s: build_pocket_set(s, campaigns) for s in SYSTEMS}
     # Example game: a real game played by a bot. Each system gets its own:
     # the hero, the map and the stats on the sheet have to come from that system,
     # otherwise the RPG kit shows the warrior and the map of Quick Dungeon.
-    examples = {s: example_game.template_data(s, data) for s in ("crawl", "rpg")}
+    examples = {s: example_game.template_data(s, data, translate) for s in ("crawl", "rpg")}
 
     # ---------------- KIDS ----------------
     kids_dungeons = dungeons["kids"]
     documents += [
-        Document("01-rules", "rules_kids.html.j2", "Zasady dla małych bohaterów",
+        Document("01-rules", "rules_kids.html.j2", translate("Zasady dla małych bohaterów"),
                  "kids", "a4", 1),
-        Document("02-character-sheet", "character_sheet_kids.html.j2", "Karta bohatera",
+        Document("02-character-sheet", "character_sheet_kids.html.j2", translate("Karta bohatera"),
                  "kids", "a4", 1),
-        Document("03-quest-sheet", "quest_sheet.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "quest_sheet.html.j2", translate("Arkusz wyprawy"),
                  "kids", "a4", 1, {"system": "kids"}),
-        Document("04-maps", "maps.html.j2", "Mapy — Wyprawy Malucha",
+        Document("04-maps", "maps.html.j2", translate("Mapy — Wyprawy Malucha"),
                  "kids", "a4", len(kids_dungeons), {"dungeons": kids_dungeons, "system": "kids"}),
-        Document("05-tokens-and-die", "tokens.html.j2", "Znaczniki i kostka",
+        Document("05-tokens-and-die", "tokens.html.j2", translate("Znaczniki i kostka"),
                  "kids", "a4", 2, {"system": "kids"}),
-        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", "Loch w kieszeni",
+        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", translate("Loch w kieszeni"),
                  "kids", "pocket", 2, {"pocket_dungeons": pocket_dungeons["kids"]}, landscape=True),
-        Document("zine-kids", "zine_kids.html.j2", "Książeczka kieszonkowa",
+        Document("zine-kids", "zine_kids.html.j2", translate("Książeczka kieszonkowa"),
                  "kids", "pocket", 2, {"dungeons": kids_dungeons}, landscape=True),
-        Document("zine-no-dice", "zine_no_dice.html.j2", "Bez kostek",
+        Document("zine-no-dice", "zine_no_dice.html.j2", translate("Bez kostek"),
                  "kids", "pocket-no-dice", 2, {"system": "kids"}, landscape=True),
     ]
 
     # ---------------- CRAWL ----------------
     crawl_dungeons = dungeons["crawl"]
     documents += [
-        Document("00-contents", "contents.html.j2", "Spis treści i lista wydruku",
+        Document("00-contents", "contents.html.j2", translate("Spis treści i lista wydruku"),
                  "crawl", "a4", 1, {"system": "crawl", "dungeons": crawl_dungeons}),
-        Document("01-rules", "rules_crawl.html.j2", "Zasady — Szybki Loch",
+        Document("01-rules", "rules_crawl.html.j2", translate("Zasady — Szybki Loch"),
                  "crawl", "a4", 1),
-        Document("02-character-sheet", "character_sheet_crawl.html.j2", "Karta postaci",
+        Document("02-character-sheet", "character_sheet_crawl.html.j2", translate("Karta postaci"),
                  "crawl", "a4", 1),
-        Document("03-quest-sheet", "quest_sheet.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "quest_sheet.html.j2", translate("Arkusz wyprawy"),
                  "crawl", "a4", 1, {"system": "crawl"}),
-        Document("04-maps", "maps.html.j2", "Mapy — 24 lochy",
+        Document("04-maps", "maps.html.j2", translate("Mapy — 24 lochy"),
                  "crawl", "a4", len(crawl_dungeons), {"dungeons": crawl_dungeons, "system": "crawl"}),
-        Document("05-grid", "grid.html.j2", "Rysuj własny loch",
+        Document("05-grid", "grid.html.j2", translate("Rysuj własny loch"),
                  "crawl", "a4", 4, {"system": "crawl"}),
-        Document("06-random-tables", "tables.html.j2", "Tabele losowe",
+        Document("06-random-tables", "tables.html.j2", translate("Tabele losowe"),
                  "crawl", "a4", 5, {"system": "crawl"}),
-        Document("07-campaign-sheet", "campaign.html.j2", "Dziennik wyprawy",
+        Document("07-campaign-sheet", "campaign.html.j2", translate("Dziennik wyprawy"),
                  "crawl", "a4", 1, {"system": "crawl", "dungeons": crawl_dungeons}),
-        Document("08-tokens-and-die", "tokens.html.j2", "Znaczniki i kostka",
+        Document("08-tokens-and-die", "tokens.html.j2", translate("Znaczniki i kostka"),
                  "crawl", "a4", 2, {"system": "crawl"}),
-        Document("09-example-game", "example_game.html.j2", "Przykładowa rozgrywka",
+        Document("09-example-game", "example_game.html.j2", translate("Przykładowa rozgrywka"),
                  "crawl", "a4", 2, {"system": "crawl", "example_game": examples["crawl"]}),
-        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", "Loch w kieszeni",
+        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", translate("Loch w kieszeni"),
                  "crawl", "pocket", 2, {"pocket_dungeons": pocket_dungeons["crawl"]}, landscape=True),
-        Document("zine-rules", "zine_crawl.html.j2", "Zasady w kieszeni",
+        Document("zine-rules", "zine_crawl.html.j2", translate("Zasady w kieszeni"),
                  "crawl", "pocket", 2, {}, landscape=True),
-        Document("zine-tables", "zine_tables.html.j2", "Tabele w kieszeni",
+        Document("zine-tables", "zine_tables.html.j2", translate("Tabele w kieszeni"),
                  "crawl", "pocket", 2, {"system": "crawl"}, landscape=True),
-        Document("zine-no-dice", "zine_no_dice.html.j2", "Bez kostek",
+        Document("zine-no-dice", "zine_no_dice.html.j2", translate("Bez kostek"),
                  "crawl", "pocket-no-dice", 2, {"system": "crawl"}, landscape=True),
     ]
 
     # ---------------- RPG ----------------
     rpg_dungeons = dungeons["rpg"]
     documents += [
-        Document("00-contents", "contents.html.j2", "Spis treści i lista wydruku",
+        Document("00-contents", "contents.html.j2", translate("Spis treści i lista wydruku"),
                  "rpg", "a4", 1, {"system": "rpg", "dungeons": rpg_dungeons}),
-        Document("01-rules", "rules_rpg.html.j2", "Zasady — Pełna Wyprawa",
+        Document("01-rules", "rules_rpg.html.j2", translate("Zasady — Pełna Wyprawa"),
                  "rpg", "a4", 2),
-        Document("02-character-sheet", "character_sheet_rpg.html.j2", "Karta postaci",
+        Document("02-character-sheet", "character_sheet_rpg.html.j2", translate("Karta postaci"),
                  "rpg", "a4", 1),
-        Document("03-quest-sheet", "quest_sheet.html.j2", "Arkusz wyprawy",
+        Document("03-quest-sheet", "quest_sheet.html.j2", translate("Arkusz wyprawy"),
                  "rpg", "a4", 1, {"system": "rpg"}),
-        Document("04-classes-and-spells", "classes_spells.html.j2", "Klasy, zdolności i czary",
+        Document("04-classes-and-spells", "classes_spells.html.j2", translate("Klasy, zdolności i czary"),
                  "rpg", "a4", 2),
-        Document("05-maps", "maps.html.j2", "Mapy — 24 lochy",
+        Document("05-maps", "maps.html.j2", translate("Mapy — 24 lochy"),
                  "rpg", "a4", len(rpg_dungeons), {"dungeons": rpg_dungeons, "system": "rpg"}),
-        Document("06-grid", "grid.html.j2", "Rysuj własny loch",
+        Document("06-grid", "grid.html.j2", translate("Rysuj własny loch"),
                  "rpg", "a4", 4, {"system": "rpg"}),
-        Document("07-random-tables", "tables.html.j2", "Tabele losowe",
+        Document("07-random-tables", "tables.html.j2", translate("Tabele losowe"),
                  "rpg", "a4", 5, {"system": "rpg"}),
-        Document("08-campaign-sheet", "campaign.html.j2", "Dziennik wyprawy",
+        Document("08-campaign-sheet", "campaign.html.j2", translate("Dziennik wyprawy"),
                  "rpg", "a4", 1, {"system": "rpg", "dungeons": rpg_dungeons}),
-        Document("09-tokens-and-die", "tokens.html.j2", "Znaczniki i kostka",
+        Document("09-tokens-and-die", "tokens.html.j2", translate("Znaczniki i kostka"),
                  "rpg", "a4", 2, {"system": "rpg"}),
-        Document("10-example-game", "example_game.html.j2", "Przykładowa rozgrywka",
+        Document("10-example-game", "example_game.html.j2", translate("Przykładowa rozgrywka"),
                  "rpg", "a4", 2, {"system": "rpg", "example_game": examples["rpg"]}),
-        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", "Loch w kieszeni",
+        Document("zine-GAME-pocket-dungeon", "zine_game.html.j2", translate("Loch w kieszeni"),
                  "rpg", "pocket", 2, {"pocket_dungeons": pocket_dungeons["rpg"]}, landscape=True),
-        Document("zine-rules", "zine_rpg.html.j2", "Zasady w kieszeni",
+        Document("zine-rules", "zine_rpg.html.j2", translate("Zasady w kieszeni"),
                  "rpg", "pocket", 2, {}, landscape=True),
-        Document("zine-spells", "zine_spells.html.j2", "Czary w kieszeni",
+        Document("zine-spells", "zine_spells.html.j2", translate("Czary w kieszeni"),
                  "rpg", "pocket", 2, {}, landscape=True),
-        Document("zine-no-dice", "zine_no_dice.html.j2", "Bez kostek",
+        Document("zine-no-dice", "zine_no_dice.html.j2", translate("Bez kostek"),
                  "rpg", "pocket-no-dice", 2, {"system": "rpg"}, landscape=True),
     ]
 
@@ -214,16 +223,23 @@ def refuse_plural(singular: str, plural: str, n: int) -> str:
     raise NotImplementedError("Polish has three plural forms: write one _() per form")
 
 
-def build_environment(ink: str, data: dict, translator: Translator, diagnostics: bool = False) -> Environment:
+def template_environment() -> Environment:
+    """How the templates are parsed: shared by the build and by the extraction of messages."""
     env = Environment(
         loader=FileSystemLoader(TEMPLATES),
         undefined=StrictUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
+        extensions=["jinja2.ext.i18n"],
     )
-    env.add_extension("jinja2.ext.i18n")
     # the catalog key is the trimmed text, so a line break in a template does not change it
     env.policies["ext.i18n.trimmed"] = True
+    return env
+
+
+def build_environment(ink: str, data: dict, translator: Translator, diagnostics: bool = False) -> Environment:
+    """The environment that renders the sheets; `data` is already translated by `translate_data`."""
+    env = template_environment()
     env.install_gettext_callables(translator.translate, refuse_plural, newstyle=True)
     env.globals.update(
         language=translator.language,
@@ -236,7 +252,7 @@ def build_environment(ink: str, data: dict, translator: Translator, diagnostics:
         css_extra="",  # none by default: templates override it with {% set css_extra %}
         ink=ink,
         data=data,
-        system_names=SYSTEM_NAMES,
+        system_names=system_names(translator.translate),
         **data,
     )
     return env
@@ -370,11 +386,8 @@ def merge_kit(documents: list[Document], language: str, system: str) -> None:
     print(f"  {target.name}: {pages} pages")
 
 
-def render_html(env: Environment, documents: list[Document]) -> None:
-    for document in documents:
-        template = env.get_template(document.template)
-        html = template.render(title=document.title, **document.context)
-        document.html_path.write_text(html, encoding="utf-8")
+def render_html(document: Document, environment: Environment) -> str:
+    return environment.get_template(document.template).render(title=document.title, **document.context)
 
 
 # ---------------------------------------------------------------- main
@@ -405,15 +418,18 @@ def main() -> int:
         return 2
 
     data = load_data()
-    sheets = [d for d in manifest(data) if d.system in systems]
-    documents = [replace(d, language=language) for language in args.language for d in sheets]
+    translators = {language: load_translator(language) for language in args.language}
+    documents = [replace(d, language=language) for language, translator in translators.items()
+                 for d in manifest(data, translator.translate) if d.system in systems]
 
     HTML_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"Rendering HTML ({len(documents)} documents)…")
-    for language in args.language:
-        render_html(build_environment(args.ink, data, load_translator(language), diagnostics=args.check_layout),
-                    [d for d in documents if d.language == language])
+    for language, translator in translators.items():
+        environment = build_environment(args.ink, translate_data(data, translator.translate), translator,
+                                        diagnostics=args.check_layout)
+        for document in (d for d in documents if d.language == language):
+            document.html_path.write_text(render_html(document, environment), encoding="utf-8")
 
     print(f"Chrome -> PDF (in parallel ×{args.jobs})…")
     problems: list[str] = []
