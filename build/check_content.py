@@ -172,30 +172,30 @@ def main() -> int:
         print(f"No {root.relative_to(ROOT)}/: run `make all` first.", file=sys.stderr)
         return 2
 
-    missing_entries = irreproducible_files(root)
+    problems = irreproducible_files(root)
     if args.language != SOURCE_LANGUAGE:
-        missing_entries += untranslated_files(root)
+        problems += untranslated_files(root)
     checked = 0
     for pattern, entries in expected_entries(args.language).items():
         pdfs = sorted(root.glob(pattern))
         if not pdfs:
-            missing_entries.append(f"no PDF matches {pattern}")
+            problems.append(f"no PDF matches {pattern}")
             continue
         for pdf in pdfs:
             text_content = pdf_text(pdf)
             for description, fragment in entries:
                 checked += 1
                 if fragment and fragment not in text_content:
-                    missing_entries.append(
+                    problems.append(
                         f"{pdf.relative_to(OUT)}: \"{description}\" did not make it, "
                         f"missing fragment: {fragment[:70]}"
                     )
 
     print(f"Checked {checked} content fragments in {len(list(root.glob('*/*/*.pdf')))} files.")
-    for entry in missing_entries:
-        print("MISSING:", entry, file=sys.stderr)
-    print("Content check:", "OK" if not missing_entries else f"{len(missing_entries)} missing")
-    return 1 if missing_entries else 0
+    for problem in problems:
+        print("PROBLEM:", problem, file=sys.stderr)
+    print("Content check:", "OK" if not problems else f"{len(problems)} problems")
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
