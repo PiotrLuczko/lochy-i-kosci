@@ -147,8 +147,8 @@ the completeness of the translation, and the agreement between the tables and th
 printed on the sheets. That last group catches a gap you cannot see in any single file —
 a table that says something other than the rules next to it.
 
-**Run it after every change to `data/`.** The balance thresholds and the limits on monster
-abilities are described in [`CLAUDE.md`](CLAUDE.md).
+**Run it after every change to `data/`.** The balance thresholds are in `TestBalance`, the
+limits on monster abilities in `TestFightsAreWinnable`, both in `tests/test_game.py`.
 
 ```bash
 make check-layout
@@ -206,8 +206,9 @@ the page. A new monster, spell or treasure is an edit of the JSON and `make all`
 
 The Polish text is the source. Every new piece of Polish text — in the data, a template or
 a script — needs an English entry in `i18n/en.json`, or `make test` fails.
-`python3 build/i18n_sources.py missing en` lists what is missing; how to mark text for
-translation is described in [`CLAUDE.md`](CLAUDE.md).
+`python3 build/i18n_sources.py missing en` lists what is missing. In the templates, prose
+goes in `{% trans %}…{% endtrans %}` and labels in `{{ _("…") }}`; in the data, only the
+fields listed in `TRANSLATED_FIELDS` (`build/i18n.py`) are translated.
 
 Draw icons in `assets/svg/icons.svg` as `<symbol id="icon-name">`, with no emoji or icon
 fonts, so the print looks the same on every machine.
@@ -215,7 +216,5 @@ fonts, so the print looks the same on every machine.
 Do not change `base_seed` in `data/campaigns.json` without need: it invalidates every
 map that has already been printed.
 
-Design rules, balance thresholds and the pitfalls of printing through Chrome:
-[`CLAUDE.md`](CLAUDE.md). The history of decisions and abandoned directions:
-[`SESJA.md`](SESJA.md) — a journal written in the past tense, in Polish, not a description
-of the current state.
+The history of decisions and abandoned directions: [`SESJA.md`](SESJA.md) — a journal
+written in the past tense, in Polish, not a description of the current state.

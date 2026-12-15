@@ -57,3 +57,4 @@ htmlcov/
 .env.local
 .env.*.local
 docs/superpowers/
+CLAUDE.md

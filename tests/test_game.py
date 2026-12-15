@@ -897,7 +897,7 @@ class TestRulesMatchData(unittest.TestCase):
                         f"fired {count}× in one fight")
 
     def test_documentation_states_current_numbers(self):
-        """README and CLAUDE.md must not lie about the size of the kit.
+        """The READMEs must not lie about the size of the kit.
 
         The number of tests, maps and documents grew several times, and the descriptions fell behind:
         the reader got "35 tests" when there were 57 and "60 maps" when there were 75.
@@ -906,7 +906,7 @@ class TestRulesMatchData(unittest.TestCase):
         map_count = sum(len(build_set(s, self.d["campaigns"]))
                         + len(build_pocket_set(s, self.d["campaigns"]))
                         for s in SYSTEMS)
-        for document in ("CLAUDE.md", "README.md", "README.pl.md"):
+        for document in ("README.md", "README.pl.md"):
             text = (ROOT / document).read_text(encoding="utf-8")
             for regex, expected, kind in ((r"(\d+)\s+test", test_count, "tests"),
                                           (r"(\d+)\s+map", map_count, "maps")):

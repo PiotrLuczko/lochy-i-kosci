@@ -146,8 +146,8 @@ kompletność tłumaczenia i zgodność tabel z zasadami wydrukowanymi na arkusz
 którego nie widać w żadnym pojedynczym pliku — np. tabelę, która mówi co innego niż
 zasady obok niej.
 
-**Uruchamiaj po każdej zmianie w `data/`.** Progi balansu i limity zdolności potworów
-są opisane w [`CLAUDE.md`](CLAUDE.md).
+**Uruchamiaj po każdej zmianie w `data/`.** Progi balansu są w `TestBalance`, a limity
+zdolności potworów w `TestFightsAreWinnable`, oba w `tests/test_game.py`.
 
 ```bash
 make check-layout
@@ -209,8 +209,9 @@ Nie zmieniaj `base_seed` w `data/campaigns.json` bez potrzeby: unieważnia to ws
 
 Każdy nowy polski tekst — w danych, w szablonie czy w skrypcie — potrzebuje angielskiego wpisu
 w `i18n/en.json`, inaczej `make test` nie przejdzie. Czego brakuje, wypisze
-`python3 build/i18n_sources.py missing en`; jak oznaczać tekst do tłumaczenia, opisuje [`CLAUDE.md`](CLAUDE.md).
+`python3 build/i18n_sources.py missing en`. W szablonach prozę obejmuje się
+`{% trans %}…{% endtrans %}`, a etykiety `{{ _("…") }}`; w danych tłumaczone są tylko pola
+z listy `TRANSLATED_FIELDS` (`build/i18n.py`).
 
-Reguły projektowe, progi balansu i pułapki druku przez Chrome: [`CLAUDE.md`](CLAUDE.md).
 Historia decyzji i porzuconych kierunków: [`SESJA.md`](SESJA.md) — to dziennik pisany
 w czasie przeszłym, nie opis obecnego stanu.

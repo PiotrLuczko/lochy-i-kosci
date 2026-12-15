@@ -321,8 +321,6 @@ make all         # przebuduj PDF-y
 make preview     # obejrzyj rendery zanim pójdą na drukarkę
 ```
 
-Szczegóły techniczne i pułapki — w `CLAUDE.md`.
-
 ## 4e. Eksperyment: mapy jako obrazy rastrowe (odrzucony)
 
 Pytanie: czy renderowanie krain jako PNG zamiast SVG dałoby ładniejszy, bardziej
