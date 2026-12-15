@@ -24,26 +24,25 @@ same data and templates, translated through the catalog in `i18n/en.json`.
 
 ## Where to start
 
-The ready PDFs can be downloaded from the [latest release](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest): one `KIT-*.pdf`
-per system, or a zip with every sheet as a separate file. The same files are in `out/en/`.
+Download the ready PDFs from the [latest release](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest), choose a system
+and print its kit:
 
-Choose a system and print its kit:
-
-| Folder | For whom | Session | Pages |
+| File | For whom | Session | Pages |
 |---|---|---|---|
-| `out/en/kids/a4/` | children, a first game of this kind | 10-15 min | 17 |
-| `out/en/crawl/a4/` | a quick game for an evening | 20-40 min | 42 |
-| `out/en/rpg/a4/` | a full RPG with a character who grows | 1-2 h | 45 |
+| `KIT-kids.pdf` | children, a first game of this kind | 10-15 min | 17 |
+| `KIT-crawl.pdf` | a quick game for an evening | 20-40 min | 42 |
+| `KIT-rpg.pdf` | a full RPG with a character who grows | 1-2 h | 45 |
 
-In each folder `KIT-*.pdf` holds everything in one file; its first page is the
-**contents with a print checklist** — what to print and how many copies.
+The first page of every kit is the **contents with a print checklist** — what to print
+and how many copies. The release also has `dungeons-and-dice-en.zip`: every sheet as a
+separate file, with the pocket editions, in one folder per system (`kids/`, `crawl/`, `rpg/`).
 
 You do not have to print everything at once. For the first evening you need the rules,
 the tables, a character sheet and the six maps of the first quest.
 
 ## Pocket editions
 
-`out/en/*/pocket/zine-GAME-pocket-dungeon.pdf` — **the whole game in one booklet**:
+In the zip, `*/pocket/zine-GAME-pocket-dungeon.pdf` — **the whole game in one booklet**:
 simplified rules for a single d6 and **five mini dungeons** drawn right on the pages.
 You need no other sheets for it — just a die and a pencil.
 
@@ -53,7 +52,7 @@ format, to keep next to the big maps.
 One A4 sheet folds into an **8-page A7 booklet** the size of your palm.
 Three folds and one cut; the instructions with a diagram are on the second page of the file.
 
-`out/en/*/pocket-no-dice/` — the same, plus **600 ready-made rolls in a table** and
+`*/pocket-no-dice/` — the same, plus **600 ready-made rolls in a table** and
 two ways to roll without dice: a hexagonal pencil and a coin. For a trip where the
 dice stay at home.
 
@@ -117,6 +116,9 @@ Output:
 Systems (folders in `out/en/`): `kids` (Little Heroes), `crawl` (Quick Dungeon), `rpg` (Full Quest).
 The Polish edition in `out/pl/` keeps its Polish folder and file names:
 `out/pl/dzieci/kieszonkowe/…`, `01-zasady.pdf`, `KOMPLET-<system>.pdf`.
+
+`out/` is not kept in the repository. Pushing a tag such as `v1.1.0` builds the same files
+on GitHub Actions and publishes them as a release.
 
 Narrower runs, when you do not need everything:
 

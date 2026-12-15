@@ -262,9 +262,9 @@ def build_environment(ink: str, data: dict, translator: Translator, diagnostics:
 
 
 # Chrome writes the moment of rendering into the PDF, so two runs on unchanged data
-# gave files that differed byte for byte with identical content. Since `out/` is in the repo,
-# every `make all` dirtied all 40 files and the commit drowned in noise (.git grew to
-# 132 MB). The date has a fixed length, so we replace it in place: the offsets in the
+# gave files that differed byte for byte with identical content. A reproducible build lets
+# two builds be compared byte for byte: a refactoring proves it changed nothing on paper,
+# and a release can be rebuilt from its tag. The date has a fixed length, so we replace it in place: the offsets in the
 # xref table stay intact, and the build becomes reproducible byte for byte.
 FIXED_DATE = b"D:20000101000000+00'00'"
 # pdfunite adds a random /ID to the trailer, so the merged kits differed

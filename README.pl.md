@@ -11,8 +11,8 @@ Bez Mistrza Gry: mapa mówi, co jest w komnacie, tabele mówią, co się dzieje.
 Wszystko powstaje z danych JSON i szablonów jinja2, renderowanych przez Chrome headless.
 Generator lochów jest deterministyczny — to samo ziarno zawsze daje tę samą planszę.
 
-Gra powstała po polsku. Ten sam komplet buduje się też po angielsku jako *Dungeons & Dice*
-(`out/en/`); tłumaczenie mieszka w katalogu `i18n/en.json`.
+Gra powstała po polsku. Ten sam komplet buduje się też po angielsku jako *Dungeons & Dice*;
+tłumaczenie mieszka w katalogu `i18n/en.json`.
 
 ![Mapy 1 i 6 Szybkiego Lochu: pierwsza komnata wyprawy i sala tronowa jej bossa](docs/images/maps-pl.png)
 
@@ -24,26 +24,25 @@ Gra powstała po polsku. Ten sam komplet buduje się też po angielsku jako *Dun
 
 ## Od czego zacząć
 
-Gotowe PDF-y można pobrać z [najnowszego wydania](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest): jeden `KOMPLET-*.pdf`
-na system albo zip z każdym arkuszem w osobnym pliku. Te same pliki leżą w `out/pl/`.
+Pobierz gotowe PDF-y z [najnowszego wydania](https://github.com/PiotrLuczko/lochy-i-kosci/releases/latest), wybierz system
+i wydrukuj jego komplet:
 
-Wybierz system i wydrukuj jego komplet:
-
-| Folder | Dla kogo | Sesja | Stron |
+| Plik | Dla kogo | Sesja | Stron |
 |---|---|---|---|
-| `out/pl/dzieci/a4/` | dzieci, pierwsza gra tego typu | 10-15 min | 17 |
-| `out/pl/crawl/a4/` | szybka gra na wieczór | 20-40 min | 42 |
-| `out/pl/rpg/a4/` | pełne RPG z rozwojem postaci | 1-2 h | 45 |
+| `KOMPLET-dzieci.pdf` | dzieci, pierwsza gra tego typu | 10-15 min | 17 |
+| `KOMPLET-crawl.pdf` | szybka gra na wieczór | 20-40 min | 42 |
+| `KOMPLET-rpg.pdf` | pełne RPG z rozwojem postaci | 1-2 h | 45 |
 
-W każdym folderze `KOMPLET-*.pdf` zawiera wszystko w jednym pliku; pierwsza strona to
-**spis treści z listą kontrolną wydruku** — ile czego wydrukować i w ilu kopiach.
+Pierwsza strona każdego kompletu to **spis treści z listą kontrolną wydruku** — ile czego
+wydrukować i w ilu kopiach. W wydaniu jest też `lochy-i-kosci-pl.zip`: każdy arkusz
+w osobnym pliku, razem z wersjami kieszonkowymi, w folderze na każdy system (`dzieci/`, `crawl/`, `rpg/`).
 
 Nie musisz drukować wszystkiego naraz. Na pierwszy wieczór wystarczy: zasady, tabele,
 karta postaci i sześć map pierwszej wyprawy.
 
 ## Wersje kieszonkowe
 
-`out/pl/*/kieszonkowe/zine-GRA-loch-w-kieszeni.pdf` — **cała gra w jednej książeczce**:
+W zipie `*/kieszonkowe/zine-GRA-loch-w-kieszeni.pdf` — **cała gra w jednej książeczce**:
 uproszczone zasady na jeden k6 i **pięć mini-lochów** narysowanych wprost na stronach.
 Nie potrzebujesz do niej żadnych innych arkuszy — tylko kostka i ołówek.
 
@@ -53,7 +52,7 @@ formacie, do noszenia obok dużych map.
 Jedna kartka A4 składa się w **8-stronicową książeczkę A7** wielkości dłoni.
 Trzy zgięcia i jedno nacięcie; instrukcja ze schematem jest na drugiej stronie pliku.
 
-`out/pl/*/kieszonkowe-bez-kostek/` — to samo, plus **600 gotowych rzutów w tabeli** oraz
+`*/kieszonkowe-bez-kostek/` — to samo, plus **600 gotowych rzutów w tabeli** oraz
 dwa sposoby losowania bez kości: sześciokątnym ołówkiem i monetą. Na wyjazd, gdzie
 kostki zostają w domu.
 
@@ -117,6 +116,9 @@ Wynik:
 Systemy (foldery w `out/pl/`): `dzieci` (Wyprawy Malucha), `crawl` (Szybki Loch), `rpg` (Pełna Wyprawa).
 Angielskie wydanie w `out/en/` ma angielskie nazwy folderów i plików: `out/en/kids/a4/01-rules.pdf`,
 `KIT-<system>.pdf`, `pocket/`, `pocket-no-dice/`.
+
+`out/` nie jest trzymany w repozytorium. Wypchnięcie tagu, np. `v1.1.0`, buduje te same pliki
+w GitHub Actions i publikuje je jako wydanie.
 
 Węższe przebiegi, gdy nie potrzebujesz wszystkiego:
 

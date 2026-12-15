@@ -58,3 +58,6 @@ htmlcov/
 .env.*.local
 docs/superpowers/
 CLAUDE.md
+
+# Built by `make all`; published as GitHub releases
+out/

@@ -123,11 +123,10 @@ def expected_entries(language: str) -> dict[str, list[tuple[str, str]]]:
 
 
 def check_reproducibility(pdf: Path) -> str | None:
-    """Whether the file has fixed metadata: without it every build dirties the repo.
+    """Whether the file has fixed metadata, so that two builds of the same sources match byte for byte.
 
-    Chrome writes the moment of rendering, and pdfunite a random /ID, so two runs on
-    unchanged data gave files that differed byte for byte. `out/` is in the repo, so
-    every `make all` dirtied all 40 files.
+    Chrome writes the moment of rendering, and pdfunite a random /ID, so without this two
+    runs on unchanged data gave files that differed byte for byte.
     """
     pdf_bytes = pdf.read_bytes()
     # pdfunite writes no dates into the merged kit: we check only what the file
